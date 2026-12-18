@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGCSE command centre</title>
+<meta name="description" content="A study command centre for Cambridge IGCSE board exams: countdowns, a daily plan that replans itself, syllabus tracker, mistake bank, timed past papers, flashcards, focus timer, Spanish speaking practice, heatmap, stats and exam-eve cram sheets.">
+<meta name="theme-color" content="#e2361b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>try{const t=JSON.parse(localStorage.getItem('igcse-cc:settings')||'{}').theme?.v;if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><i></i><span>Command centre</span></a>
+  <nav class="tabs" id="tabs" aria-label="Pages">
+    <a href="#home" data-v="home">Home</a>
+    <a href="#plan" data-v="plan">Plan</a>
+    <a href="#syllabus" data-v="syllabus">Syllabus</a>
+    <a href="#mistakes" data-v="mistakes">Mistakes</a>
+    <a href="#papers" data-v="papers">Papers</a>
+    <a href="#cards" data-v="cards">Flashcards</a>
+    <a href="#focus" data-v="focus">Focus</a>
+    <a href="#speak" data-v="speak">Spanish</a>
+    <a href="#write" data-v="write">Writing</a>
+    <a href="#insights" data-v="insights">Insights</a>
+    <a href="#cram" data-v="cram">Exam eve</a>
+    <a href="#settings" data-v="settings">Settings</a>
+  </nav>
+  <button class="pill" id="pill" hidden></button>
+  <button class="cmdbtn" id="cmdbtn" aria-label="Open the command bar"><span>Search or do…</span><kbd>Ctrl K</kbd></button>
+</div></header>
+
+<main>
+<section class="view" id="v-home">
+  <div class="hero"><div class="wrap">
+    <div>
+      <div class="lbl">Next paper</div>
+      <div class="count" id="h-days">–</div>
+      <div class="clock" id="h-clock"></div>
+      <div class="paper" id="h-paper"></div>
+    </div>
+    <div class="upnext" id="h-upnext"></div>
+    <div class="season" id="h-season"></div>
+  </div></div>
+  <div class="wrap" style="padding-top:28px">
+    <div class="grid3">
+      <div class="card plan"><h2 id="plan-title">Today’s plan</h2><div id="plan-alert"></div><ul id="plan"></ul><p class="note" id="plan-note"></p></div>
+      <div class="card"><h2>Readiness</h2><div class="bars" id="ready"></div><p class="note">From your topic ratings in Syllabus: green counts fully, amber about half, red a little. It’s a guide, not a grade.</p></div>
+      <div class="card" id="streak"></div>
+    </div>
+    <div class="card" style="margin-top:24px">
+      <h2>All 22 papers</h2>
+      <div class="scroll"><table class="stack" id="papers-t"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th>Session</th><th>Days left</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">March 2027 series. ICT practical sessions and the Spanish and English speaking dates are set by your school.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-plan"><div class="wrap" id="plan-root"></div></section>
+<section class="view" id="v-syllabus"><div class="wrap">
+  <h1>Syllabus tracker</h1>
+  <p class="sub">Rate every topic red, amber or green. Your plan, heatmap and readiness all follow these ratings.</p>
+  <div class="subjrow" id="s-subjects" style="margin-top:18px"></div>
+  <div id="s-head" style="margin-top:22px"></div>
+  <div class="toolbar">
+    <input id="s-search" type="search" placeholder="Search topics" aria-label="Search topics">
+    <div class="seg" id="s-filter"><button data-f="all" class="on">All</button><button data-f="none">Unrated</button><button data-f="r">Red</button><button data-f="a">Amber</button><button data-f="g">Green</button></div>
+  </div>
+  <div id="s-list"></div>
+</div></section>
+<section class="view" id="v-mistakes"><div class="wrap" id="mistakes-root"></div></section>
+<section class="view" id="v-papers"><div class="wrap" id="papers-root"></div></section>
+<section class="view" id="v-cards"><div class="wrap" id="cards-root"></div></section>
+<section class="view" id="v-focus"><div class="wrap" id="focus-root"></div></section>
+<section class="view" id="v-speak"><div class="wrap" id="speak-root"></div></section>
+<section class="view" id="v-write"><div class="wrap" id="write-root"></div></section>
+<section class="view" id="v-insights"><div class="wrap" id="insights-root"></div></section>
+<section class="view" id="v-cram"><div class="wrap" id="cram-root"></div></section>
+<section class="view" id="v-settings"><div class="wrap" id="settings-root"></div></section>
+</main>
+
+<dialog id="modal"><div class="mh"><h3 id="mt"></h3><button class="ghost" id="mclose" aria-label="Close">Close</button></div><div class="mb" id="mb"></div></dialog>
+<dialog id="cmd" class="cmd" aria-label="Command bar"><input id="cmd-in" autocomplete="off" spellcheck="false" placeholder="Try “focus 25 physics”, “rate vectors red”, “cram chem 42”, “plan sunday”"><div id="cmd-list" role="listbox"></div><div class="cmd-foot">↑↓ to move · Enter to run · Esc to close</div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script src="decks.js"></script>
+<script src="spanish.js"></script>
+<script src="core.js"></script>
+<script src="home.js"></script>
+<script src="study.js"></script>
+<script src="practice.js"></script>
+<script src="speak.js"></script>
+<script src="insights.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
