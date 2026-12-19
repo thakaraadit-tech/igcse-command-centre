@@ -24,7 +24,7 @@ const A = window.A = { render: {} };
     .sort((a, b) => a.date.localeCompare(b.date) || (a.s === 'PM') - (b.s === 'PM'));
   A.PAPER = Object.fromEntries(A.PAPERS.map(p => [p.key, p]));
   A.SEASON_START = A.PAPERS[0].date; A.SEASON_END = A.PAPERS[A.PAPERS.length - 1].date;
-  A.chip = sid => `<span class="chip" style="background:${A.SUB[sid].color}">${A.esc(A.SUB[sid].name)}</span>`;
+  A.chip = sid => `<span class="chip" style="--c:${A.SUB[sid].color}">${A.esc(A.SUB[sid].name)}</span>`;
   A.paperName = p => `${A.SUB[p.sub].name} ${A.SUB[p.sub].code}/${p.p}`;
 
   /* ---------- storage (this browser only) ---------- */

@@ -45,14 +45,14 @@
   function paperCard(p) {
     const at = attemptsFor(p.key), best = at.length ? Math.max(...at.map(a => Math.round(a.score / a.max * 100))) : null;
     const dl = A.daysBetween(A.today(), p.date);
-    return `<div class="pcard" style="--c:${A.SUB[p.sub].color}"><div class="pt">Paper ${esc(p.p)} · ${esc(p.name)}</div>
-      <div class="kv"><span><b>${p.dur}</b> min</span><span><b>${p.marks}</b> marks</span><span>${esc(A.fmtDate(p.date))}${dl >= 0 ? ` · <b>${dl}</b> days` : ''}</span></div>
+    return `<div class="pcard" style="--c:${A.SUB[p.sub].color}"><div class="pt">${esc(p.name)}</div><div class="sub">${esc(A.SUB[p.sub].code + '/' + p.p)}</div>
+      <div class="kv"><span><b>${p.dur}</b> min</span><span><b>${p.marks}</b> marks</span><span>${esc(A.fmtDate(p.date))}${dl >= 0 ? `, <b>${dl}</b> days` : ''}</span></div>
       <div class="kv"><span>${at.length} ${at.length === 1 ? 'attempt' : 'attempts'}</span>${best !== null ? `<span>best <b>${best}%</b></span>` : ''}</div>
       <div class="row"><button class="red" data-start="${p.key}">Start timed</button><button data-log="${p.key}">Log a score</button><a class="btnlink" href="#cram/${p.key}">Cram sheet</a></div></div>`;
   }
   function examPanel(t) {
     const rem = T.remaining(t), over = rem < 0, pct = Math.min(100, T.elapsed(t) / t.dur * 100);
-    return `<div class="card exam" id="exam-panel"><div class="sub">${esc(t.label)}${t.series ? ' · ' + esc(t.series) : ''}</div>
+    return `<div class="card exam" id="exam-panel"><div class="sub">${esc(t.label)}${t.series ? ', ' + esc(t.series) : ''}</div>
       <div class="bigtime ${over ? 'over' : ''}" id="ex-time">${over ? '+' : ''}${A.mmss(Math.abs(rem))}</div>
       <div class="tbar"><i id="ex-bar" style="width:${pct}%"></i></div>
       <p class="note" id="ex-note">${over ? 'Time’s up. In the real exam you’d stop now. Finish and log what you scored by this point.' : t.pausedAt ? 'Paused' : 'Pens down at ' + new Date(Date.now() + rem * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
@@ -67,7 +67,7 @@
   A.startPaper = key => {
     const p = A.PAPER[key];
     A.confirmReplaceTimer(() => {
-      A.openModal('Start ' + A.paperName(p), `<p>${esc(p.name)} · ${p.dur} minutes · ${p.marks} marks</p>
+      A.openModal('Start ' + A.paperName(p), `<p>${esc(p.name)}, ${p.dur} minutes, ${p.marks} marks</p>
         <label for="ps-series">Which past paper are you sitting?</label><input id="ps-series" placeholder="e.g. May/June 2024 variant 2">
         <label for="ps-dur">Time allowed (minutes)</label><input id="ps-dur" type="number" min="5" max="300" value="${p.dur}">
         <p class="note">Open the paper from your past papers folder or Cambridge’s site before you start. The timer keeps running if you switch tabs or reload.</p>
@@ -149,9 +149,9 @@
     $('#cards-root').innerHTML = `<h1>Flashcards</h1>
       <p class="sub">${all.length} cards: formulas, definitions, tests, Midsummer quotes and Spanish vocab. Cards you miss come back in minutes; ones you know drift days apart.</p>
       <div class="row"><button class="red" id="c-review">Review ${fc.sub ? A.SUB[fc.sub].name + ' ' : ''}cards due (${cnt(fc.sub)})</button><button id="c-cram">Practise all ${fc.sub ? A.SUB[fc.sub].name + ' ' : ''}cards</button><button id="c-add">Add a card</button></div>
-      <div class="subjrow" id="c-subjects" style="margin-top:18px"><button data-s="" class="${!fc.sub ? 'on' : ''}"><span class="sub">All</span><b>${cnt('')}</b><span>due</span></button>${A.S.map(s => `<button data-s="${s.id}" class="${fc.sub === s.id ? 'on' : ''}" style="${fc.sub === s.id ? 'border-color:' + s.color : ''}"><span class="sub">${esc(s.name)}</span><b>${cnt(s.id)}</b><span>due · ${all.filter(c => c.sub === s.id).length} cards</span></button>`).join('')}</div>
-      <div class="toolbar"><input id="c-search" type="search" placeholder="Search cards" value="${esc(fc.q)}" aria-label="Search cards"><span class="sub">${learned} cards learnt · ${newToday()} new today (limit ${A.setting('newPerDay', 20)})</span></div>
-      <div id="c-list">${list.length ? list.map(c => `<div class="cardrow" data-id="${esc(c.id)}"><div><div class="tag">${A.chip(c.sub)} ${esc(KINDS[c.kind] || '')}${c.custom ? ' · yours' : ''}${c.suspended ? ' · hidden' : ''}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(c.f)}</div></div>
+      <div class="subjrow" id="c-subjects" style="margin-top:18px"><button data-s="" class="${!fc.sub ? 'on' : ''}"><span class="sub">All</span><b>${cnt('')}</b><span>due</span></button>${A.S.map(s => `<button data-s="${s.id}" class="${fc.sub === s.id ? 'on' : ''}" style="${fc.sub === s.id ? 'border-color:' + s.color : ''}"><span class="sub">${esc(s.name)}</span><b>${cnt(s.id)}</b><span>due, ${all.filter(c => c.sub === s.id).length} cards</span></button>`).join('')}</div>
+      <div class="toolbar"><input id="c-search" type="search" placeholder="Search cards" value="${esc(fc.q)}" aria-label="Search cards"><span class="sub">${learned} cards learnt, ${newToday()} new today (limit ${A.setting('newPerDay', 20)})</span></div>
+      <div id="c-list">${list.length ? list.map(c => `<div class="cardrow" data-id="${esc(c.id)}"><div><div class="tag">${A.chip(c.sub)} ${esc(KINDS[c.kind] || '')}${c.custom ? ', yours' : ''}${c.suspended ? ', hidden' : ''}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(c.f)}</div></div>
         <div style="white-space:pre-wrap" class="sub">${esc(c.b)}</div>
         <div class="tact"><span class="sub" style="align-self:center">${isNew(c) ? 'new' : c.due <= now ? 'due' : 'in ' + Math.max(1, Math.round((c.due - now) / DAY)) + 'd'}</span>${c.custom ? '<button class="small" data-cedit>Edit</button>' : ''}<button class="small" data-csus>${c.suspended ? 'Unhide' : 'Hide'}</button></div></div>`).join('') : '<div class="empty">No cards match.</div>'}</div>`;
   };
@@ -162,7 +162,7 @@
     const show = () => {
       if (i >= q.length) { $('#mb').innerHTML = `<div class="big">${n}</div><p>cards reviewed, ${right} remembered. ${cram ? '' : 'Missed cards come back in 10 minutes.'}</p><div class="row"><button class="primary" id="rv-done">Done</button>${cram ? '' : '<button id="rv-more">Check for more due</button>'}</div>`; $('#rv-done').onclick = () => { A.closeModal(); A.route(); }; $('#rv-more') && ($('#rv-more').onclick = () => A.reviewCards(sub)); return; }
       const c = { ...q[i], ...(st.cards[q[i].id] || {}) };
-      $('#mb').innerHTML = `<div class="qnum">${i + 1} of ${q.length} · ${esc(A.SUB[c.sub].name)} · ${esc(KINDS[c.kind] || '')}${isNew(c) ? ' · new' : ''}</div>
+      $('#mb').innerHTML = `<div class="qnum">${i + 1} of ${q.length}, ${esc(A.SUB[c.sub].name)}, ${esc(KINDS[c.kind] || '')}${isNew(c) ? ', new' : ''}</div>
         <div class="flash"><div>${esc(c.f)}</div><div class="back" id="rv-back" hidden>${esc(c.b)}</div></div>
         <div class="row" id="rv-a"><button class="primary" id="rv-show">Show answer</button>${c.sub === 'spa' ? '<button id="rv-say">Hear it</button>' : ''}</div>
         <div class="grade" id="rv-g" hidden>${['Again', 'Hard', 'Good', 'Easy'].map((l, g) => `<button data-g="${g}" class="${g === 2 ? 'primary' : ''}">${l}<small>${cram ? '' : ivlLabel(c, g)}</small></button>`).join('')}</div>
@@ -220,7 +220,7 @@
   const MODE = { focus: 'Focus', short: 'Short break', long: 'Long break' };
   A.startFocus = (mins, sub, what) => A.confirmReplaceTimer(() => {
     fo.mode = 'focus'; if (sub) fo.sub = sub; if (what !== undefined) fo.what = what;
-    T.start({ type: 'focus', mode: 'focus', sub: fo.sub || 'imath', what: fo.what, label: 'Focus · ' + A.SUB[fo.sub || 'imath'].name, dur: (mins || LEN('focus')) * 60 });
+    T.start({ type: 'focus', mode: 'focus', sub: fo.sub || 'imath', what: fo.what, label: A.SUB[fo.sub || 'imath'].name + ' focus', dur: (mins || LEN('focus')) * 60 });
     A.go('focus');
   });
   A.render.focus = () => {
@@ -239,15 +239,15 @@
       <div class="fgrid"><div class="card">
         <div class="seg" id="f-mode">${Object.entries(MODE).map(([k, v]) => `<button data-m="${k}" class="${fo.mode === k ? 'on' : ''}" ${live ? 'disabled' : ''}>${v}</button>`).join('')}</div>
         <div class="two" style="margin-top:6px"><div><label for="f-sub">Subject</label><select id="f-sub" ${live ? 'disabled' : ''}>${A.subjOptions(fo.sub)}</select></div><div><label for="f-what">Working on</label><input id="f-what" value="${esc(fo.what)}" placeholder="e.g. Paper 42 Nov 2024" ${live ? 'disabled' : ''}></div></div>
-        <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="f-arc" cx="50" cy="50" r="45" fill="none" stroke="var(--red)" stroke-width="6" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"/></svg>
-          <div class="in"><div class="t" id="f-time">${A.mmss(live ? T.remaining(live) : LEN(fo.mode) * 60)}</div><div class="sub" id="f-label">${MODE[fo.mode]}${live?.pausedAt ? ' · paused' : ''}</div></div></div>
+        <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="f-arc" cx="50" cy="50" r="45" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="butt" stroke-dasharray="282.74" stroke-dashoffset="282.74"/></svg>
+          <div class="in"><div class="t" id="f-time">${A.mmss(live ? T.remaining(live) : LEN(fo.mode) * 60)}</div><div class="sub" id="f-label">${MODE[fo.mode]}${live?.pausedAt ? ', paused' : ''}</div></div></div>
         <div class="row" style="justify-content:center">${live ? `<button class="red" id="f-pause">${live.pausedAt ? 'Resume' : 'Pause'}</button><button id="f-finish">${live.mode === 'focus' ? 'Finish early and log' : 'End break'}</button><button class="ghost" id="f-stop">Discard</button>` : `<button class="red" id="f-start">Start ${LEN(fo.mode)} min</button>`}</div>
         <p class="note" style="text-align:center">${A.setting('pomos', {})[td] || 0} focus sessions today. Every fourth break is a long one.</p>
       </div><div>
-        <div class="card"><h2>Today · ${hm(today.reduce((a, s) => a + s.mins, 0))}</h2>${today.length ? today.map(s => `<div class="stat" style="display:flex;gap:10px;align-items:center">${A.chip(s.sub)}<span style="flex:1">${esc(s.what || '')}</span><b>${s.mins} min</b><button class="small ghost" data-delsess="${esc(s.id)}" aria-label="Delete session">✕</button></div>`).join('') : '<p class="sub">No sessions yet today.</p>'}
+        <div class="card"><h2>Today, ${hm(today.reduce((a, s) => a + s.mins, 0))}</h2>${today.length ? today.map(s => `<div class="stat" style="display:flex;gap:10px;align-items:center">${A.chip(s.sub)}<span style="flex:1">${esc(s.what || '')}</span><b>${s.mins} min</b><button class="small ghost" data-delsess="${esc(s.id)}" aria-label="Delete session">✕</button></div>`).join('') : '<p class="sub">No sessions yet today.</p>'}
           <div class="row"><button id="f-log">Log time by hand</button></div></div>
         <div class="card" style="margin-top:24px"><h2>Hours by subject</h2><div class="bars">${A.S.map(s => `<div class="row"><span>${esc(s.name)}</span><span class="track"><i style="width:${(totals[s.id] || 0) / maxT * 100}%;background:${s.color}"></i></span><span class="pct">${((totals[s.id] || 0) / 60).toFixed(1)}</span></div>`).join('')}</div>
-          <p class="note">${hm(week)} in the last 7 days · ${hm(all)} in total</p></div>
+          <p class="note">${hm(week)} in the last 7 days, ${hm(all)} in total</p></div>
       </div></div>`;
     A.tickFocus();
   };
@@ -276,7 +276,7 @@
     const m = e.target.closest('#f-mode [data-m]'); if (m) { fo.mode = m.dataset.m; A.render.focus(); }
     if (e.target.id === 'f-start') {
       fo.sub = $('#f-sub').value; fo.what = $('#f-what').value.trim();
-      A.confirmReplaceTimer(() => { T.start({ type: 'focus', mode: fo.mode, sub: fo.sub, what: fo.what, label: (fo.mode === 'focus' ? 'Focus · ' + A.SUB[fo.sub].name : MODE[fo.mode]), dur: LEN(fo.mode) * 60 }); A.render.focus(); });
+      A.confirmReplaceTimer(() => { T.start({ type: 'focus', mode: fo.mode, sub: fo.sub, what: fo.what, label: (fo.mode === 'focus' ? A.SUB[fo.sub].name + ' focus' : MODE[fo.mode]), dur: LEN(fo.mode) * 60 }); A.render.focus(); });
     }
     if (e.target.id === 'f-pause') { const t = T.get(); t.pausedAt ? T.resume() : T.pause(); A.render.focus(); }
     if (e.target.id === 'f-finish') { const t = T.get(); if (t.mode === 'focus') logSession(t.sub, T.elapsed(t) / 60, t.what); fo.mode = t.mode === 'focus' ? 'short' : 'focus'; T.stop(); A.render.focus(); }
@@ -321,7 +321,7 @@
           ${draft ? '' : `<button class="red" id="w-start">Start ${w.mins} min</button>`}</div>
         <textarea id="w-text" class="essay" placeholder="${draft ? '' : 'Press Start, then write here.'}" ${draft ? '' : 'disabled'} spellcheck="${wr.type === 'spa_w' ? 'false' : 'true'}" lang="${wr.type === 'spa_w' ? 'es' : 'en'}">${esc(draft?.text || '')}</textarea>
         ${draft ? '<div class="row"><button class="primary" id="w-finish">Finish and check it</button><button class="ghost" id="w-discard">Discard draft</button></div>' : ''}</div>
-      <div class="card" style="margin-top:24px"><h2>Past pieces</h2>${essays.length ? essays.map(e => `<details class="essayrow"><summary>${A.chip(WT[e.type]?.sub || 'fle')} <b>${esc(A.fmtDate(A.ymd(new Date(e.at))))}</b> · ${esc(WT[e.type]?.name || '')} · ${e.words} words · self-check ${e.score}/${e.of}${e.level ? ' · level ' + esc(e.level) : ''}</summary><p class="sub">${esc(e.prompt)}</p><div class="ans">${esc(e.text)}</div><div class="row"><button class="small" data-delessay="${esc(e.id)}">Delete</button></div></details>`).join('') : '<p class="sub">Nothing saved yet.</p>'}</div>`;
+      <div class="card" style="margin-top:24px"><h2>Past pieces</h2>${essays.length ? essays.map(e => `<details class="essayrow"><summary>${A.chip(WT[e.type]?.sub || 'fle')} <b>${esc(A.fmtDate(A.ymd(new Date(e.at))))}</b>, ${esc(WT[e.type]?.name || '')}, ${e.words} words, self-check ${e.score}/${e.of}${e.level ? ', level ' + esc(e.level) : ''}</summary><p class="sub">${esc(e.prompt)}</p><div class="ans">${esc(e.text)}</div><div class="row"><button class="small" data-delessay="${esc(e.id)}">Delete</button></div></details>`).join('') : '<p class="sub">Nothing saved yet.</p>'}</div>`;
   };
   A.tickWrite = () => { const t = T.get(); if (t?.type === 'write' && $('#w-time')) { const r = T.remaining(t); $('#w-time').textContent = (r < 0 ? '+' : '') + A.mmss(Math.abs(r)); $('#w-time').classList.toggle('over', r < 0); } };
   $('#write-root').addEventListener('change', e => {
@@ -335,7 +335,7 @@
   $('#write-root').addEventListener('click', e => {
     if (e.target.id === 'w-start') {
       const w = WT[wr.type]; const prompt = wr.prompt || w.prompts[0]; if (!prompt.trim()) { A.toast('Add a question first'); return; }
-      A.confirmReplaceTimer(() => { localStorage.setItem(DKEY, JSON.stringify({ type: wr.type, prompt, text: '', at: Date.now() })); wr.prompt = prompt; T.start({ type: 'write', label: 'Writing · ' + w.name.split('(')[0].trim(), dur: w.mins * 60 }); A.render.write(); $('#w-text').focus(); });
+      A.confirmReplaceTimer(() => { localStorage.setItem(DKEY, JSON.stringify({ type: wr.type, prompt, text: '', at: Date.now() })); wr.prompt = prompt; T.start({ type: 'write', label: w.name.split('(')[0].trim(), dur: w.mins * 60 }); A.render.write(); $('#w-text').focus(); });
     }
     if (e.target.id === 'w-discard') { A.openModal('Discard this draft?', '<p>The text you wrote is deleted.</p><div class="row"><button class="red" id="wd-yes">Discard</button><button id="wd-no">Keep writing</button></div>'); $('#wd-yes').onclick = () => { localStorage.removeItem(DKEY); if (T.get()?.type === 'write') T.stop(); A.closeModal(); A.render.write(); }; $('#wd-no').onclick = A.closeModal; }
     if (e.target.id === 'w-finish') {

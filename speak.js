@@ -59,7 +59,7 @@
       <div class="fgrid" style="margin-top:16px"><div class="card">
         ${sp.mode === 'conv' ? `<div class="two"><div><label for="sp-area">Topic area</label><select id="sp-area">${SP.areas.map(a => `<option value="${a.id}" ${a.id === sp.area ? 'selected' : ''}>${a.id}: ${esc(a.name)}</option>`).join('')}</select></div>
           <div><label for="sp-prep">Thinking time</label><select id="sp-prep">${[0, 30, 60, 120].map(s => `<option value="${s}" ${s === sp.prep ? 'selected' : ''}>${s ? s + ' seconds' : 'None'}</option>`).join('')}</select></div></div>
-          <div class="qnum" style="margin-top:14px">Question ${sp.qi + 1} of ${area.qs.length} · aim to use the <b>${esc(q[1])}</b>${done.has(q[0]) ? ' · done before' : ''}</div>
+          <div class="qnum" style="margin-top:14px">Question ${sp.qi + 1} of ${area.qs.length}, aim to use the <b>${esc(q[1])}</b>${done.has(q[0]) ? ', done before' : ''}</div>
           <div class="qtext" id="sp-q" lang="es">${esc(q[0])}</div>`
         : `<label for="sp-rp">Situation</label><select id="sp-rp">${SP.roleplays.map((r, i) => `<option value="${i}" ${i === sp.rp ? 'selected' : ''}>${esc(r.t)}</option>`).join('')}</select>
           <p class="sub" style="margin-top:12px">You have 15 minutes’ preparation in the real exam. Say one sentence for each task; task 4 usually needs a past tense.</p>
@@ -81,7 +81,7 @@
       </div>
       <div><div class="card"><h2>What examiners reward</h2>
         <ul class="tips"><li>Answer the question, then develop it: a reason, an example, a time phrase.</li><li>Use at least three tenses across a conversation: past, present and future. A conditional or subjunctive lifts you further.</li><li>Give opinions with reasons: <i>creo que… porque…</i></li><li>Link ideas: <i>además, sin embargo, por eso, aunque</i>.</li><li>Ask a question back in the role play when the task says so.</li></ul></div>
-        <div class="card" style="margin-top:24px"><h2>Your practice</h2>${logs.length ? `<p class="sub">${logs.length} answers · ${new Set(logs.flatMap(l => l.tenses || [])).size} tenses used overall · average self-rating ${(logs.reduce((a, l) => a + (l.self || 0), 0) / logs.length).toFixed(1)}/5</p>` + logs.slice(0, 12).map(l => `<details class="essayrow"><summary><b>${esc(A.fmtDate(A.ymd(new Date(l.at))))}</b> · ${esc(l.q.slice(0, 60))}${l.q.length > 60 ? '…' : ''} · ${l.self || '–'}/5</summary><div class="ans" lang="es">${esc(l.text || '(nothing typed)')}</div><p class="sub">Tenses: ${esc((l.tenses || []).join(', ') || 'none')}</p><div class="row"><button class="small" data-delsp="${esc(l.id)}">Delete</button></div></details>`).join('') : '<p class="sub">No answers logged yet.</p>'}</div></div></div>`;
+        <div class="card" style="margin-top:24px"><h2>Your practice</h2>${logs.length ? `<p class="sub">${logs.length} answers, ${new Set(logs.flatMap(l => l.tenses || [])).size} tenses used overall, average self-rating ${(logs.reduce((a, l) => a + (l.self || 0), 0) / logs.length).toFixed(1)}/5</p>` + logs.slice(0, 12).map(l => `<details class="essayrow"><summary><b>${esc(A.fmtDate(A.ymd(new Date(l.at))))}</b>, ${esc(l.q.slice(0, 60))}${l.q.length > 60 ? '…' : ''}, ${l.self || '–'}/5</summary><div class="ans" lang="es">${esc(l.text || '(nothing typed)')}</div><p class="sub">Tenses: ${esc((l.tenses || []).join(', ') || 'none')}</p><div class="row"><button class="small" data-delsp="${esc(l.id)}">Delete</button></div></details>`).join('') : '<p class="sub">No answers logged yet.</p>'}</div></div></div>`;
     tickSpeak();
   };
   const tickSpeak = () => {

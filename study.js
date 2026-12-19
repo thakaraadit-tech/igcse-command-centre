@@ -10,8 +10,8 @@
     const s = A.SUB[syl.sub], c = A.ragCounts(s.id), n = s.topics.length, np = A.nextPaper(s.id);
     const prose = s.id === 'lit' ? `<label for="s-prose">Your prose set text</label><select id="s-prose" style="max-width:420px"><option value="">Choose your prose text</option>${s.proseOptions.map(o => `<option ${A.setting('prose') === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : '';
     const mc = {}; A.openMistakes(s.id).forEach(m => mc[m.topic] = (mc[m.topic] || 0) + 1);
-    $('#s-head').innerHTML = `<h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${esc(s.full)} <span class="chip" style="background:${s.color}">${esc(s.code)}</span></h2>
-      <p class="sub" style="margin-top:6px">${n} topics · ${c.g} green, ${c.a} amber, ${c.r} red, ${c.none} unrated${np ? ` · next paper ${esc(np.p)} on ${esc(A.fmtDate(np.date))} (${A.daysBetween(A.today(), np.date)} days)` : ''}</p>
+    $('#s-head').innerHTML = `<h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${esc(s.full)} <span class="sub" style="font-size:20px;font-weight:600">${esc(s.code)}</span></h2>
+      <p class="sub" style="margin-top:6px">${n} topics, ${c.g} green, ${c.a} amber, ${c.r} red, ${c.none} unrated${np ? `, next paper ${esc(np.p)} on ${esc(A.fmtDate(np.date))} (${A.daysBetween(A.today(), np.date)} days)` : ''}</p>
       <div class="ragbar"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></div>
       ${s.alert ? `<div class="alert">${esc(s.alert)}</div>` : ''}
       <div class="links">${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a><a href="#settings">Add your notes links</a></div>${prose}`;
@@ -84,7 +84,7 @@
       .sort((a, b) => (a.sub || '').localeCompare(b.sub || '') || (A.TOPIC[a.topic]?.name || '').localeCompare(A.TOPIC[b.topic]?.name || '') || b.at - a.at);
     $('#m-redo').textContent = `Redo open mistakes (${A.openMistakes(mb.sub).filter(m => !mb.topic || m.topic === mb.topic).length})`;
     $('#m-list').innerHTML = list.length ? list.map(m => `<div class="mist ${m.cleared ? 'cleared' : ''}" data-id="${esc(m.id)}">
-        <div class="meta">${A.SUB[m.sub] ? A.chip(m.sub) : ''}<span>${esc(A.TOPIC[m.topic]?.name || 'No topic')}</span>${m.src ? `<span>· ${esc(m.src)}</span>` : ''}${m.marks ? `<span>· ${esc(m.marks)} marks lost</span>` : ''}${m.cause ? `<span>· ${esc(m.cause)}</span>` : ''}<span>· ${m.cleared ? 'cleared' : `${m.redo || 0}/2 right on redo`}</span></div>
+        <div class="meta">${A.SUB[m.sub] ? A.chip(m.sub) : ''}<span>${esc(A.TOPIC[m.topic]?.name || 'No topic')}</span>${m.src ? `<span>${esc(m.src)}</span>` : ''}${m.marks ? `<span>${esc(m.marks)} marks lost</span>` : ''}${m.cause ? `<span>${esc(m.cause)}</span>` : ''}<span>${m.cleared ? 'cleared' : `${m.redo || 0}/2 right on redo`}</span></div>
         <div class="q">${esc(m.q)}</div>${m.mine ? `<div class="mine">${esc(m.mine)}</div>` : ''}${m.fix ? `<div class="fix">${esc(m.fix)}</div>` : ''}
         <div class="row"><button class="small" data-edit>Edit</button><button class="small" data-del>Delete</button>${m.cleared ? '<button class="small" data-reopen>Reopen</button>' : ''}</div></div>`).join('')
       : `<div class="empty">${all.length ? 'Nothing here with these filters.' : 'No mistakes logged yet. After a past paper, log each question you dropped marks on, with what you should have written.'}</div>`;
@@ -134,7 +134,7 @@
     const show = () => {
       if (i >= q.length) { $('#mb').innerHTML = `<div class="big">${right}/${q.length}</div><p>right this round. Mistakes you get right twice are cleared.</p><div class="row"><button class="primary" id="rdone">Done</button></div>`; $('#rdone').onclick = () => { A.closeModal(); A.route(); }; return; }
       const m = q[i];
-      $('#mb').innerHTML = `<div class="qnum">${i + 1} of ${q.length} · ${esc(A.SUB[m.sub]?.name || '')} · ${esc(A.TOPIC[m.topic]?.name || '')}${m.src ? ' · ' + esc(m.src) : ''}</div><div class="qtext">${esc(m.q)}</div>
+      $('#mb').innerHTML = `<div class="qnum">${i + 1} of ${q.length}, ${esc(A.SUB[m.sub]?.name || '')}, ${esc(A.TOPIC[m.topic]?.name || '')}${m.src ? ', ' + esc(m.src) : ''}</div><div class="qtext">${esc(m.q)}</div>
         <label for="ra">Try it again before you look</label><textarea id="ra" style="min-height:80px"></textarea>
         <div class="row"><button class="primary" id="rshow">Show the answer</button><button id="rskip">Skip</button></div><div id="rres"></div>`;
       $('#rskip').onclick = () => { i++; show(); };

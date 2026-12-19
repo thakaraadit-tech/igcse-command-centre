@@ -76,7 +76,7 @@
     if (n.length >= 2) {
       const tq = stripSub(raw) || n;
       Object.values(A.TOPIC).filter(t => !sid || t.sub === sid).map(t => ({ t, s: score(tq, t.name + ' ' + t.group) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 6)
-        .forEach(({ t, s }) => out.push({ t: `${t.name}`, sub: A.SUB[t.sub].name + ' · ' + (A.rating(t.id) ? { r: 'red', a: 'amber', g: 'green' }[A.rating(t.id)] : 'unrated'), k: 'Topic', s, run: () => { A.syl.highlight = t.id; A.go('syllabus', t.sub); } }));
+        .forEach(({ t, s }) => out.push({ t: `${t.name}`, sub: A.SUB[t.sub].name + ', ' + (A.rating(t.id) ? { r: 'red', a: 'amber', g: 'green' }[A.rating(t.id)] : 'unrated'), k: 'Topic', s, run: () => { A.syl.highlight = t.id; A.go('syllabus', t.sub); } }));
       A.PAPERS.map(p => ({ p, s: score(raw, `${A.SUB[p.sub].name} ${p.p} paper ${p.name}`) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3)
         .forEach(({ p, s }) => out.push({ t: `${A.paperName(p)} ${p.name}`, sub: A.fmtDate(p.date), k: 'Paper', s, run: () => A.go('cram', p.key) }));
       A.allCards().map(c => ({ c, s: score(tq, c.f + ' ' + c.b) })).filter(x => x.s > 0 && (!sid || x.c.sub === sid)).sort((a, b) => b.s - a.s).slice(0, 3)
@@ -152,7 +152,7 @@
       <p class="sub">Everything you enter is saved in this browser on this device only. Nothing is sent anywhere. Download a backup now and then, and use it to move your progress to another device.</p>
       <div class="grid2" style="margin-top:18px">
         <div class="card"><h2>Backup</h2>
-          <p class="sub">${last ? 'Last backup ' + esc(new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'No backup yet.'} · ${Math.round(used / 1024)} KB saved</p>
+          <p class="sub">${last ? 'Last backup ' + esc(new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '.' : 'No backup yet.'} ${Math.round(used / 1024)} KB saved in this browser.</p>
           <div class="row"><button class="primary" id="se-export">Download backup</button><label class="btnlink" for="se-import" style="cursor:pointer">Restore from a backup</label><input type="file" id="se-import" accept="application/json,.json" hidden></div>
           <h2 style="margin-top:22px">Look and sound</h2>
           <div class="two"><div><label for="se-theme">Theme</label>${sel('se-theme', A.setting('theme', 'auto'), [['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']])}</div>
@@ -212,8 +212,8 @@
     const t = A.timer.get();
     if (t) {
       const r = A.timer.remaining(t), txt = (r < 0 ? '+' : '') + A.mmss(Math.abs(r));
-      pill.hidden = false; pill.textContent = `${t.pausedAt ? '⏸ ' : ''}${t.label} · ${txt}`; pill.classList.toggle('over', r < 0);
-      document.title = `${txt} · ${t.label}`;
+      pill.hidden = false; pill.textContent = `${t.pausedAt ? 'Paused: ' : ''}${t.label} ${txt}`; pill.classList.toggle('over', r < 0);
+      document.title = `${txt} left, ${t.label}`;
       if (r <= 0 && !t.alerted && !t.pausedAt) { t.alerted = true; A.timer.set(t); A.timerDone(t); }
     } else { pill.hidden = true; document.title = baseTitle; }
     A.tickFocus?.(); A.tickPapers?.(); A.tickWrite?.();
