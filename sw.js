@@ -1,5 +1,5 @@
 /* Offline support: serve the site from cache, refresh the cache in the background. */
-const CACHE = 'igcse-cc-v2';
+const CACHE = 'igcse-cc-v3';
 const FILES = ['./', 'index.html', 'styles.css', 'data.js', 'decks.js', 'spanish.js', 'core.js', 'home.js', 'study.js', 'practice.js', 'speak.js', 'insights.js', 'main.js', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
