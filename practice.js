@@ -37,8 +37,8 @@
         <div><b>${avg === null ? '–' : A.gradeFor(avg)}</b><span>rough grade so far</span></div>
         <div><span>Past paper links</span><div class="links">${pr.sub ? A.links(pr.sub) : '<a href="#settings">Add your past papers folder</a>'}</div></div>
       </div>
-      ${subs.map(s => `<div class="sec-h" style="--c:${s.color}"><i></i><h2>${esc(s.name)}</h2><span class="sub">${esc(s.code)}</span><span class="grow"></span>${pr.sub ? '' : `<a class="lnk" href="${esc(window.OFFICIAL[s.id])}" target="_blank" rel="noopener">Official past papers ↗</a>`}</div>
-        <div class="pgrid">${s.papers.map(p => paperCard({ ...p, sub: s.id, key: s.id + '-' + p.p })).join('')}</div>`).join('')}
+      ${subs.map(s => `<section class="psub"><div class="sec-h" style="--c:${s.color}"><i></i><h2>${esc(s.name)}</h2><span class="sub">${esc(s.code)}</span><span class="grow"></span>${pr.sub ? '' : `<a class="lnk" href="${esc(window.OFFICIAL[s.id])}" target="_blank" rel="noopener">Official past papers ↗</a>`}</div>
+        <div class="pgrid">${s.papers.map(p => paperCard({ ...p, sub: s.id, key: s.id + '-' + p.p })).join('')}</div></section>`).join('')}
       <div class="sh"><h2>Your attempts</h2></div><div class="tile"><div class="scroll" id="pr-hist"></div></div>
       <p class="note">Grades are rough estimates from fixed cut-offs (A* 80%, A 68%, B 56%, C 45%). Real boundaries change every series, so check <a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-upper-secondary/cambridge-igcse/grade-threshold-tables/" target="_blank" rel="noopener">Cambridge’s grade threshold tables</a> for the paper you sat.</p>`;
     const rows = Object.entries(st.attempts).map(([id, a]) => ({ id, ...a })).filter(a => !pr.sub || a.sub === pr.sub).sort((a, b) => b.at - a.at);

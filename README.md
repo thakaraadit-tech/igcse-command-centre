@@ -6,7 +6,7 @@ A study command centre for the Cambridge IGCSE March 2027 series: ICT 0417, Inte
 
 ## What it does
 
-- **Home:** countdown to the next paper, today's study plan, readiness per subject, streak and every paper date.
+- **Home:** countdown to the next paper, today's study plan, readiness per subject, streak and every paper date. On a laptop, today sits beside the countdown.
 - **Plan:** a day-by-day plan to the last paper that replans itself from your ratings, ticks and days off. Each topic is due by the next paper that tests it. Every paper gets two timed sittings (8 to 14 days before, then 2 to 6), open mistakes come back every few days, and there is an exam-eve block the day before.
 - **Syllabus tracker:** all 367 topics, rated red, amber or green, with your own notes links.
 - **Mistake bank:** log every lost mark with the fix and the cause, then redo them until they stick.
