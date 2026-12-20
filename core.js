@@ -60,6 +60,8 @@ const A = window.A = { render: {} };
     .sort((a, b) => a.date.localeCompare(b.date) || (a.s === 'PM') - (b.s === 'PM'));
   A.PAPER = Object.fromEntries(A.PAPERS.map(p => [p.key, p]));
   A.SEASON_START = A.PAPERS[0].date; A.SEASON_END = A.PAPERS[A.PAPERS.length - 1].date;
+  /* the sky outside right now, for panels that cover every subject */
+  A.sky = () => { const h = new Date().getHours(); return h < 5 || h > 20 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; };
   A.chip = sid => `<span class="chip" style="--c:${A.SUB[sid].color}">${A.esc(A.SUB[sid].name)}</span>`;
   A.paperName = p => `${A.SUB[p.sub].name} ${A.SUB[p.sub].code}/${p.p}`;
 
@@ -228,8 +230,8 @@ const A = window.A = { render: {} };
   A.closeModal = () => { const d = $('#modal'); if (d.open) d.close(); };
 
   /* ---------- router ---------- */
-  A.PRACTISE = ['questions', 'papers', 'cards', 'mistakes', 'speak', 'write', 'cram'];
-  A.VIEWS = ['home', 'plan', 'syllabus', 'mistakes', 'papers', 'questions', 'cards', 'focus', 'speak', 'write', 'insights', 'cram', 'settings'];
+  A.PRACTISE = ['session', 'questions', 'exam', 'papers', 'cards', 'mistakes', 'speak', 'write', 'cram'];
+  A.VIEWS = ['home', 'plan', 'syllabus', 'subject', 'topic', 'session', 'exam', 'mistakes', 'papers', 'questions', 'cards', 'focus', 'speak', 'write', 'insights', 'cram', 'settings'];
   A.view = 'home';
   A.route = () => {
     const [v0, arg] = decodeURIComponent(location.hash.slice(1)).split('/');
@@ -239,11 +241,12 @@ const A = window.A = { render: {} };
     A.view = v;
     A.$$('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
     A.$('#prac')?.classList.toggle('on', A.PRACTISE.includes(v));
-    A.$$('a[data-v]').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'more' && !['home', 'plan', 'syllabus', 'cards'].includes(v)); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+    const nv = v === 'subject' || v === 'topic' ? 'syllabus' : v;
+    A.$$('a[data-v]').forEach(a => { const on = a.dataset.v === nv || (a.dataset.v === 'more' && !['home', 'plan', 'syllabus', 'cards'].includes(nv)); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     try { A.render[v]?.(arg); } catch (e) { console.error(e); }
   };
   A.go = (v, arg) => { const h = '#' + v + (arg ? '/' + encodeURIComponent(arg) : ''); if (location.hash === h) A.route(); else location.hash = h; };
-  addEventListener('hashchange', () => { A.route(); scrollTo(0, 0); });
+  addEventListener('hashchange', () => { scrollTo(0, 0); A.route(); });
 
   /* ---------- small UI pieces ---------- */
   A.subjButtons = (sel, cur, extra = s => '') => { $(sel).innerHTML = S.map(s => `<button data-s="${s.id}" class="${s.id === cur ? 'on' : ''}" style="--c:${s.color}" aria-pressed="${s.id === cur}"><i></i><span>${A.esc(s.name)}</span><b>${A.esc(extra(s))}</b></button>`).join(''); };

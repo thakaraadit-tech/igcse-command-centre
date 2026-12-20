@@ -16,7 +16,7 @@
   };
 
   /* what each control changes: that part settles in, the rest stays still */
-  const PARTS = [['#in-tab', '#insights-root > :not(.phead)'], ['.gp-list', '#gp-main'], ['.qnav,#q-subs', '#q-main'], ['[data-qf]', '#q-list'], ['#s-subjects', '#s-head,#s-list'], ['#s-filter', '#s-list'], ['#sp-mode', '#speak-root .tile']];
+  const PARTS = [['#in-tab', '#insights-root > :not(.phead)'], ['.gp-list', '#gp-main'], ['#sb-subs', '#subject-root > :not(.pills)'], ['.qnav,#q-subs', '#q-main'], ['[data-qf]', '#q-list'], ['#s-subjects', '#s-head,#s-list'], ['#s-filter', '#s-list'], ['#sp-mode', '#speak-root .tile']];
   const settle = sel => $$(sel).filter(shown).forEach(el => go(el, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 300));
 
   let was = null;
@@ -50,7 +50,7 @@
   /* a tap on a switch settles its part in once, when the new content is there */
   const part = () => { const w = was; if (!w?.from || w.view !== A.view || document.body.dataset.enter) return; const p = PARTS.find(([s]) => w.hit?.includes(s)); if (p) settle(p[1]); w.from = null; };
   addEventListener('click', e => { look(e); if (was) was.hit = PARTS.filter(([s]) => e.target.closest?.(s) && e.target.closest('button')).map(([s]) => s); }, true);
-  addEventListener('click', () => { const w = was; after(); if (w?.hit?.length && !w.hit.some(s => ['.qnav,#q-subs', '#s-subjects', '#in-tab'].includes(s))) part(); });
+  addEventListener('click', () => { const w = was; after(); if (w?.hit?.length && !w.hit.some(s => ['.qnav,#q-subs', '#sb-subs', '#s-subjects', '#in-tab'].includes(s))) part(); });
 
   /* charts further down the page draw when you reach them */
   const CHARTS = '.bar i,.hbars .hb i,.days i,.ring .arc,.chart polyline';

@@ -6,6 +6,8 @@
     syllabus: ['M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z', 'M5 17V4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zm0 0a3 3 0 0 1 3-3h9.5M9 8.5h5'],
     mistakes: ['M4 4.5h5v15H4zM10.5 4.5h5v9h-5zM17 4.5h3v6h-3z', 'M4 4.5h5v15H4zM10.5 4.5h5v9h-5zM17 4.5h3v6h-3z'],
     papers: ['M6 3.5h8l4 4V20.5H6z', 'M6 3.5h8l4 4V20.5H6zM14 3.5v4h4M9 12h6M9 15.5h6M9 9h2'],
+    exam: ['M6 3.5h12v17H6z', 'M6 3.5h12v17H6zM9 8.5h6M9 12h6M9 15.5h3'],
+    session: ['M8 5.5v13l10-6.5z', 'M8 5.5v13l10-6.5z'],
     questions: ['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z', 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.8M12 16.6h.01'],
     cards: ['M7 6.5h12v12H7z', 'M7 6.5h12v12H7zM5 16.5V4.5h12'],
     focus: ['M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2.5h5'],
@@ -30,7 +32,7 @@
     trash: ['M6.5 7h11l-1 13h-9z', 'M4.5 7h15M6.5 7l1 13h9l1-13M10 7V4.5h4V7']
   };
   /* Each page has its own hue in the dock. */
-  A.ICON_HUE = { home: '#ff2d55', plan: '#0a84ff', syllabus: '#30c26b', mistakes: '#ff9f0a', papers: '#5e8bff', questions: '#30b0c7', cards: '#bf5af2', focus: '#ff375f', speak: '#ff6b2c', write: '#22b8cf', insights: '#7c5cff', cram: '#5856d6', settings: '#8e8e93' };
+  A.ICON_HUE = { home: '#ff2d55', plan: '#0a84ff', syllabus: '#30c26b', mistakes: '#ff9f0a', papers: '#5e8bff', questions: '#30b0c7', exam: '#5e8bff', session: '#0a84ff', cards: '#bf5af2', focus: '#ff375f', speak: '#ff6b2c', write: '#22b8cf', insights: '#7c5cff', cram: '#5856d6', settings: '#8e8e93' };
   A.icon = (name, color, size = 22) => {
     const [fill, line] = I[name] || I.home;
     return `<svg class="ico" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" style="${color ? '--ic:' + color : ''}">${fill ? `<path d="${fill}" fill="var(--ic,currentColor)" opacity=".28"/>` : ''}<path d="${line}" fill="none" stroke="var(--ic,currentColor)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

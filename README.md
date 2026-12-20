@@ -17,6 +17,11 @@ A study command centre for the Cambridge IGCSE March 2027 series: ICT 0417, Inte
 - **Writing room:** timed English, Literature and Spanish writing with word counts and a self-check.
 - **Insights:** a heatmap of every topic, marks lost by topic and cause, study hours, score trends and estimated grades.
 - **Grade planner:** your marks added up with Cambridge’s own grade boundaries (March 2023 to 2026), and what each paper needs for the grade you want.
+- **Study session:** choose 25, 45 or 90 minutes and it runs your due cards, open mistakes and the exam questions worth most to you.
+- **Topic pages:** what a topic is worth, its questions, your mistakes and your notes.
+- **Exam mode:** sit one of Cambridge’s free papers question by question with a pace check, then mark it and see where the marks went. Multiple choice marks itself.
+- **Biggest gains:** topics ranked by how many marks they carry in Cambridge’s free papers and how well you know them.
+- **Subject pages:** grade, next paper, every mark by topic, papers and gains for one subject.
 - **Question bank:** every question in Cambridge’s free June 2024 and specimen papers by syllabus topic, with a link to the right page of the paper and mark scheme. Mark yourself, practise sets that start with your weak topics, and add questions from your own papers. `questions.js` is only an index; the questions stay on Cambridge’s site.
 - **Past papers by code:** every sitting of each paper, with its boundaries, and links to the papers Cambridge puts online. The figures are in `cambridge.js`.
 - **Cram sheets:** a printable one-page cram sheet for any paper.

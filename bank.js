@@ -35,6 +35,14 @@
   const links = q => ext(q.qp, 'Question' + (q.p ? `, page ${q.p}` : '')) + ext(q.ms, `Mark scheme, page ${q.mp}`) + q.more.map(([t, u]) => ext(u, t)).join('');
   const rag = t => `<div class="rag" role="group" aria-label="Rating for ${esc(A.TOPIC[t].name)}">${[['r', 'Red'], ['a', 'Amber'], ['g', 'Green']].map(([x, l]) => { const on = A.rating(t) === x; return `<button class="${x} ${on ? 'on' : ''}" data-rate="${x}" data-t="${t}" aria-pressed="${on}"><i></i><span>${l}</span></button>`; }).join('')}</div>`;
 
+  A.ragButtons = rag; A.qMarker = marker;
+  /* one question on its own paper, open and ready to mark */
+  A.openQuestion = id => { const q = A.question(id); if (!q) return; A.del('settings', 'qset'); Object.assign(bk, { sub: q.sub, topic: '', paper: q.set, f: 'all', all: true, open: id }); A.go('questions', q.set || q.sub); setTimeout(() => root.querySelector('.qr-in')?.closest('.qrow').scrollIntoView({ block: 'center' }), 60); };
+  const map = (s, mine) => {
+    const sc = score(mine), sets = [...new Set(mine.map(q => q.set))];
+    return `<article class="tile ink qmap tint" data-hue="${s.id}"><div class="bigfig"><b>${sc.n}</b><p>of ${mine.length} questions done${sc.n ? `, with ${Math.round(sc.got / sc.max * 100)}% of the marks` : ''}</p></div><div class="qm-g" role="img" aria-label="${sc.n} of ${mine.length} ${esc(s.name)} questions done">${sets.map(k => { const l = mine.filter(q => q.set === k); return `<span aria-hidden="true">${k ? `Paper ${l[0].pn}, ${esc(l[0].when)}` : 'Added by you'}</span><div class="sqs">${l.map(q => A.qSquare(q, 'data-qsq')).join('')}</div>`; }).join('')}</div></article>`;
+  };
+
   /* ---------- practice sets: what you got wrong first, then your weakest topics ---------- */
   A.buildSet = (list, size) => {
     const R = { r: 0, a: .6, '': 1, g: 2.5 }, day = A.today(), seen = {}, out = []; let sum = 0;
@@ -97,12 +105,12 @@
     const groups = [...new Set(s.topics.map(t => t.group))].map(g => { const ts = s.topics.filter(t => t.group === g), id = ts[0].id.split('-').slice(0, 2).join('-'); return { g, id, ts: ts.map(t => ({ ...t, c: mine.filter(q => q.topics.includes(t.id)).length })).filter(t => t.c), c: mine.filter(q => q.topics.some(t => under(t, id))).length }; }).filter(g => g.c);
     const title = one ? one.name : bk.topic ? groups.find(g => g.id === bk.topic)?.g || s.name : pk ? `${A.sitting(pk, ps).name}, Paper ${list[0].pn}` : `All ${s.name}`;
     const papers = [...new Set(mine.map(q => q.set).filter(Boolean))], full = pk && sc.n === list.length && sc.max === (A.sitting(pk, ps).gt?.[0] || A.PAPER[pk].marks);
-    root.innerHTML = `${head}<div class="pills" id="q-subs"></div>
+    root.innerHTML = `${head}<div class="pills" id="q-subs"></div>${map(s, mine)}
       <div class="qbank"><nav class="tile qnav" aria-label="Topics"><button data-qt="" class="${bk.topic || pk ? '' : 'on'}"><span>All ${esc(s.name)}</span><small>${mine.length}</small></button>
         ${groups.map(g => { const open = !!bk.topic && under(bk.topic, g.id); return `<button data-qt="${g.id}" class="${bk.topic === g.id ? 'on' : ''}" aria-expanded="${open}"><span>${esc(g.g)}</span><small>${g.c}</small></button>${open ? `<div class="qsub">${g.ts.map(t => `<button data-qt="${t.id}" class="${bk.topic === t.id ? 'on' : ''}"><i class="hc ${A.rating(t.id) || 'u'}"></i><span>${esc(t.name)}</span><small>${t.c}</small></button>`).join('')}</div>` : ''}`; }).join('')}</nav>
       <div class="tile" id="q-main"><div class="qpick"><label for="q-topic">Topic</label><select id="q-topic"><option value="">All ${esc(s.name)}</option>${groups.map(g => `<optgroup label="${esc(g.g)}"><option value="${g.id}" ${bk.topic === g.id ? 'selected' : ''}>All of ${esc(g.g)}</option>${g.ts.map(t => `<option value="${t.id}" ${bk.topic === t.id ? 'selected' : ''}>${esc(t.name)} (${t.c})</option>`).join('')}</optgroup>`).join('')}</select></div>
         <div class="q-h"><div><h2>${esc(title)}</h2><p class="sub">${plural(list.length, 'question')}, ${plural(list.reduce((a, q) => a + q.m, 0), 'mark')}. ${sc.n ? `You’ve marked ${sc.n} and scored ${sc.got}/${sc.max}.` : 'You haven’t marked any yet.'}</p></div>${one ? rag(one.id) : ''}</div>
-        ${list.length ? `<div class="q-go"><button class="primary" data-qstart>Practise ${bk.size} marks</button><div class="seg" role="group" aria-label="How many marks">${[10, 20, 40].map(n => `<button data-size="${n}" class="${bk.size === n ? 'on' : ''}" aria-pressed="${bk.size === n}">${n}</button>`).join('')}</div>${full ? `<button data-qlog>Log ${sc.got}/${sc.max} as a paper</button>` : ''}</div>` : ''}
+        ${list.length ? `<div class="q-go"><button class="primary" data-qstart>Practise ${bk.size} marks</button><div class="seg" role="group" aria-label="How many marks">${[10, 20, 40].map(n => `<button data-size="${n}" class="${bk.size === n ? 'on' : ''}" aria-pressed="${bk.size === n}">${n}</button>`).join('')}</div>${pk ? `<button data-qsit>Sit it as an exam</button>` : ''}${full ? `<button data-qlog>Log ${sc.got}/${sc.max} as a paper</button>` : ''}</div>` : ''}
         <div class="toolbar"><div class="seg" role="group" aria-label="Show">${[['all', 'All'], ['todo', 'Not done'], ['redo', 'To redo']].map(([k, l]) => `<button data-qf="${k}" class="${bk.f === k ? 'on' : ''}" aria-pressed="${bk.f === k}">${l}</button>`).join('')}</div><span class="grow"></span>
           <select id="q-paper" aria-label="Paper"><option value="">Every paper</option>${papers.map(k => { const [a, b] = splitSet(k); return `<option value="${k}" ${bk.paper === k ? 'selected' : ''}>Paper ${mine.find(q => q.set === k).pn}, ${esc(A.sitting(a, b).name)}</option>`; }).join('')}</select></div>
         <div id="q-list">${vis.slice(0, cap).map(row).join('') || `<div class="empty">${list.length ? (bk.f === 'redo' ? 'Nothing to redo here.' : 'You’ve marked every question here.') : 'Cambridge’s free papers have no question on this topic. Add one from your school papers.'}</div>`}</div>
@@ -143,6 +151,7 @@
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.s !== undefined) return A.go('questions', d.s);
+    if (d.qsq) return A.openQuestion(d.qsq);
     if (d.qt !== undefined) return A.go('questions', d.qt || bk.sub);
     if (d.rate) { A.setRating(d.t, A.rating(d.t) === d.rate ? '' : d.rate); A.render.questions(); return focus(`[data-rate="${d.rate}"][data-t="${d.t}"]`); }
     if (d.got !== undefined) return mark(d.q, +d.got);
@@ -154,6 +163,7 @@
     if ('qadd' in d) return addForm();
     if (d.qdel) { const q = A.question(d.qdel); A.openModal('Delete this question?', `<p>${esc(q.label)}</p><div class="row"><button class="red" id="qd-y">Delete</button><button id="qd-n">Keep it</button></div>`); $('#qd-y').onclick = () => { A.del('bank', q.id); if (st.qs[q.id]) A.del('qs', q.id); A.closeModal(); A.render.questions(); }; $('#qd-n').onclick = A.closeModal; return; }
     if ('qlog' in d) { const l = pick(), sc = score(l); return A.logScore(l[0].key, false, { ser: l[0].ser, score: sc.got, max: sc.max }); }
+    if ('qsit' in d) return A.startPaper(...splitSet(bk.paper));
     if ('qstart' in d) return start();
     const s = getSet(); if (!s) return;
     const step = o => { saveSet(s, o); A.render.questions(); focus('#qr-h'); };

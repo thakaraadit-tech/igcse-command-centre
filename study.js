@@ -14,7 +14,7 @@
     const prose = s.id === 'lit' ? `<div class="prose"><label for="s-prose">Your prose set text</label><select id="s-prose">${'<option value="">Choose your prose text</option>' + s.proseOptions.map(o => `<option ${A.setting('prose') === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : '';
     const mc = {}; A.openMistakes(s.id).forEach(m => mc[m.topic] = (mc[m.topic] || 0) + 1);
     const allGroups = [...new Set(s.topics.map(t => t.group))];
-    $('#s-head').innerHTML = `<div class="tile subj" style="--c:${s.color}">
+    $('#s-head').innerHTML = `<div class="tile subj tint" style="--c:${s.color}" data-hue="${s.id}">
       <div class="num">${Math.round(r * 100)}<small>% ready</small></div>
       <div><p class="sub"><i class="dot"></i>${esc(s.code)}</p><h2>${esc(s.full)}</h2>
         <p class="sub">${n} topics${np ? `. Next paper ${esc(np.p)} on ${esc(A.fmtDate(np.date))}, in ${A.daysBetween(A.today(), np.date)} days` : ''}.</p>
@@ -22,7 +22,7 @@
         <div class="legend"><span><i style="background:var(--g)"></i>${c.g} green</span><span><i style="background:var(--a)"></i>${c.a} amber</span><span><i style="background:var(--r)"></i>${c.r} red</span><span><i class="empty-sq"></i>${c.none} unrated</span></div></div>
       <div class="subj-map"><p class="sub">One square per topic</p>
         <div class="heat">${allGroups.map(g => `<div class="hg">${s.topics.filter(t => t.group === g).map(t => `<a href="#" class="hc ${A.rating(t.id) || 'u'} ${mc[t.id] ? 'm' : ''}" data-jump="${t.id}" data-tip="${esc(t.name)}|${esc(g.replace(/^[\d-]+\s*/, ''))}, ${RL[A.rating(t.id)].toLowerCase()}${mc[t.id] ? ', ' + mc[t.id] + ' open mistakes' : ''}" aria-label="${esc(t.name + ', ' + RL[A.rating(t.id)])}"></a>`).join('')}</div>`).join('')}</div>
-        <div class="links"><a href="#insights/grades-${s.id}">Grade planner</a>${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a></div></div></div>
+        <div class="links"><a href="#subject/${s.id}">${esc(s.name)} overview</a><a href="#insights/grades-${s.id}">Grade planner</a>${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a></div></div></div>
       ${s.alert ? `<div class="alert">${esc(s.alert)}</div>` : ''}${prose}`;
     const q = syl.q.toLowerCase();
     const list = s.topics.filter(t => (syl.f === 'all' || (A.rating(t.id) || 'none') === syl.f) && (!q || (t.name + ' ' + t.group).toLowerCase().includes(q)));
@@ -45,7 +45,7 @@
   };
   function topicRow(t, nm) {
     const nq = A.topicQuestions(t.id).length, r = A.rating(t.id), link = A.safeUrl(st.ratings[t.id]?.link);
-    return `<div class="topic" data-t="${t.id}"><div class="tn">${esc(t.name)}${nm ? ` <a class="pill-s warn" href="#mistakes" data-mt="${t.id}">${nm} open ${nm === 1 ? 'mistake' : 'mistakes'}</a>` : ''}${nq ? ` <a class="lnk" href="#questions/${t.id}">${nq} ${nq === 1 ? 'question' : 'questions'}</a>` : ''}</div>
+    return `<div class="topic" data-t="${t.id}"><div class="tn"><a href="#topic/${t.id}">${esc(t.name)}</a>${nm ? ` <a class="pill-s warn" href="#mistakes" data-mt="${t.id}">${nm} open ${nm === 1 ? 'mistake' : 'mistakes'}</a>` : ''}${nq ? ` <a class="lnk" href="#questions/${t.id}">${nq} ${nq === 1 ? 'question' : 'questions'}</a>` : ''}</div>
       <div class="rag" role="group" aria-label="Rating for ${esc(t.name)}">${['r', 'a', 'g'].map(x => `<button class="${x} ${r === x ? 'on' : ''}" data-r="${x}" aria-pressed="${r === x}" data-tip="${RL[x]}|${{ r: 'Don’t know it yet', a: 'Getting there', g: 'Confident' }[x]}"><i></i><span>${RL[x]}</span></button>`).join('')}</div>
       <div class="tact">${link ? `<a class="iconbtn" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open your notes" data-tip="Your notes|Opens in a new tab">${A.icon('link', A.ICON_HUE.plan, 18)}</a>` : ''}<button class="iconbtn" data-link aria-label="${link ? 'Edit your notes link' : 'Add a notes link'}" data-tip="${link ? 'Edit notes link' : 'Add a notes link'}">${A.icon(link ? 'write' : 'link', '', 18)}</button><button class="iconbtn" data-addm aria-label="Log a mistake on this topic" data-tip="Log a mistake|On this topic">${A.icon('plus', '', 18)}</button></div></div>`;
   }
@@ -73,7 +73,7 @@
   });
 
   /* ---------- mistake bank ---------- */
-  const mb = A.mb = { sub: '', status: 'open', q: '', topic: '' };
+  const mb = A.mb = { sub: '', status: 'open', q: '', topic: '', cause: '' };
   const CAUSES = A.CAUSES = ['Didn’t know it', 'Misunderstood the concept', 'Careless slip', 'Exam technique', 'Misread the question', 'Ran out of time'];
   const COLS = [['todo', 'To redo', 'Not yet right on a redo', 'var(--r)'], ['once', 'Right once', 'One more right answer clears it', 'var(--a)'], ['done', 'Cleared', 'Right twice in a row', 'var(--g)']];
   const colOf = m => m.cleared ? 'done' : (m.redo || 0) >= 1 ? 'once' : 'todo';
@@ -91,6 +91,11 @@
       $('#m-search').oninput = e => { mb.q = e.target.value.toLowerCase(); A.render.mistakes(); };
       $('#m-add').onclick = () => A.mistakeForm(null, { sub: mb.sub, topic: mb.topic });
       $('#m-redo').onclick = () => A.redoMistakes(mb.sub, mb.topic);
+      $('#m-stats').onclick = e => {
+        const b = e.target.closest('.hrow'); if (!b) return; const i = [...$('#m-stats').querySelectorAll('.hrow')].indexOf(b);
+        if (b.dataset.cause !== undefined) mb.cause = mb.cause === b.dataset.cause ? '' : b.dataset.cause; else { mb.sub = mb.sub === b.dataset.ms ? '' : b.dataset.ms; mb.topic = ''; }
+        A.render.mistakes(); $('#m-stats').querySelectorAll('.hrow')[i]?.focus({ preventScroll: true });
+      };
       const L = $('#m-list');
       L.addEventListener('click', listClick);
       /* drag a card to another column */
@@ -103,18 +108,18 @@
     $('#m-topic').innerHTML = mb.sub ? A.topicOptions(mb.sub, mb.topic).replace('Choose a topic', 'All topics') : '<option value="">All topics</option>';
     $('#m-topic').disabled = !mb.sub;
     const all = Object.entries(st.mistakes).map(([id, m]) => ({ id, ...m }));
-    const list = all.filter(m => (!mb.sub || m.sub === mb.sub) && (!mb.topic || m.topic === mb.topic) && (!mb.q || [m.q, m.mine, m.fix, m.src].join(' ').toLowerCase().includes(mb.q)))
+    const list = all.filter(m => (!mb.sub || m.sub === mb.sub) && (!mb.topic || m.topic === mb.topic) && (!mb.cause || m.cause === mb.cause) && (!mb.q || [m.q, m.mine, m.fix, m.src].join(' ').toLowerCase().includes(mb.q)))
       .sort((a, b) => (b.marks || 0) - (a.marks || 0) || b.at - a.at);
     const open = A.openMistakes(), openN = A.openMistakes(mb.sub).filter(m => !mb.topic || m.topic === mb.topic).length;
     $('#m-redo').textContent = `Redo open mistakes (${openN})`; $('#m-redo').disabled = !openN;
     const causes = {}; open.forEach(m => m.cause && (causes[m.cause] = (causes[m.cause] || 0) + 1));
-    const topCause = Object.entries(causes).sort((a, b) => b[1] - a[1])[0];
+    if (mb.cause && !causes[mb.cause]) mb.cause = '';
     const marks = open.reduce((a, m) => a + (m.marks || 0), 0);
-    $('#m-stats').innerHTML = `<div class="tile nums">
-      <div><b>${open.length}</b><span>open ${open.length === 1 ? 'mistake' : 'mistakes'}</span></div>
-      <div><b>${marks}</b><span>${marks === 1 ? 'mark' : 'marks'} they cost you</span></div>
-      <div><b>${all.filter(m => m.cleared).length}</b><span>cleared so far</span></div>
-      <div><b class="word">${topCause ? esc(topCause[0]) : 'None yet'}</b><span>${topCause ? 'most common cause, ' + topCause[1] + ' open' : 'add a cause when you log one'}</span></div></div>`;
+    const bySub = {}; open.forEach(m => A.SUB[m.sub] && (bySub[m.sub] = (bySub[m.sub] || 0) + (m.marks || 0)));
+    const rows = (o, attr, on, name) => { const l = Object.entries(o).filter(([, n]) => n).sort((a, b) => b[1] - a[1]), mx = l[0]?.[1] || 1; return l.map(([k, n]) => `<button class="hrow ${on === k ? 'on' : ''}" ${attr === 'data-ms' ? `style="--c:${A.SUB[k].color}"` : ''} ${attr}="${esc(k)}" aria-pressed="${on === k}"><span>${name(k)}</span><i><u style="width:${n / mx * 100}%"></u></i><b>${n}</b></button>`).join(''); };
+    $('#m-stats').innerHTML = open.length ? `<article class="tile pale mwhy"><div class="bigfig"><b>${marks}</b><p>${marks === 1 ? 'mark' : 'marks'} lost to ${open.length} open ${open.length === 1 ? 'mistake' : 'mistakes'}. You’ve cleared ${all.filter(m => m.cleared).length}.</p></div>
+      <div><h2>Why it happened</h2>${rows(causes, 'data-cause', mb.cause, esc) || '<p class="sub">Add a cause when you log one.</p>'}</div>
+      <div><h2>Marks by subject</h2>${rows(bySub, 'data-ms', mb.sub, A.chip) || '<p class="sub">Add the marks you lost when you log one.</p>'}</div></article>` : '';
     $('#m-list').innerHTML = all.length ? COLS.map(([k, name, hint, col]) => {
       const cards = list.filter(m => colOf(m) === k);
       return `<section class="kcol" data-col="${k}" style="--k:${col}" aria-label="${name}"><header><i></i><h3>${name}</h3><span class="cnt">${cards.length}</span></header><p class="sub">${hint}</p>
@@ -164,6 +169,7 @@
     $('#mf-save').onclick = () => save(false);
     $('#mf-more') && ($('#mf-more').onclick = () => save(true));
   };
+  A.redoOne = (id, ok) => { const cur = st.mistakes[id], redo = ok ? (cur.redo || 0) + 1 : 0; A.put('mistakes', id, { ...cur, redo, ...(ok ? { cleared: redo >= 2 } : {}), last: Date.now() }); A.markActive(); };
   A.redoMistakes = (sub, topic, only) => {
     const q = (only || A.openMistakes(sub)).filter(m => !topic || m.topic === topic).sort((a, b) => (a.redo || 0) - (b.redo || 0) || A.hash(a.id + A.today()) - A.hash(b.id + A.today()));
     if (!q.length) { A.toast('No open mistakes here. Nice.'); return; }
@@ -177,8 +183,8 @@
       $('#rskip').onclick = () => { i++; show(); };
       $('#rshow').onclick = () => {
         $('#rres').innerHTML = `<div class="ans">${esc(m.fix || 'No answer saved.')}</div><div class="row"><button class="primary" id="rgot">I got it right</button><button id="rmiss">Still wrong</button></div>`;
-        $('#rgot').onclick = () => { const cur = st.mistakes[m.id]; const redo = (cur.redo || 0) + 1; A.put('mistakes', m.id, { ...cur, redo, cleared: redo >= 2, last: Date.now() }); right++; A.markActive(); i++; show(); };
-        $('#rmiss').onclick = () => { const cur = st.mistakes[m.id]; A.put('mistakes', m.id, { ...cur, redo: 0, last: Date.now() }); A.markActive(); i++; show(); };
+        $('#rgot').onclick = () => { A.redoOne(m.id, true); right++; i++; show(); };
+        $('#rmiss').onclick = () => { A.redoOne(m.id, false); i++; show(); };
       };
     };
     A.openModal('Redo mistakes', ''); show();

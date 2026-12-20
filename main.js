@@ -44,7 +44,7 @@
   };
 
   /* ---------- command bar ---------- */
-  const PAGES = [['home', 'Home'], ['plan', 'Plan', 'study'], ['syllabus', 'Syllabus', 'tracker topics'], ['papers', 'Papers', 'past paper room'], ['questions', 'Questions', 'question bank topical database practise'], ['cards', 'Flashcards'], ['mistakes', 'Mistakes', 'mistake bank board'], ['speak', 'Spanish speaking'], ['write', 'Writing', 'room essay'], ['cram', 'Cram sheets', 'exam eve sheet'], ['focus', 'Focus', 'timer'], ['insights/stats', 'Stats', 'insights'], ['insights/grades', 'Grade planner', 'grades boundaries thresholds predicted estimated cambridge'], ['insights/heatmap', 'Heatmap', 'insights'], ['settings', 'Settings', 'backup theme']];
+  const PAGES = [['home', 'Home'], ['session', 'Study session', 'start studying now guided'], ['plan', 'Plan', 'study'], ['syllabus', 'Syllabus', 'tracker topics'], ['papers', 'Papers', 'past paper room'], ['questions', 'Questions', 'question bank topical database practise'], ['exam', 'Exam mode', 'sit paper mock answer sheet'], ['cards', 'Flashcards'], ['mistakes', 'Mistakes', 'mistake bank board'], ['speak', 'Spanish speaking'], ['write', 'Writing', 'room essay'], ['cram', 'Cram sheets', 'exam eve sheet'], ['focus', 'Focus', 'timer'], ['insights/stats', 'Stats', 'insights'], ['insights/grades', 'Grade planner', 'grades boundaries thresholds predicted estimated cambridge'], ['insights/heatmap', 'Heatmap', 'insights'], ['settings', 'Settings', 'backup theme']];
   const cmds = q => {
     const raw = q.trim(), n = norm(raw), out = [], sid = subOf(raw), sname = sid ? A.SUB[sid].name : '';
     let m;
@@ -253,15 +253,15 @@
     if (A.view === 'home') A.tickHome?.();
     const d = A.today(); if (d !== lastDay) { lastDay = d; A.dirty(); A.route(); }
   };
-  pill.onclick = () => { const t = A.timer.get(); if (t) A.go(t.type === 'paper' ? 'papers' : t.type === 'write' ? 'write' : 'focus'); };
+  pill.onclick = () => { const t = A.timer.get(); if (t) A.go(t.exam ? 'exam' : t.type === 'paper' ? 'papers' : t.type === 'write' ? 'write' : 'focus'); };
   setInterval(tick, 1000);
-  addEventListener('storage', e => { if (e.key === 'igcse-cc:timer') { tick(); if (['focus', 'papers'].includes(A.view)) A.route(); } });
+  addEventListener('storage', e => { if (e.key === 'igcse-cc:timer') { tick(); if (['focus', 'papers', 'exam'].includes(A.view)) A.route(); } });
 
   /* ---------- dock, phone tabs, tooltips, count-ups ---------- */
-  const NAME = { home: 'Home', plan: 'Plan', syllabus: 'Syllabus', papers: 'Papers', questions: 'Questions', cards: 'Flashcards', mistakes: 'Mistakes', speak: 'Spanish speaking', write: 'Writing', cram: 'Cram sheets', focus: 'Focus', insights: 'Stats', settings: 'Settings' };
+  const NAME = { home: 'Home', plan: 'Plan', syllabus: 'Syllabus', papers: 'Papers', session: 'Study session', questions: 'Questions', exam: 'Exam mode', cards: 'Flashcards', mistakes: 'Mistakes', speak: 'Spanish speaking', write: 'Writing', cram: 'Cram sheets', focus: 'Focus', insights: 'Stats', settings: 'Settings' };
   /* one short line per page; the counts are live */
   const about = v => { const due = A.dueCards().length, open = A.openMistakes().length;
-    return { questions: 'Exam questions by topic', papers: 'Sit one against the clock', cards: due ? `${due} due today` : 'Nothing due', mistakes: open ? `${open} to redo` : 'None open', speak: 'Paper 3 aloud', write: 'Timed essays', cram: 'One page per exam', focus: 'Timer and hours', insights: 'Grades and progress', settings: 'Backup and theme' }[v]; };
+    return { session: A.sessionOn() ? 'Carry on' : 'It picks, you work', questions: 'Exam questions by topic', exam: 'Sit a real paper, then mark it', papers: 'Boundaries and scores', cards: due ? `${due} due today` : 'Nothing due', mistakes: open ? `${open} to redo` : 'None open', speak: 'Paper 3 aloud', write: 'Timed essays', cram: 'One page per exam', focus: 'Timer and hours', insights: 'Grades and progress', settings: 'Backup and theme' }[v]; };
   const link = v => `<a href="#${v}" data-v="${v}">${NAME[v]}</a>`;
   $('#tabs').innerHTML = ['home', 'plan', 'syllabus'].map(link).join('') + '<button id="prac" aria-expanded="false" aria-controls="pmenu">Practise<i></i></button>' + ['focus', 'insights'].map(link).join('');
   $('.gear').innerHTML = A.icon('settings', '', 20);

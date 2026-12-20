@@ -4,9 +4,7 @@
   let clockTimer;
   const KIND = { check: 'Test yourself', learn: 'Learn and make notes', practise: 'Exam questions', paper: 'Timed past paper', exam: 'Exam', eve: 'Exam eve', redo: 'Mistakes', cards: 'Flashcards' };
   const title = it => (it.kind === 'exam' || it.kind === 'eve') && A.PAPER[it.paper] ? (it.kind === 'eve' ? 'Review for ' + A.SUB[it.sub].name + ' Paper ' + A.PAPER[it.paper].p : 'Paper ' + A.PAPER[it.paper].p + ': ' + short(A.PAPER[it.paper].name).replace(/^Paper \d /, '')) : it.topic && A.TOPIC[it.topic] ? A.TOPIC[it.topic].name : it.kind === 'paper' && A.PAPER[it.paper] ? 'Paper ' + A.PAPER[it.paper].p + ': ' + short(A.PAPER[it.paper].name).replace(/^Paper \d /, '') : it.text;
-  /* blocks that test a topic open its exam questions, when there are any */
-  const asks = it => (it.kind === 'practise' || it.kind === 'check') && A.topicQuestions(it.topic).length > 0;
-  const go = it => it.kind === 'paper' || it.kind === 'exam' ? '#papers' : it.kind === 'eve' ? '#cram/' + it.paper : it.kind === 'redo' ? '#mistakes' : it.kind === 'cards' ? '#cards' : asks(it) ? '#questions/' + it.topic : '#syllabus/' + it.sub;
+  const go = it => it.kind === 'paper' || it.kind === 'exam' ? '#papers' : it.kind === 'eve' ? '#cram/' + it.paper : it.kind === 'redo' ? '#mistakes' : it.kind === 'cards' ? '#cards' : it.topic ? '#topic/' + it.topic : '#syllabus/' + it.sub;
   const hm = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min');
   const SESS = { AM: 'Morning', PM: 'Afternoon' };
   const short = n => n.replace(/\s*\(.*\)\s*$/, '');
@@ -35,46 +33,24 @@
     if (fz) { A.focusPreset = { sub: fz.dataset.focus, what: fz.dataset.what }; }
   });
 
-  /* The countdown ring: the thick arc is how much of your revision run is used up, the thin one sweeps once a minute. */
-  const ringHTML = (p, sec) => {
-    const S = 232, c = S / 2, r1 = 104, r2 = 88, C1 = 2 * Math.PI * r1, C2 = 2 * Math.PI * r2;
-    return `<svg class="cd-ring" viewBox="0 0 ${S} ${S}" aria-hidden="true">
-      <circle cx="${c}" cy="${c}" r="${r1}" fill="none" stroke="var(--track)" stroke-width="14"/>
-      <circle class="arc" cx="${c}" cy="${c}" r="${r1}" fill="none" stroke="var(--blue)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C1.toFixed(1)}" stroke-dashoffset="${(C1 * (1 - p)).toFixed(1)}" style="--c0:${C1.toFixed(1)}" transform="rotate(-90 ${c} ${c})"/>
-      <circle cx="${c}" cy="${c}" r="${r2}" fill="none" stroke="var(--track)" stroke-width="3"/>
-      <circle id="cd-sec" cx="${c}" cy="${c}" r="${r2}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C2.toFixed(1)}" stroke-dashoffset="${(C2 * (1 - sec / 60)).toFixed(1)}" data-c="${C2.toFixed(1)}" transform="rotate(-90 ${c} ${c})"/>
-    </svg>`;
-  };
-
   A.render.home = () => {
     A.freezeToday();
     const td = A.today(), next = A.PAPERS.find(p => p.date >= td);
     clearInterval(clockTimer);
     if (!A.setting('since')) A.setSetting('since', td);
-    const since = A.setting('since', td) < td ? A.setting('since', td) : A.addDays(td, -1);
 
     /* hero: the next paper */
     let hero;
     if (next) {
-      const S = A.SUB[next.sub], span = Math.max(1, A.daysBetween(since, next.date)), used = Math.min(1, Math.max(0.03, A.daysBetween(since, td) / span));
+      const S = A.SUB[next.sub];
       const nm = short(next.name), extra = (next.name.match(/\(([^)]*)\)/) || [])[1], isToday = next.date === td;
-      hero = `<article class="tile hero" style="--c:${S.color}">
-        <div class="cd">${ringHTML(used, new Date().getSeconds())}
-          <div class="cd-in"><div class="cd-days${isToday ? ' word' : ''}" id="cd-days">${isToday ? 'Today' : ''}</div><div class="cd-unit" id="cd-unit">${isToday ? 'Good luck' : 'days'}</div><div class="cd-clock" id="cd-clock"></div></div></div>
-        <div class="hero-txt">
-          <div class="eyebrow">Next paper</div>
-          <h2 class="hero-h">${esc(S.name)} ${esc(nm)}</h2>
-          ${extra ? `<p class="sub">Covers ${esc(extra)}.</p>` : ''}
-          <div class="facts">
-            <span><small>Paper</small>${esc(S.code + '/' + next.p)}</span>
-            <span><small>Date</small>${esc(A.fmtDate(next.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</span>
-            <span><small>Session</small>${esc(SESS[next.s] || 'School sets')}</span>
-            <span><small>Time</small>${esc(hm(next.dur))}</span>
-            <span><small>Marks</small>${next.marks}</span>
-          </div>
-          <div class="row"><a class="btn" href="#cram/${next.key}">Open cram sheet</a><button class="ghost" data-startp="${next.key}">Sit a timed paper</button></div>
-        </div></article>`;
-    } else hero = `<article class="tile hero"><div class="hero-txt"><h2 class="hero-h">Every paper is finished.</h2><p class="sub">Well done. Your progress stays here.</p></div></article>`;
+      hero = `<article class="tile ink run tint" data-hue="${A.sky()}"><div class="run-t">
+        <div class="cd"><div class="cd-in"><div class="cd-days${isToday ? ' word' : ''}" id="cd-days">${isToday ? 'Today' : ''}</div><div class="cd-unit" id="cd-unit">${isToday ? '' : 'days'}</div><div class="cd-clock" id="cd-clock">${isToday ? 'Good luck' : ''}</div></div></div>
+        <div class="run-n"><h2><a href="#subject/${S.id}">${esc(S.name)} ${esc(nm)}</a></h2>
+          <p class="sub">${esc(A.fmtDate(next.date, { weekday: 'long', day: 'numeric', month: 'long' }))}${SESS[next.s] ? ', ' + esc(SESS[next.s].toLowerCase()) : ', time set by your school'}. ${esc(S.code + '/' + next.p)}, ${esc(hm(next.dur))}, ${next.marks} marks.${extra ? ` Covers ${esc(extra)}.` : ''}</p>
+          <div class="row"><a class="btn" href="#cram/${next.key}">Open cram sheet</a><button class="ghost" data-sheet="${next.key}">Sit a past paper</button></div></div></div>
+        ${A.runUp()}</article>`;
+    } else hero = `<article class="tile ink run tint" data-hue="${A.sky()}"><div class="run-n"><h2>Every paper is finished.</h2><p class="sub">Well done. Your progress stays here.</p></div></article>`;
 
     /* the papers after that, shown above the season track */
     const after = A.PAPERS.filter(p => p.date >= td && p !== next).slice(0, 4);
@@ -89,6 +65,10 @@
       ${missed ? `<p class="note info">${missed} ${missed === 1 ? 'block' : 'blocks'} from yesterday moved into the coming days.</p>` : ''}
       <ul class="plan">${planList(td, items)}</ul></article>`;
 
+    /* the one topic in each subject where the most marks are waiting, biggest first */
+    const gains = A.S.map(s => A.gains(s.id)[0]).filter(Boolean).sort((a, b) => b.gain - a.gain).slice(0, 5);
+    const gainsT = gains.length ? `<article class="tile"><div class="th"><h2>Biggest gains</h2><span class="sub">Out of every 100 marks</span></div><ol class="gains">${gains.map(g => A.gainRow(g, true)).join('')}</ol></article>` : '';
+
     /* quick numbers */
     const streak = A.streak();
     const due = A.dueCards ? A.dueCards().length : 0, open = A.openMistakes().length;
@@ -100,16 +80,10 @@
     /* readiness: bar, % and grade for each subject */
     const readyT = `<article class="tile">
       <div class="ready">${A.S.map(s => { const c = A.ragCounts(s.id), n = s.topics.length, r = A.readiness(s.id), gl = A.gradeLetter(s.id);
-        return `<a class="rd" href="#syllabus/${s.id}" style="--c:${s.color}" data-tip="${esc(s.full)}|${c.g} green, ${c.a} amber, ${c.r} red, ${c.none} unrated"><i class="dot"></i><span class="rd-n">${esc(s.name)}</span><span class="bar"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></span>
+        return `<a class="rd" href="#subject/${s.id}" style="--c:${s.color}" data-tip="${esc(s.full)}|${c.g} green, ${c.a} amber, ${c.r} red, ${c.none} unrated"><i class="dot"></i><span class="rd-n">${esc(s.name)}</span><span class="bar"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></span>
           <b class="rd-p countup" data-k="rd${s.id}" data-to="${Math.round(r * 100)}" data-suffix="%">${Math.round(r * 100)}%</b><span class="gbadge ${gl === '–' ? 'none' : ''}">${gl}</span></a>`; }).join('')}</div></article>`;
 
-    /* the season on a track */
-    const span = A.daysBetween(A.SEASON_START, A.SEASON_END) || 1, pos = d => Math.min(100, Math.max(0, A.daysBetween(A.SEASON_START, d) / span * 100)), seen = {};
     const seasonT = `<article class="tile">${afterT}
-      <div class="season"><div class="track"><i style="width:${td < A.SEASON_START ? 0 : pos(td)}%"></i></div>
-        ${A.PAPERS.map(p => { const stk = seen[p.date] ? ' stack' : ''; seen[p.date] = 1; return `<a class="pp${p.date < td ? ' past' : ''}${stk}" href="#cram/${p.key}" style="left:${pos(p.date)}%;--c:${A.SUB[p.sub].color}" aria-label="${esc(A.paperName(p) + ', ' + A.fmtDate(p.date))}" data-tip="${esc(A.paperName(p))}|${esc(short(p.name))}, ${esc(A.fmtDate(p.date))}${p.s ? ', ' + esc(SESS[p.s].toLowerCase()) : ''}"></a>`; }).join('')}
-        ${[...Array(span + 1)].map((_, i) => A.addDays(A.SEASON_START, i)).filter((d, i) => i === 0 || i === span || A.parseD(d).getDay() === 1 && i > 3 && i < span - 3).map((d, i, arr) => `<span class="lab ${i === 0 ? 'start' : i === arr.length - 1 ? 'end' : ''}" style="left:${pos(d)}%">${esc(A.fmtDate(d, { day: 'numeric', month: 'short' }))}</span>`).join('')}
-      </div>
       <details class="all"><summary>All ${A.PAPERS.length} papers</summary><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th>Session</th><th>Days left</th></tr></thead><tbody>${A.PAPERS.map(p => { const dl = A.daysBetween(td, p.date);
         return `<tr class="${dl < 0 ? 'past' : ''}"><td>${esc(A.fmtDate(p.date))}</td><td>${A.chip(p.sub)}</td><td><a href="#cram/${p.key}">${esc(A.SUB[p.sub].code + '/' + p.p + ' ' + p.name)}</a></td><td>${esc(SESS[p.s] || 'School sets')}</td><td class="num">${dl < 0 ? 'Done' : dl === 0 ? '<b>Today</b>' : dl}</td></tr>`; }).join('')}</tbody></table></div>
       <p class="note">ICT practical sessions and the Spanish and English speaking dates are set by your school.</p></details></article>`;
@@ -119,8 +93,9 @@
     const intro = `<p class="sub intro">${!items.length ? 'Nothing planned today, so it’s a good day for cards or a past paper.' : !left ? 'Today’s plan is done. Anything more is a bonus.' : `${pl(left)} left on today’s plan${due ? `, and ${due} ${due === 1 ? 'card' : 'cards'} to review` : ''}.`}</p>`;
     const sh = (t, sub, link = '') => `<div class="sh"><h2>${t}</h2><span class="sub">${sub}</span>${link}</div>`;
     $('#home-root').innerHTML = `<div class="phead"><div><p class="eyebrow">${esc(A.fmtDate(td, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${hello}</h1>${intro}</div>
-      <div class="row"><button class="primary" data-quickfocus>Start a focus session</button></div></div>
-      <div class="home-top"><div class="home-l">${planT}${quick}</div>${hero}</div>
+      <div class="row"><button class="ghost" data-quickfocus>Focus timer</button><a class="btn primary" href="#session">${A.sessionOn() ? 'Carry on studying' : 'Start studying'}</a></div></div>
+      ${hero}
+      <div class="home2">${planT}${gainsT}</div>${quick}
       ${sh('Readiness', `${rated} of ${Object.keys(A.TOPIC).length} topics rated. Grades come from logged papers.`, '<a class="lnk" href="#insights/stats">Stats</a>')}${readyT}
       ${sh('Exam season', `${A.PAPERS.length} papers, ${esc(A.fmtDate(A.SEASON_START, { day: 'numeric', month: 'short' }))} to ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'short' }))}`, '<a class="lnk" href="#cram">Cram sheets</a>')}${seasonT}`;
 
@@ -134,16 +109,32 @@
         A.flowTime($('#cd-clock'), ms / 1000 - d * 86400, { hours: true, suffix: ' more' });
         if (!cdDays.dataset.counting && +cdDays.dataset.to !== d) { cdDays.dataset.to = d; A.flow(cdDays, d, { trend: -1 }); }
         $('#cd-unit').textContent = d === 1 ? 'day' : 'days';
-        const sec = $('#cd-sec'); sec.style.strokeDashoffset = (sec.dataset.c * (1 - new Date().getSeconds() / 60)).toFixed(1);
       };
       tick(); clockTimer = setInterval(() => A.view === 'home' ? tick() : clearInterval(clockTimer), 1000);
     }
     A.countUp?.('#home-root');
   };
   document.addEventListener('click', e => {
-    const sp = e.target.closest('[data-startp]'); if (sp) A.startPaper(sp.dataset.startp);
+    const sp = e.target.closest('#home-root [data-sheet]'); if (sp) A.paperSheet(sp.dataset.sheet);
     if (e.target.closest('[data-quickfocus]')) { const it = A.planFor(A.today()).find(i => i.mins && i.kind !== 'exam' && !(st.plans[A.today()]?.done || []).includes(i.k)); A.startFocus(undefined, it?.sub, it?.text || ''); }
   });
+
+  /* ---------- the season as a calendar: a column for each week, a mark for each block ---------- */
+  const SHORT = { ict: 'ICT', imath: 'Maths', phys: 'Phys', chem: 'Chem', fle: 'Eng', lit: 'Lit', spa: 'Spa', amath: 'Add' };
+  const calendar = (sch, off) => {
+    const td = A.today(), mon = A.addDays(td, -((A.parseD(td).getDay() + 6) % 7)), n = Math.ceil((A.daysBetween(mon, A.SEASON_END) + 1) / 7), wk = [...Array(Math.max(0, n)).keys()], mins = {}; let last = ''; if (!wk.length) return '';
+    Object.values(sch).flat().forEach(i => mins[i.sub] = (mins[i.sub] || 0) + (i.mins || 0));
+    const months = wk.map(w => { const a = A.addDays(mon, w * 7), m = A.fmtDate(a < td ? td : a, { month: 'short' }), x = m === last ? '' : m; last = m; return `<span class="m">${x}</span>`; }).join('');
+    const cell = d => {
+      if (d < td || d > A.SEASON_END) return '<span></span>';
+      const ex = A.PAPERS.filter(p => p.date === d), it = off[d] ? [] : (sch[d] || []).filter(i => i.kind !== 'exam'), show = ex.length ? ex : it;
+      const say = ex.length ? ex.map(p => A.SUB[p.sub].name + ' Paper ' + p.p).join(', ') : off[d] ? 'Day off' : it.length ? it.map(i => A.SUB[i.sub].name).join(', ') : 'Nothing planned', subs = [...new Set(ex.map(p => p.sub))];
+      return `<a tabindex="-1" aria-hidden="true" href="#plan/${d}" class="${d === td ? 'now' : ''} ${ex.length ? 'ex' : ''} ${show.length ? '' : 'off'}" data-tip="${esc(A.fmtDate(d))}|${esc(say)}"><b>${A.parseD(d).getDate()}</b><em>${ex.length ? subs.map(x => `<s style="--c:${A.SUB[x].color}"></s><span>${SHORT[x]}</span>`).join('') : it.slice(0, 6).map(() => '<i></i>').join('')}</em></a>`;
+    };
+    return `<article class="tile pale cal"><div class="th"><h2>Your season</h2><span class="sub">Filled days are exams. The small marks are study blocks.</span></div>
+      <div class="cal-g" style="--w:${n}" role="img" aria-label="Calendar from today to ${esc(A.fmtDate(A.SEASON_END))}. Each day is listed below."><span class="d"></span>${months}${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((l, r) => `<span class="d">${l}</span>${wk.map(w => cell(A.addDays(mon, w * 7 + r))).join('')}`).join('')}</div>
+      <div class="cal-l">${A.S.filter(s => mins[s.id]).sort((a, b) => mins[b.id] - mins[a.id]).map(s => `<span style="--c:${s.color}"><i></i>${esc(s.name)} <b>${Math.round(mins[s.id] / 60)} h</b></span>`).join('')}</div></article>`;
+  };
 
   /* ---------- Plan: every day to the last paper ---------- */
   const root = () => $('#plan-root');
@@ -171,6 +162,7 @@
             ${d === td ? '' : `<button class="small ghost" data-off="${d}">${isOff ? 'Study this day' : 'Take the day off'}</button>`}</div>
           <ul class="plan">${isOff ? '<li class="rest"><div class="txt">Day off. Its work is spread over other days.</div></li>' : planList(d, items)}</ul></div>`;
       }).join('')}</div>`).join('')}</div>`;
+    $('#plan-root .phead').insertAdjacentHTML('afterend', calendar(sch, off));
     if (arg) document.getElementById('d-' + arg)?.scrollIntoView({ block: 'start' });
   };
   document.addEventListener('change', e => {

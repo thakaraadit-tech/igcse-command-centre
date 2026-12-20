@@ -103,7 +103,7 @@ window.SUBJECTS = [
     ['Writing accuracy', ['Vocabulary and sentence variety','Spelling, punctuation and grammar','Register for audience and purpose']],
     ['Speaking (oral endorsement)', ['Individual talk (3-4 min)','Conversation (7-8 min)']]
    ])},
- { id:'lit', code:'0475', name:'Literature', full:'Literature in English', color:'#9c7b52',
+ { id:'lit', code:'0475', name:'Literature', full:'Literature in English', color:'#cf9a12',
    papers:[
      {p:'12', name:'Paper 1 Poetry and Prose', date:'2027-02-11', s:'AM', dur:90, marks:50},
      {p:'32', name:'Paper 3 Drama (Open Text)', date:'2027-02-22', s:'AM', dur:45, marks:25},

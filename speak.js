@@ -56,7 +56,7 @@
     $('#speak-root').innerHTML = `<h1>Spanish speaking</h1>
       <p class="sub">Practise Paper 3 out loud. The site reads each question in Spanish, times your prep, records you and checks which tenses, connectives and opinions you used. ${SR ? '' : 'Live transcripts need Chrome or Edge; in this browser you can type what you said instead.'}</p>
       <div class="seg" id="sp-mode"><button data-m="conv" class="${sp.mode === 'conv' ? 'on' : ''}">Conversation</button><button data-m="rp" class="${sp.mode === 'rp' ? 'on' : ''}">Role play</button></div>
-      <div class="fgrid"><div class="card">
+      <div class="fgrid"><div class="card tint" data-hue="spa">
         ${sp.mode === 'conv' ? `<div class="two"><div><label for="sp-area">Topic area</label><select id="sp-area">${SP.areas.map(a => `<option value="${a.id}" ${a.id === sp.area ? 'selected' : ''}>${a.id}: ${esc(a.name)}</option>`).join('')}</select></div>
           <div><label for="sp-prep">Thinking time</label><select id="sp-prep">${[0, 30, 60, 120].map(s => `<option value="${s}" ${s === sp.prep ? 'selected' : ''}>${s ? s + ' seconds' : 'None'}</option>`).join('')}</select></div></div>
           <div class="qnum" style="margin-top:20px">Question ${sp.qi + 1} of ${area.qs.length}, aim to use the <b>${esc(q[1])}</b>${done.has(q[0]) ? ', done before' : ''}</div>

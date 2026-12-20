@@ -69,7 +69,7 @@
     const sh = (t, sub) => `<div class="sh"><h2>${t}</h2><span class="sub">${sub}</span></div>`;
     const trends = A.S.map(s => ({ s, p: att.filter(a => a.sub === s.id).map(a => ({ v: Math.round(a.score / a.max * 100), t: A.fmtDate(A.ymd(new Date(a.at))) + ', P' + (A.PAPER[a.paper]?.p || '') + ' ' + (a.series || '') + ', ' + Math.round(a.score / a.max * 100) + '%' })) })).filter(x => x.p.length).sort((a, b) => (b.p.length > 1) - (a.p.length > 1));
     const move = p => { const n = p.length, d = n > 1 ? p[n - 1].v - p[n - 2].v : 0; return n === 1 ? 'in your only paper so far' : `in your latest paper, ${d ? Math.abs(d) + (Math.abs(d) === 1 ? ' point ' : ' points ') + (d > 0 ? 'up on' : 'down on') : 'the same as'} the one before`; };
-    return `<article class="tile week"><div class="lead"><div class="num">${+(week / 60).toFixed(1)}<small>${week === 60 ? 'hour' : 'hours'}</small></div><p>${say}</p></div>${sess.length ? cols + split : ''}</article>
+    return `<article class="tile week pale"><div class="lead"><div class="num">${+(week / 60).toFixed(1)}<small>${week === 60 ? 'hour' : 'hours'}</small></div><p>${say}</p></div>${sess.length ? cols + split : ''}</article>
     ${sh('Today', esc(A.fmtDate(td, { weekday: 'long', day: 'numeric', month: 'long' })))}${goals}
     ${sh('So far', sess.length ? hm(total) + ' studied in total' : 'Everything you’ve logged')}
     <div class="tile nums">

@@ -25,18 +25,13 @@
   const attemptsFor = key => Object.entries(st.attempts).filter(([, a]) => a.paper === key).map(([id, a]) => ({ id, ...a })).sort((a, b) => b.at - a.at);
   A.render.papers = arg => {
     if (arg && A.SUB[arg]) pr.sub = arg;
-    const t = T.get(), live = t && t.type === 'paper' ? t : null;
+    const t = T.get(), live = t && t.type === 'paper' && !t.exam ? t : null;
     const subs = A.S.filter(s => !pr.sub || s.id === pr.sub);
     const allAt = Object.values(st.attempts).filter(a => a.max > 0), avg = allAt.length ? Math.round(allAt.reduce((x, a) => x + a.score / a.max, 0) / allAt.length * 100) : null, top = allAt.filter(a => A.attemptGrade(a)?.g === 'A').length;
     $('#papers-root').innerHTML = `<div class="phead"><div><h1>Papers</h1><p class="sub">Sit a past paper under real exam timing, then log your score and the marks you dropped. Open the paper itself in another tab.</p></div>
-      <div class="row"><select id="pr-sub" aria-label="Subject">${A.subjOptions(pr.sub, 'All subjects')}</select></div></div>
-      ${live ? examPanel(live) : ''}
-      <div class="tile nums">
-        <div><b>${allAt.length}</b><span>${allAt.length === 1 ? 'paper' : 'papers'} sat</span></div>
-        <div><b>${avg === null ? '–' : avg + '%'}</b><span>average score</span></div>
-        <div><b>${top}</b><span>${top === 1 ? 'paper' : 'papers'} at grade A</span></div>
-        <div><span>Past paper links</span><div class="links">${pr.sub ? A.links(pr.sub) : '<a href="#settings">Add your past papers folder</a>'}</div></div>
-      </div>
+      <div class="row"><a class="btn" href="#exam">Exam mode</a><select id="pr-sub" aria-label="Subject">${A.subjOptions(pr.sub, 'All subjects')}</select></div></div>
+      ${live ? examPanel(live) : ''}${t?.exam ? '<div class="tile note-tile"><div class="row" style="margin:0"><b class="grow">You’re in the middle of a paper.</b><a class="btn primary" href="#exam">Back to it</a></div></div>' : ''}
+      ${board(allAt, avg, top)}
       ${subs.map(s => `<section class="psub"><div class="sec-h" style="--c:${s.color}"><i></i><h2>${esc(s.name)}</h2><span class="sub">${esc(s.code)}</span><span class="grow"></span><a class="lnk" href="#insights/grades-${s.id}">Grade planner</a>${pr.sub ? '' : `<a class="lnk" href="${esc(window.OFFICIAL[s.id])}" target="_blank" rel="noopener">Official past papers ↗</a>`}</div>
         <div class="pgrid">${s.papers.map(p => paperCard({ ...p, sub: s.id, key: s.id + '-' + p.p })).join('')}</div></section>`).join('')}
       <div class="sh"><h2>Your attempts</h2></div><div class="tile"><div class="scroll" id="pr-hist"></div></div>
@@ -47,6 +42,16 @@
       return `<tr><td>${esc(A.fmtDate(A.ymd(new Date(a.at))))}</td><td>${A.chip(a.sub)} ${esc(p ? p.p + ' ' + p.name : a.paper)}</td><td>${esc(a.series || '')}</td><td class="num">${a.score}/${a.max} (${pct}%)</td><td>${A.attemptGrade(a)?.g || ''}</td><td>${a.mins ? a.mins + ' min' : ''}</td><td><button class="small" data-delat="${esc(a.id)}">Delete</button></td></tr>`;
     }).join('')}</tbody></table>` : '<div class="empty">No papers logged yet. Pick one above and start the timer.</div>';
   };
+  /* every paper in exam order: your best score, and the line you need for an A */
+  function board(allAt, avg, top) {
+    const bar = p => {
+      const at = attemptsFor(p.key).filter(a => a.max > 0), b = at.length ? Math.round(Math.max(...at.map(a => a.score / a.max)) * 100) : null, gt = A.sitting(p.key, 'm26').gt, ga = gt?.[1] ? Math.round(gt[1] / gt[0] * 100) : null, n = esc(A.SUB[p.sub].name);
+      return `<button data-start="${p.key}" style="--c:${A.SUB[p.sub].color}" class="${pr.sub && pr.sub !== p.sub ? 'dim' : ''}" aria-label="${n} Paper ${p.p}, ${b === null ? 'not sat yet' : 'best ' + b + '%'}" data-tip="${n} Paper ${p.p}|${b === null ? 'Not sat yet' : 'Best ' + b + '%'}${ga ? ', an A took ' + ga + '%' : ''}"><span class="tr">${b === null ? '' : `<i class="${ga && b >= ga ? 'in' : ''}" style="height:${b}%"></i>`}${ga ? `<u style="bottom:${ga}%"></u>` : ''}</span><span class="l" aria-hidden="true"><s style="--c:${A.SUB[p.sub].color}"></s><em>${p.p}</em></span></button>`;
+    };
+    return `<article class="tile pale pboard"><div class="bigfig"><b>${avg === null ? '–' : avg + '<small>%</small>'}</b><p>${allAt.length ? `average over ${allAt.length} ${allAt.length === 1 ? 'paper' : 'papers'}, ${top} at grade A` : 'Sit a paper and your score shows here'}</p></div>
+      <div class="pbars" role="group" aria-label="Best score on each paper">${A.PAPERS.map(bar).join('')}</div>
+      <p class="note">Your best score on each paper, in exam order. The dark line is what an A took in March 2026. Select a paper to sit it.${A.setting('ppFolder', '') ? '' : ' <a href="#settings">Add your past papers folder</a>'}</p></article>`;
+  }
   function paperCard(p) {
     const at = attemptsFor(p.key), best = at.length ? Math.max(...at.map(a => Math.round(a.score / a.max * 100))) : null;
     const dl = A.daysBetween(A.today(), p.date);
@@ -76,9 +81,9 @@
       A.openModal('Start ' + A.paperName(p), `<p>${esc(p.name)}, ${p.dur} minutes, ${p.marks} marks</p>
         <label for="ps-series">Which past paper are you sitting?</label><input id="ps-series" placeholder="e.g. Oct/Nov 2023 variant 2" value="${esc(x?.name || '')}">
         <label for="ps-dur">Time allowed (minutes)</label><input id="ps-dur" type="number" min="5" max="300" value="${p.dur}">
-        <p class="note">${x?.old ? 'This sitting used an older format, so set the time printed on its front page. ' : ''}Have the paper open before you start. The timer keeps running if you switch tabs or reload.</p>
+        <p class="note">${x?.old ? 'This sitting used an older format, so set the time printed on its front page. ' : ''}Have the paper open before you start. The timer keeps running if you switch tabs or reload.${ser && A.canSit(key, ser) ? ' You’ll go through it question by question, then mark it.' : ''}${A.setting('exam', null)?.phase === 'mark' ? ' <b>You haven’t finished marking your last paper. Starting this one drops it.</b>' : ''}</p>
         <div class="row"><button class="primary" id="ps-go">Start the clock</button></div>`);
-      $('#ps-go').onclick = () => { T.start({ type: 'paper', paper: key, sub: p.sub, label: A.paperName(p) + ' ' + p.name, series: $('#ps-series').value.trim(), ...(ser && $('#ps-series').value.trim() === x.name ? { ser } : {}), dur: (+$('#ps-dur').value || p.dur) * 60 }); A.closeModal(); A.go('papers'); scrollTo(0, 0); A.markActive(); };
+      $('#ps-go').onclick = () => { T.start({ type: 'paper', paper: key, sub: p.sub, label: A.paperName(p) + ' ' + p.name, series: $('#ps-series').value.trim(), ...(ser && $('#ps-series').value.trim() === x.name ? { ser } : {}), dur: (+$('#ps-dur').value || p.dur) * 60 }); const ex = T.get(); A.closeModal(); A.markActive(); if (ex.ser && A.canSit(key, ex.ser)) { T.set({ ...ex, exam: 1 }); A.examBegin(`${key}-${ex.ser}`, ex.dur); } else { A.go('papers'); scrollTo(0, 0); } };
     });
   };
   A.logScore = (key, fromTimer, pre = {}) => {
@@ -153,7 +158,12 @@
     }
     return { ease, ivl, reps, lapses, due, last: Date.now() };
   };
-  const ivlLabel = (c, g) => { const s = nextState(c, g); return g === 0 ? '10 min' : s.ivl === 1 ? '1 day' : s.ivl + ' days'; };
+  /* one answer on one card, from a review or a study session */
+  A.gradeCard = (c, g) => {
+    if (isNew(c)) { const ns = { ...A.setting('newSeen', {}) }; ns[A.today()] = (ns[A.today()] || 0) + 1; Object.keys(ns).forEach(d => d < A.addDays(A.today(), -7) && delete ns[d]); A.setSetting('newSeen', ns); }
+    A.put('cards', c.id, { ...(st.cards[c.id] || {}), ...nextState(c, g) }); A.markActive();
+  };
+  const ivlLabel = A.cardGap = (c, g) => { const s = nextState(c, g); return g === 0 ? '10 min' : s.ivl === 1 ? '1 day' : s.ivl + ' days'; };
   const KINDS = { formula: 'Formula', definition: 'Definition', quote: 'Quote', vocab: 'Vocab', fact: 'Fact' };
   A.render.cards = arg => {
     if (arg !== undefined && (A.SUB[arg] || arg === '')) fc.sub = arg;
@@ -164,7 +174,7 @@
     const learntN = sid => all.filter(c => (!sid || c.sub === sid) && c.reps >= 2).length;
     $('#cards-root').innerHTML = `<div class="phead"><div><h1>Flashcards</h1><p class="sub">${all.length} cards: formulas, definitions, tests, Midsummer quotes and Spanish vocab. Cards you miss come back in minutes, and ones you know drift days apart.</p></div>
       <div class="row"><button id="c-add">Add a card</button></div></div>
-      <div class="tile due"><div class="lead"><div class="num">${cnt(fc.sub)}</div><p>${cnt(fc.sub) === 1 ? 'card' : 'cards'} due${fc.sub ? ' in ' + esc(A.SUB[fc.sub].name) : ' today'}. You’ve learnt ${learntN(fc.sub)} of ${deckN(fc.sub)}.</p>
+      <div class="tile due${!fc.sub ? ' pale' : ` tint" data-hue="${A.SUB[fc.sub].id}`}"><div class="lead"><div class="num">${cnt(fc.sub)}</div><p>${cnt(fc.sub) === 1 ? 'card' : 'cards'} due${fc.sub ? ' in ' + esc(A.SUB[fc.sub].name) : ' today'}. You’ve learnt ${learntN(fc.sub)} of ${deckN(fc.sub)}.</p>
           <div class="row"><button class="primary" id="c-review" ${cnt(fc.sub) ? '' : 'disabled'}>Review now</button><button class="ghost" id="c-cram">Practise all</button></div></div>
         <div class="decks" id="c-subjects">${[{ id: '', name: 'All decks', color: 'var(--ink)' }, ...A.S].map(s => `<button data-s="${s.id}" class="deck ${fc.sub === s.id ? 'on' : ''}" style="--c:${s.color}" aria-pressed="${fc.sub === s.id}"><i class="dot"></i><span>${esc(s.name)}</span><small>${deckN(s.id)} cards</small><b>${cnt(s.id)} due</b></button>`).join('')}</div></div>
       <div class="sh"><h2>${fc.sub ? esc(A.SUB[fc.sub].name) + ' cards' : 'All cards'}</h2><span class="sub">${newToday()} new today, limit ${A.setting('newPerDay', 20)}</span></div>
@@ -191,9 +201,7 @@
       $$('#rv-g [data-g]').forEach(b => b.onclick = () => {
         const g = +b.dataset.g; n++; if (g > 0) right++;
         if (!cram) {
-          if (isNew(c)) { const ns = { ...A.setting('newSeen', {}) }; ns[A.today()] = (ns[A.today()] || 0) + 1; Object.keys(ns).forEach(d => d < A.addDays(A.today(), -7) && delete ns[d]); A.setSetting('newSeen', ns); }
-          const base = st.cards[c.id] || {};
-          A.put('cards', c.id, { ...base, ...nextState(c, g) });
+          A.gradeCard(c, g);
           if (g === 0) q.push(q[i]);
         }
         A.markActive(); i++;
@@ -258,7 +266,7 @@
     const S0 = A.SUB[fo.sub] || A.S[0];
     $('#focus-root').innerHTML = `<div class="phead"><div><h1>Focus</h1><p class="sub">Pick a subject and start. Every finished session counts toward your hours.</p></div></div>
       <div class="bento b-focus">
-      <div class="tile focus-tile s2 r2" style="--c:${S0.color}">
+      <div class="tile focus-tile s2 r2 tint" style="--c:${S0.color}" data-hue="${S0.id}">
         <div class="seg" id="f-mode">${Object.entries(MODE).map(([k, v]) => `<button data-m="${k}" class="${fo.mode === k ? 'on' : ''}" ${live ? 'disabled' : ''}>${v}</button>`).join('')}</div>
         <div class="fring ${live && !live.pausedAt ? 'running' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--track)" stroke-width="6"/><circle id="f-arc" transform="rotate(-90 50 50)" cx="50" cy="50" r="45" fill="none" stroke="var(--blue)" stroke-width="6" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="${live ? 282.74 * (Math.max(0, T.remaining(live)) / live.dur) : 0}"/></svg>
           <div class="in"><div class="t" id="f-time">${A.mmss(live ? T.remaining(live) : LEN(fo.mode) * 60)}</div><div class="sub" id="f-label">${live ? (live.pausedAt ? 'Paused' : '<b class="now">Now</b> ' + esc(MODE[fo.mode].toLowerCase())) : MODE[fo.mode]}</div></div></div>
@@ -269,7 +277,7 @@
       <div class="tile s2"><div class="th"><h3>Today</h3><b>${hm(today.reduce((a, s) => a + s.mins, 0))}</b></div>${today.length ? `<div class="sess">${today.map(s => `<div class="srow" style="--c:${A.SUB[s.sub].color}">${A.chip(s.sub)}<span class="grow">${esc(s.what || '')}</span><b>${s.mins} min</b><button class="iconbtn" data-delsess="${esc(s.id)}" aria-label="Delete session" data-tip="Delete session">${A.icon('trash', '', 16)}</button></div>`).join('')}</div>` : '<p class="sub">No sessions yet today.</p>'}
         <div class="row"><button class="small" id="f-log">Log time by hand</button></div></div>
       <div class="tile s2"><div class="th"><h3>Hours by subject</h3><span class="sub">${hm(week)} this week, ${hm(all)} in total</span></div>
-        ${all ? `<div class="hbars">${A.S.map(s => ({ s, m: totals[s.id] || 0 })).sort((a, b) => b.m - a.m).map(({ s, m }) => `<div class="hb" style="--c:var(--blue)">${A.chip(s.id)}<span class="hb-t"><i style="width:${m / maxT * 100}%"></i></span><b>${hm(m)}</b></div>`).join('')}</div>` : '<p class="sub">Your first session shows up here.</p>'}</div>
+        ${all ? `<div class="hbars">${A.S.map(s => ({ s, m: totals[s.id] || 0 })).sort((a, b) => b.m - a.m).map(({ s, m }) => `<div class="hb" style="--c:${s.color}">${A.chip(s.id)}<span class="hb-t"><i style="width:${m / maxT * 100}%"></i></span><b>${hm(m)}</b></div>`).join('')}</div>` : '<p class="sub">Your first session shows up here.</p>'}</div>
       </div>`;
     A.tickFocus();
   };
@@ -279,7 +287,7 @@
     $('#f-time').textContent = A.mmss(rem);
     $('#f-arc').style.strokeDashoffset = String(282.74 * (rem / t.dur));
   };
-  const logSession = (sub, mins, what) => { if (mins < 1) return; A.put('sessions', A.uid(), { sub, mins: Math.round(mins), what: what || '', day: A.today(), at: Date.now() }); A.markActive(); };
+  const logSession = A.logTime = (sub, mins, what) => { if (mins < 1) return; A.put('sessions', A.uid(), { sub, mins: Math.round(mins), what: what || '', day: A.today(), at: Date.now() }); A.markActive(); };
   A.timerDone = t => { // called once when any timer reaches zero
     A.beep();
     if (t.type === 'focus') {
@@ -335,12 +343,13 @@
     const w = WT[wr.type];
     const essays = Object.entries(st.essays).map(([id, e]) => ({ id, ...e })).sort((a, b) => b.at - a.at);
     $('#write-root').innerHTML = `<h1>Writing room</h1><p class="sub">Timed writing with a word counter and a self-check against what examiners reward. Your drafts save as you type.</p>
-      <div class="card"><div class="two"><div><label for="w-type">Type</label><select id="w-type" ${draft ? 'disabled' : ''}>${Object.entries(WT).map(([k, v]) => `<option value="${k}" ${k === wr.type ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div>
+      <div class="card wstage tint" data-hue="${A.SUB[w.sub].id}"><div class="two"><div><label for="w-type">Type</label><select id="w-type" ${draft ? 'disabled' : ''}>${Object.entries(WT).map(([k, v]) => `<option value="${k}" ${k === wr.type ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div>
         <div><label for="w-prompt">Question</label><select id="w-prompt" ${draft ? 'disabled' : ''}>${w.prompts.map(p => `<option ${p === wr.prompt ? 'selected' : ''}>${esc(p)}</option>`).join('')}<option value="__own" ${wr.prompt && !w.prompts.includes(wr.prompt) ? 'selected' : ''}>My own question…</option></select></div></div>
         <input id="w-own" placeholder="Type or paste your question" value="${esc(wr.prompt && !w.prompts.includes(wr.prompt) ? wr.prompt : '')}" ${wr.prompt && !w.prompts.includes(wr.prompt) ? '' : 'hidden'} style="margin-top:12px">
         <div class="qtext" id="w-q">${esc(wr.prompt || w.prompts[0])}</div>
-        <div class="wbar"><span id="w-count">${draft ? words(draft.text) : 0} words</span><span class="sub">target ${w.words[0]}–${w.words[1]}</span><span style="flex:1"></span><b id="w-time">${live ? A.mmss(T.remaining(live)) : w.mins + ':00'}</b>
-          ${draft ? '' : `<button class="primary" id="w-start">Start ${w.mins} min</button>`}</div>
+        <div class="wbar"><span class="wfig"><span id="w-count">${draft ? words(draft.text) : 0}</span>words, aim for ${w.words[0]}–${w.words[1]}</span><span class="wfig"><b id="w-time">${live ? A.mmss(T.remaining(live)) : w.mins + ':00'}</b>left</span><span style="flex:1"></span>
+          ${draft ? '' : `<button class="primary" id="w-start">Start ${w.mins} min</button>`}</div><div class="wprog" aria-hidden="true"><i id="w-prog" style="width:${draft ? Math.min(100, words(draft.text) / w.words[0] * 100) : 0}%"></i></div></div>
+      <div class="card wpaper">
         <textarea id="w-text" class="essay" placeholder="${draft ? '' : 'Press Start, then write here.'}" ${draft ? '' : 'disabled'} spellcheck="${wr.type === 'spa_w' ? 'false' : 'true'}" lang="${wr.type === 'spa_w' ? 'es' : 'en'}">${esc(draft?.text || '')}</textarea>
         ${draft ? '<div class="row"><button class="primary" id="w-finish">Finish and check it</button><button class="ghost" id="w-discard">Discard draft</button></div>' : ''}</div>
       <div class="card"><h2>Past pieces</h2>${essays.length ? essays.map(e => `<details class="essayrow"><summary>${A.chip(WT[e.type]?.sub || 'fle')} <b>${esc(A.fmtDate(A.ymd(new Date(e.at))))}</b>, ${esc(WT[e.type]?.name || '')}, ${e.words} words, self-check ${e.score}/${e.of}${e.level ? ', level ' + esc(e.level) : ''}</summary><p class="sub">${esc(e.prompt)}</p><div class="ans">${esc(e.text)}</div><div class="row"><button class="small" data-delessay="${esc(e.id)}">Delete</button></div></details>`).join('') : '<p class="sub">Nothing saved yet.</p>'}</div>`;
@@ -352,7 +361,7 @@
   });
   $('#write-root').addEventListener('input', e => {
     if (e.target.id === 'w-own') { wr.prompt = e.target.value; $('#w-q').textContent = wr.prompt; }
-    if (e.target.id === 'w-text') { $('#w-count').textContent = words(e.target.value) + ' words'; const d = JSON.parse(localStorage.getItem(DKEY) || 'null'); if (d) { d.text = e.target.value; localStorage.setItem(DKEY, JSON.stringify(d)); } }
+    if (e.target.id === 'w-text') { const n = words(e.target.value); $('#w-count').textContent = n; $('#w-prog').style.width = Math.min(100, n / WT[wr.type].words[0] * 100) + '%'; const d = JSON.parse(localStorage.getItem(DKEY) || 'null'); if (d) { d.text = e.target.value; localStorage.setItem(DKEY, JSON.stringify(d)); } }
   });
   $('#write-root').addEventListener('click', e => {
     if (e.target.id === 'w-start') {
