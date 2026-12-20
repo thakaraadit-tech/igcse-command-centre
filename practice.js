@@ -27,24 +27,24 @@
     if (arg && A.SUB[arg]) pr.sub = arg;
     const t = T.get(), live = t && t.type === 'paper' ? t : null;
     const subs = A.S.filter(s => !pr.sub || s.id === pr.sub);
-    const allAt = Object.values(st.attempts).filter(a => a.max > 0), avg = allAt.length ? Math.round(allAt.reduce((x, a) => x + a.score / a.max, 0) / allAt.length * 100) : null;
+    const allAt = Object.values(st.attempts).filter(a => a.max > 0), avg = allAt.length ? Math.round(allAt.reduce((x, a) => x + a.score / a.max, 0) / allAt.length * 100) : null, top = allAt.filter(a => A.attemptGrade(a)?.g === 'A').length;
     $('#papers-root').innerHTML = `<div class="phead"><div><h1>Papers</h1><p class="sub">Sit a past paper under real exam timing, then log your score and the marks you dropped. Open the paper itself in another tab.</p></div>
       <div class="row"><select id="pr-sub" aria-label="Subject">${A.subjOptions(pr.sub, 'All subjects')}</select></div></div>
       ${live ? examPanel(live) : ''}
       <div class="tile nums">
         <div><b>${allAt.length}</b><span>${allAt.length === 1 ? 'paper' : 'papers'} sat</span></div>
         <div><b>${avg === null ? '–' : avg + '%'}</b><span>average score</span></div>
-        <div><b>${avg === null ? '–' : A.gradeFor(avg)}</b><span>rough grade so far</span></div>
+        <div><b>${top}</b><span>${top === 1 ? 'paper' : 'papers'} at grade A</span></div>
         <div><span>Past paper links</span><div class="links">${pr.sub ? A.links(pr.sub) : '<a href="#settings">Add your past papers folder</a>'}</div></div>
       </div>
-      ${subs.map(s => `<section class="psub"><div class="sec-h" style="--c:${s.color}"><i></i><h2>${esc(s.name)}</h2><span class="sub">${esc(s.code)}</span><span class="grow"></span>${pr.sub ? '' : `<a class="lnk" href="${esc(window.OFFICIAL[s.id])}" target="_blank" rel="noopener">Official past papers ↗</a>`}</div>
+      ${subs.map(s => `<section class="psub"><div class="sec-h" style="--c:${s.color}"><i></i><h2>${esc(s.name)}</h2><span class="sub">${esc(s.code)}</span><span class="grow"></span><a class="lnk" href="#insights/grades-${s.id}">Grade planner</a>${pr.sub ? '' : `<a class="lnk" href="${esc(window.OFFICIAL[s.id])}" target="_blank" rel="noopener">Official past papers ↗</a>`}</div>
         <div class="pgrid">${s.papers.map(p => paperCard({ ...p, sub: s.id, key: s.id + '-' + p.p })).join('')}</div></section>`).join('')}
       <div class="sh"><h2>Your attempts</h2></div><div class="tile"><div class="scroll" id="pr-hist"></div></div>
-      <p class="note">Grades are rough estimates from fixed cut-offs (A* 80%, A 68%, B 56%, C 45%). Real boundaries change every series, so check <a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-upper-secondary/cambridge-igcse/grade-threshold-tables/" target="_blank" rel="noopener">Cambridge’s grade threshold tables</a> for the paper you sat.</p>`;
+      <p class="note">Grades use Cambridge’s boundaries for the sitting you choose, or March 2026 if you don’t say. A is the top grade on a single paper. A* is only given for the whole subject.</p>`;
     const rows = Object.entries(st.attempts).map(([id, a]) => ({ id, ...a })).filter(a => !pr.sub || a.sub === pr.sub).sort((a, b) => b.at - a.at);
-    $('#pr-hist').innerHTML = rows.length ? `<table class="stack"><thead><tr><th>Date</th><th>Paper</th><th>Series</th><th>Score</th><th>Est.</th><th>Time</th><th></th></tr></thead><tbody>${rows.map(a => {
+    $('#pr-hist').innerHTML = rows.length ? `<table class="stack"><thead><tr><th>Date</th><th>Paper</th><th>Series</th><th>Score</th><th>Grade</th><th>Time</th><th></th></tr></thead><tbody>${rows.map(a => {
       const pct = Math.round(a.score / a.max * 100), p = A.PAPER[a.paper];
-      return `<tr><td>${esc(A.fmtDate(A.ymd(new Date(a.at))))}</td><td>${A.chip(a.sub)} ${esc(p ? p.p + ' ' + p.name : a.paper)}</td><td>${esc(a.series || '')}</td><td class="num">${a.score}/${a.max} (${pct}%)</td><td>${A.gradeFor(pct)}</td><td>${a.mins ? a.mins + ' min' : ''}</td><td><button class="small" data-delat="${esc(a.id)}">Delete</button></td></tr>`;
+      return `<tr><td>${esc(A.fmtDate(A.ymd(new Date(a.at))))}</td><td>${A.chip(a.sub)} ${esc(p ? p.p + ' ' + p.name : a.paper)}</td><td>${esc(a.series || '')}</td><td class="num">${a.score}/${a.max} (${pct}%)</td><td>${A.attemptGrade(a)?.g || ''}</td><td>${a.mins ? a.mins + ' min' : ''}</td><td><button class="small" data-delat="${esc(a.id)}">Delete</button></td></tr>`;
     }).join('')}</tbody></table>` : '<div class="empty">No papers logged yet. Pick one above and start the timer.</div>';
   };
   function paperCard(p) {
@@ -54,7 +54,7 @@
       <div class="pc-top"><div><div class="sub">${esc(A.SUB[p.sub].code + '/' + p.p)}</div><div class="pt">${esc(p.name)}</div></div>
         ${best === null ? '' : `<div class="pc-best" data-tip="Best of ${at.length}|${at.length} ${at.length === 1 ? 'attempt' : 'attempts'}"><b>${best}%</b><small>best</small></div>`}</div>
       <div class="kv"><span class="when">${esc(A.fmtDate(p.date))}${dl >= 0 ? `, ${dl === 0 ? 'today' : dl === 1 ? 'tomorrow' : `in ${dl} days`}` : ''}</span><span>${p.dur} min, ${p.marks} marks</span></div>
-      <div class="row"><button data-start="${p.key}" aria-label="Start ${esc(A.paperName(p))} timed">Start</button><button class="lnk" data-log="${p.key}">Log a score</button><a class="lnk" href="#cram/${p.key}">Cram sheet</a></div></article>`;
+      <div class="row"><button data-start="${p.key}" aria-label="Choose a past paper for ${esc(A.paperName(p))}">Start</button><button class="lnk" data-log="${p.key}">Log a score</button><a class="lnk" href="#cram/${p.key}">Cram sheet</a></div></article>`;
   }
   function examPanel(t) {
     const rem = T.remaining(t), over = rem < 0, pct = Math.min(1, T.elapsed(t) / t.dur);
@@ -70,30 +70,39 @@
     $('#ex-time').textContent = (over ? '+' : '') + A.mmss(Math.abs(rem)); $('#ex-time').classList.toggle('over', over);
     const arc = document.querySelector('#exam-panel .arc'); if (arc) arc.style.strokeDashoffset = (arc.getAttribute('stroke-dasharray') * Math.min(1, T.elapsed(t) / t.dur)).toFixed(1);
   };
-  A.startPaper = key => {
-    const p = A.PAPER[key];
+  A.startPaper = (key, ser) => {
+    const p = A.PAPER[key], x = ser ? A.sitting(key, ser) : null;
     A.confirmReplaceTimer(() => {
       A.openModal('Start ' + A.paperName(p), `<p>${esc(p.name)}, ${p.dur} minutes, ${p.marks} marks</p>
-        <label for="ps-series">Which past paper are you sitting?</label><input id="ps-series" placeholder="e.g. May/June 2024 variant 2">
+        <label for="ps-series">Which past paper are you sitting?</label><input id="ps-series" placeholder="e.g. Oct/Nov 2023 variant 2" value="${esc(x?.name || '')}">
         <label for="ps-dur">Time allowed (minutes)</label><input id="ps-dur" type="number" min="5" max="300" value="${p.dur}">
-        <p class="note">Open the paper from your past papers folder or Cambridge’s site before you start. The timer keeps running if you switch tabs or reload.</p>
+        <p class="note">${x?.old ? 'This sitting used an older format, so set the time printed on its front page. ' : ''}Have the paper open before you start. The timer keeps running if you switch tabs or reload.</p>
         <div class="row"><button class="primary" id="ps-go">Start the clock</button></div>`);
-      $('#ps-go').onclick = () => { T.start({ type: 'paper', paper: key, sub: p.sub, label: A.paperName(p) + ' ' + p.name, series: $('#ps-series').value.trim(), dur: (+$('#ps-dur').value || p.dur) * 60 }); A.closeModal(); A.go('papers'); A.markActive(); };
+      $('#ps-go').onclick = () => { T.start({ type: 'paper', paper: key, sub: p.sub, label: A.paperName(p) + ' ' + p.name, series: $('#ps-series').value.trim(), ...(ser && $('#ps-series').value.trim() === x.name ? { ser } : {}), dur: (+$('#ps-dur').value || p.dur) * 60 }); A.closeModal(); A.go('papers'); scrollTo(0, 0); A.markActive(); };
     });
   };
-  A.logScore = (key, fromTimer) => {
-    const p = A.PAPER[key], t = fromTimer ? T.get() : null;
+  A.logScore = (key, fromTimer, pre = {}) => {
+    const p = A.PAPER[key], t = fromTimer ? T.get() : null, ser = (t ? t.ser : pre.ser) || '', sits = A.sittings(key), maxOf = s => sits.find(x => x.s === s)?.gt?.[0] || p.marks;
     const mins = t ? Math.round(T.elapsed(t) / 60) : '';
-    A.openModal('Log your score: ' + A.paperName(p), `<div class="two"><div><label for="ls-score">Your mark</label><input id="ls-score" type="number" min="0" max="${p.marks}" inputmode="numeric"></div>
-      <div><label for="ls-max">Out of</label><input id="ls-max" type="number" min="1" value="${p.marks}"></div></div>
-      <div class="two"><div><label for="ls-series">Past paper</label><input id="ls-series" value="${esc(t?.series || '')}" placeholder="e.g. Oct/Nov 2023 V1"></div><div><label for="ls-mins">Minutes taken</label><input id="ls-mins" type="number" value="${mins}"></div></div>
+    A.openModal('Log your score: ' + A.paperName(p), `<div class="two"><div><label for="ls-score">Your mark</label><input id="ls-score" type="number" min="0" inputmode="numeric" value="${pre.score ?? ''}"></div>
+      <div><label for="ls-max">Out of</label><input id="ls-max" type="number" min="1" value="${pre.max || maxOf(ser)}"></div></div>
+      <p class="ls-g" id="ls-g" aria-live="polite"></p>
+      <div class="two"><div><label for="ls-ser">Past paper</label><select id="ls-ser">${sits.map(x => `<option value="${x.s}" ${x.s === ser ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="" ${ser ? '' : 'selected'}>Another paper</option></select></div><div><label for="ls-mins">Minutes taken</label><input id="ls-mins" type="number" value="${mins}"></div></div>
+      <div id="ls-o" ${ser ? 'hidden' : ''}><label for="ls-series">Which one?</label><input id="ls-series" value="${esc(ser ? '' : t?.series || '')}" placeholder="e.g. Oct/Nov 2023 variant 1"></div>
       <label for="ls-note">Notes (what went wrong, timing)</label><textarea id="ls-note" style="min-height:60px"></textarea>
       <div class="row"><button class="primary" id="ls-save">Save score</button><button id="ls-savem">Save and log mistakes</button></div>`);
+    const tell = () => {
+      const v = $('#ls-score').value, m = +$('#ls-max').value, s = $('#ls-ser').value, g = v !== '' && m > 0 && +v <= m ? A.paperGrade(key, +v, m, s) : null;
+      $('#ls-g').textContent = g ? `${g.g === 'U' ? 'Below grade G' : 'Grade ' + g.g} on the ${A.SITTING[g.s]} boundaries` : '';
+    };
+    $('#ls-score').oninput = $('#ls-max').oninput = tell;
+    $('#ls-ser').onchange = e => { $('#ls-max').value = maxOf(e.target.value); $('#ls-o').hidden = !!e.target.value; tell(); };
+    tell();
     const save = then => {
       const score = +$('#ls-score').value, max = +$('#ls-max').value;
       if (!(max > 0) || $('#ls-score').value === '' || score < 0 || score > max) { A.toast('Enter a mark between 0 and ' + (max || p.marks)); return; }
-      const series = $('#ls-series').value.trim();
-      A.put('attempts', A.uid(), { paper: key, sub: p.sub, score, max, series, mins: +$('#ls-mins').value || 0, note: $('#ls-note').value.trim(), at: Date.now() });
+      const s = $('#ls-ser').value, series = s ? A.sitting(key, s).name : $('#ls-series').value.trim();
+      A.put('attempts', A.uid(), { paper: key, sub: p.sub, score, max, series, ...(s ? { ser: s } : {}), mins: +$('#ls-mins').value || 0, note: $('#ls-note').value.trim(), at: Date.now() });
       if (fromTimer) T.stop();
       A.markActive(); A.closeModal(); A.toast(`Saved: ${Math.round(score / max * 100)}%`);
       if (then) A.mistakeForm(null, { sub: p.sub, src: (series ? series + ' ' : '') + 'Paper ' + p.p }); else A.route();
@@ -102,7 +111,7 @@
   };
   $('#papers-root').addEventListener('change', e => { if (e.target.id === 'pr-sub') { pr.sub = e.target.value; A.render.papers(); } });
   $('#papers-root').addEventListener('click', e => {
-    const s = e.target.closest('[data-start]'); if (s) A.startPaper(s.dataset.start);
+    const s = e.target.closest('[data-start]'); if (s) A.paperSheet(s.dataset.start);
     const l = e.target.closest('[data-log]'); if (l) A.logScore(l.dataset.log);
     const d = e.target.closest('[data-delat]'); if (d) { A.del('attempts', d.dataset.delat); A.render.papers(); }
     if (e.target.id === 'ex-pause') { const t = T.get(); t.pausedAt ? T.resume() : T.pause(); A.render.papers(); }

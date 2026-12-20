@@ -46,6 +46,7 @@
 </div></section>
 <section class="view" id="v-mistakes"><div class="wrap" id="mistakes-root"></div></section>
 <section class="view" id="v-papers"><div class="wrap" id="papers-root"></div></section>
+<section class="view" id="v-questions"><div class="wrap" id="questions-root"></div></section>
 <section class="view" id="v-cards"><div class="wrap" id="cards-root"></div></section>
 <section class="view" id="v-focus"><div class="wrap" id="focus-root"></div></section>
 <section class="view" id="v-speak"><div class="wrap" id="speak-root"></div></section>
@@ -56,13 +57,15 @@
 </main>
 
 <dialog id="modal"><div class="mh"><h3 id="mt"></h3><button class="ghost round" id="mclose" aria-label="Close">✕</button></div><div class="mb" id="mb"></div></dialog>
-<dialog id="cmd" class="cmd" aria-label="Command bar"><div class="cmd-top"><span class="cmd-ico"></span><input id="cmd-in" autocomplete="off" spellcheck="false" placeholder="Search topics, papers and cards"></div><div id="cmd-list" role="listbox"></div><div class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to run</span><span><kbd>Esc</kbd> to close</span><span class="grow"></span><span>Try “focus 25 physics”</span></div></dialog>
+<dialog id="cmd" class="cmd" aria-label="Command bar"><div class="cmd-top"><span class="cmd-ico"></span><input id="cmd-in" autocomplete="off" spellcheck="false" placeholder="Search, or type a code like 0625/42"></div><div id="cmd-list" role="listbox"></div><div class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to run</span><span><kbd>Esc</kbd> to close</span><span class="grow"></span><span>Try “0625/42 55”</span></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
 <script src="data.js"></script>
 <script src="decks.js"></script>
 <script src="spanish.js"></script>
+<script src="cambridge.js"></script>
+<script src="questions.js"></script>
 <script src="numberflow.js"></script>
 <script src="core.js"></script>
 <script src="icons.js"></script>
@@ -70,6 +73,8 @@
 <script src="study.js"></script>
 <script src="practice.js"></script>
 <script src="speak.js"></script>
+<script src="grades.js"></script>
+<script src="bank.js"></script>
 <script src="insights.js"></script>
 <script src="main.js"></script>
 </body>

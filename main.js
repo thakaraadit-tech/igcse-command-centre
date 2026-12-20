@@ -21,9 +21,9 @@
     let s = 0; for (const w0 of ws) { let w = w0, i = t.indexOf(w); if (i < 0 && w.length > 3 && w.endsWith('s')) { w = w.slice(0, -1); i = t.indexOf(w); } if (i < 0) return 0; s += i === 0 ? 3 : t[i - 1] === ' ' ? 2 : 1; }
     return s + (t === norm(q) ? 5 : 0) - t.length / 200;
   };
-  const findTopic = (q, sid) => {
+  const findTopic = (q, sid, only) => {
     let best = null, bs = 0;
-    for (const t of Object.values(A.TOPIC)) { if (sid && t.sub !== sid) continue; const s = score(q, t.name + ' ' + t.group); if (s > bs) { bs = s; best = t; } }
+    for (const t of Object.values(A.TOPIC)) { if ((sid && t.sub !== sid) || (only && !only(t))) continue; const s = score(q, t.name + ' ' + t.group); if (s > bs) { bs = s; best = t; } }
     return best;
   };
   const findPaper = q => {
@@ -44,10 +44,29 @@
   };
 
   /* ---------- command bar ---------- */
-  const PAGES = [['home', 'Home'], ['plan', 'Plan', 'study'], ['syllabus', 'Syllabus', 'tracker topics'], ['papers', 'Papers', 'past paper room'], ['cards', 'Flashcards'], ['mistakes', 'Mistakes', 'mistake bank board'], ['speak', 'Spanish speaking'], ['write', 'Writing', 'room essay'], ['cram', 'Cram sheets', 'exam eve sheet'], ['focus', 'Focus', 'timer'], ['insights/stats', 'Stats', 'insights estimated grades'], ['insights/heatmap', 'Heatmap', 'insights'], ['settings', 'Settings', 'backup theme']];
+  const PAGES = [['home', 'Home'], ['plan', 'Plan', 'study'], ['syllabus', 'Syllabus', 'tracker topics'], ['papers', 'Papers', 'past paper room'], ['questions', 'Questions', 'question bank topical database practise'], ['cards', 'Flashcards'], ['mistakes', 'Mistakes', 'mistake bank board'], ['speak', 'Spanish speaking'], ['write', 'Writing', 'room essay'], ['cram', 'Cram sheets', 'exam eve sheet'], ['focus', 'Focus', 'timer'], ['insights/stats', 'Stats', 'insights'], ['insights/grades', 'Grade planner', 'grades boundaries thresholds predicted estimated cambridge'], ['insights/heatmap', 'Heatmap', 'insights'], ['settings', 'Settings', 'backup theme']];
   const cmds = q => {
     const raw = q.trim(), n = norm(raw), out = [], sid = subOf(raw), sname = sid ? A.SUB[sid].name : '';
     let m;
+    /* Cambridge codes: 0625, 0625/42, 0625_m26_qp_42, or 0625/42 55 to grade a mark */
+    const code = A.readCode(raw);
+    if (code) {
+      const cs = code.sid, S2 = A.SUB[cs], web = f => () => window.open('https://www.cambridgeinternational.org/Images/' + f, '_blank', 'noopener');
+      const add = (t, ic, run, sub) => out.push({ t, sub, k: 'Action', ic, run });
+      if (code.p) {
+        const p = A.PAPER[cs + '-' + code.p], x = code.s ? A.sitting(p.key, code.s) : null, nm = A.SUB[cs].name + ' ' + (x?.code || S2.code + '/' + code.p), max = code.max || x?.gt?.[0] || p.marks;
+        if (code.score !== null && code.score <= max) { const g = A.paperGrade(p.key, code.score, max, code.s); add(`${code.score}/${max} is ${g.g === 'U' ? 'below a G' : A.an(g.g)}`, 'insights', () => A.logScore(p.key, false, { ser: code.s, score: code.score, max }), `${nm} on the ${A.SITTING[g.s]} boundaries. Select to log it.`); }
+        const qq = code.q && A.questions().find(y => y.set === `${p.key}-${code.s || 'j24'}` && parseInt(y.n) <= +code.q && +(y.n.split('–')[1] || parseInt(y.n)) >= +code.q);
+        if (qq) { add(`Open question ${code.q}: ${qq.label}`, 'questions', () => window.open(qq.qp, '_blank', 'noopener'), `${qq.when} ${S2.name} ${S2.code}/${qq.pn}, page ${qq.p}`); add('Open its mark scheme', 'questions', () => window.open(qq.ms, '_blank', 'noopener'), `Page ${qq.mp}`); }
+        if (x?.lib) { add(`Open ${nm}, ${x.name}`, 'papers', web(x.lib.qp), 'On Cambridge’s site'); add(`Open the mark scheme, ${x.name}`, 'papers', web(x.lib.ms), 'On Cambridge’s site'); }
+        if (x) add(`Start ${nm}, ${x.name}`, 'focus', () => { A.go('papers', cs); A.startPaper(p.key, code.s); });
+        add(`Past papers for ${A.paperName(p)}`, 'papers', () => { A.go('papers', cs); A.paperSheet(p.key); }, p.name);
+        add(`Cram sheet for ${A.paperName(p)}`, 'cram', () => A.go('cram', p.key));
+      } else S2.papers.forEach(q => add(`${S2.code}/${q.p} ${q.name}`, 'papers', () => { A.go('papers', cs); A.paperSheet(cs + '-' + q.p); }, A.fmtDate(q.date)));
+      add(`Plan your ${S2.name} grade`, 'insights', () => A.go('insights', 'grades-' + cs));
+    }
+    if ((m = n.match(/^(?:questions?|practi[sc]e|topical)(?: on)? (.+)$/))) { const tq = stripSub(m[1]), t = tq && findTopic(tq, sid, x => A.topicQuestions(x.id).length); if (t) out.push({ t: `Exam questions on ${t.name}`, sub: A.SUB[t.sub].name, k: 'Action', ic: 'questions', run: () => A.go('questions', t.id) }); else if (sid) out.push({ t: `${sname} exam questions`, k: 'Action', ic: 'questions', run: () => A.go('questions', sid) }); }
+    if (/^(grade|boundar|threshold)/.test(n)) out.push({ t: sname ? `Plan your ${sname} grade` : 'Plan your grades', k: 'Action', ic: 'insights', run: () => A.go('insights', 'grades' + (sid ? '-' + sid : '')) });
     if ((m = n.match(/^(focus|study|pomodoro|timer)\s*(\d+)?\s*(.*)$/))) {
       const mins = Math.min(180, +m[2] || 25), s2 = subOf(m[3]) || sid;
       out.push({ t: `Start a ${mins}-minute focus session${s2 ? ' on ' + A.SUB[s2].name : ''}`, k: 'Action', run: () => A.startFocus(mins, s2 || undefined, stripSub(m[3])) });
@@ -57,7 +76,7 @@
       if (t) out.push({ t: `Rate “${t.name}” (${A.SUB[t.sub].name}) ${{ r: 'red', a: 'amber', g: 'green' }[r]}`, k: 'Action', run: () => { A.setRating(t.id, r); A.toast(`${t.name} is now ${{ r: 'red', a: 'amber', g: 'green' }[r]}`); A.route(); } });
     }
     if ((m = n.match(/^(cram|exam eve|eve)\s*(.*)$/))) { const p = findPaper(m[2]) || A.PAPERS.find(x => x.date >= A.today()); if (p) out.push({ t: `Cram sheet: ${A.paperName(p)} ${p.name}`, k: 'Open', run: () => A.go('cram', p.key) }); }
-    if ((m = n.match(/^(start|sit|do) (paper )?(.+)$/)) && findPaper(m[3])) { const p = findPaper(m[3]); out.push({ t: `Start timed ${A.paperName(p)} ${p.name}`, k: 'Action', run: () => { A.go('papers', p.sub); A.startPaper(p.key); } }); }
+    if ((m = n.match(/^(start|sit|do) (paper )?(.+)$/)) && findPaper(m[3])) { const p = findPaper(m[3]); out.push({ t: `Start timed ${A.paperName(p)} ${p.name}`, k: 'Action', run: () => { A.go('papers', p.sub); A.paperSheet(p.key); } }); }
     if ((m = n.match(/^log (score|mark|result) (.+)$/)) && findPaper(m[2])) { const p = findPaper(m[2]); out.push({ t: `Log a score for ${A.paperName(p)}`, k: 'Action', run: () => A.logScore(p.key) }); }
     if ((m = n.match(/^plan\s*(.*)$/))) { const d = dayFrom(m[1]); out.push({ t: `Open the plan for ${A.fmtDate(d)}`, k: 'Open', run: () => A.go('plan', d) }); }
     if (/^replan/.test(n)) out.push({ t: 'Replan today from your current ratings', k: 'Action', run: () => { A.replanToday(); A.go('home'); A.toast('Today replanned'); } });
@@ -85,6 +104,8 @@
       const tq = stripSub(raw) || n;
       Object.values(A.TOPIC).filter(t => !sid || t.sub === sid).map(t => ({ t, s: score(tq, t.name + ' ' + t.group) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 6)
         .forEach(({ t, s }) => out.push({ t: `${t.name}`, sub: A.SUB[t.sub].name + ', ' + (A.rating(t.id) ? { r: 'red', a: 'amber', g: 'green' }[A.rating(t.id)] : 'unrated'), k: 'Topic', s, run: () => { A.syl.highlight = t.id; A.go('syllabus', t.sub); } }));
+      A.questions().filter(x => !sid || x.sub === sid).map(x => ({ x, s: score(tq, x.label + ' ' + (A.TOPIC[x.topics[0]]?.name || '')) })).filter(y => y.s > 0).sort((a, b) => b.s - a.s).slice(0, 3)
+        .forEach(({ x }) => out.push({ t: x.label, sub: `${A.SUB[x.sub].name}, ${x.when} Paper ${x.pn || A.PAPER[x.key].p} question ${x.n}`, k: 'Question', s: 0.8, run: () => A.go('questions', x.topics[0]) }));
       A.PAPERS.map(p => ({ p, s: score(raw, `${A.SUB[p.sub].name} ${p.p} paper ${p.name}`) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3)
         .forEach(({ p, s }) => out.push({ t: `${A.paperName(p)} ${p.name}`, sub: A.fmtDate(p.date), k: 'Paper', s, run: () => A.go('cram', p.key) }));
       A.allCards().map(c => ({ c, s: score(tq, c.f + ' ' + c.b) })).filter(x => x.s > 0 && (!sid || x.c.sub === sid)).sort((a, b) => b.s - a.s).slice(0, 3)
@@ -97,11 +118,11 @@
   const cb = { items: [], i: 0 };
   const paintCmd = () => {
     const q = $('#cmd-in').value; cb.items = cmds(q); cb.i = Math.min(cb.i, Math.max(0, cb.items.length - 1));
-    const KI = { Action: 'bolt', Open: 'chevron', Page: null, Subject: 'folder', Topic: 'syllabus', Paper: 'papers', Card: 'cards' };
-    const KN = { Action: 'Command', Open: 'Open', Page: 'Page', Subject: 'Subject', Topic: 'Topic', Paper: 'Paper', Card: 'Card' };
-    $('#cmd-list').innerHTML = cb.items.length ? cb.items.map((o, i) => { const pg = o.k === 'Page' ? (o.v || 'home').split('/')[0] : null, ic = pg || o.ic || KI[o.k] || 'chevron', hue = A.ICON_HUE[pg || { Action: 'focus', Topic: 'syllabus', Paper: 'papers', Card: 'cards', Subject: 'plan' }[o.k]] || A.ICON_HUE.settings;
+    const KI = { Action: 'bolt', Open: 'chevron', Page: null, Subject: 'folder', Topic: 'syllabus', Paper: 'papers', Card: 'cards', Question: 'questions' };
+    const KN = { Action: 'Command', Open: 'Open', Page: 'Page', Subject: 'Subject', Topic: 'Topic', Paper: 'Paper', Card: 'Card', Question: 'Question' };
+    $('#cmd-list').innerHTML = cb.items.length ? cb.items.map((o, i) => { const pg = o.k === 'Page' ? (o.v || 'home').split('/')[0] : null, ic = pg || o.ic || KI[o.k] || 'chevron', hue = A.ICON_HUE[pg || { Action: 'focus', Topic: 'syllabus', Paper: 'papers', Card: 'cards', Question: 'questions', Subject: 'plan' }[o.k]] || A.ICON_HUE.settings;
       return `${i === 0 || cb.items[i - 1].k !== o.k ? `<div class="cmd-grp">${o.k === 'Action' ? q.trim() ? 'Actions' : 'Do now' : o.k === 'Open' ? 'Open' : esc(KN[o.k] || o.k) + 's'}</div>` : ''}<div class="cmd-it ${i === cb.i ? 'on' : ''}" role="option" aria-selected="${i === cb.i}" data-i="${i}"><span class="ci" style="--c:${hue}">${A.icon(ic, hue, 18)}</span><span class="t">${esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="k">${i === cb.i ? 'Enter' : ''}</span></div>`; }).join('')
-      : `<div class="cmd-empty">Nothing matches. Try “focus 25 physics”, “rate moles red”, “cram chem 42”, “plan sunday”, “review cards spanish” or “log mistake maths”.</div>`;
+      : `<div class="cmd-empty">Nothing matches. Try a paper code like “0625/42”, “focus 25 physics”, “rate moles red”, “cram chem 42”, “plan sunday”, “review cards spanish” or “log mistake maths”.</div>`;
     $('#cmd-list .on')?.scrollIntoView({ block: 'nearest' });
   };
   const openCmd = () => { const d = $('#cmd'); $('#cmd-in').value = ''; cb.i = 0; paintCmd(); if (!d.open) d.showModal(); $('#cmd-in').focus(); };
@@ -237,10 +258,10 @@
   addEventListener('storage', e => { if (e.key === 'igcse-cc:timer') { tick(); if (['focus', 'papers'].includes(A.view)) A.route(); } });
 
   /* ---------- dock, phone tabs, tooltips, count-ups ---------- */
-  const NAME = { home: 'Home', plan: 'Plan', syllabus: 'Syllabus', papers: 'Papers', cards: 'Flashcards', mistakes: 'Mistakes', speak: 'Spanish speaking', write: 'Writing', cram: 'Cram sheets', focus: 'Focus', insights: 'Stats', settings: 'Settings' };
+  const NAME = { home: 'Home', plan: 'Plan', syllabus: 'Syllabus', papers: 'Papers', questions: 'Questions', cards: 'Flashcards', mistakes: 'Mistakes', speak: 'Spanish speaking', write: 'Writing', cram: 'Cram sheets', focus: 'Focus', insights: 'Stats', settings: 'Settings' };
   /* one short line per page; the counts are live */
   const about = v => { const due = A.dueCards().length, open = A.openMistakes().length;
-    return { papers: 'Sit one against the clock', cards: due ? `${due} due today` : 'Nothing due', mistakes: open ? `${open} to redo` : 'None open', speak: 'Paper 3 aloud', write: 'Timed essays', cram: 'One page per exam', focus: 'Timer and hours', insights: 'Grades and progress', settings: 'Backup and theme' }[v]; };
+    return { questions: 'Exam questions by topic', papers: 'Sit one against the clock', cards: due ? `${due} due today` : 'Nothing due', mistakes: open ? `${open} to redo` : 'None open', speak: 'Paper 3 aloud', write: 'Timed essays', cram: 'One page per exam', focus: 'Timer and hours', insights: 'Grades and progress', settings: 'Backup and theme' }[v]; };
   const link = v => `<a href="#${v}" data-v="${v}">${NAME[v]}</a>`;
   $('#tabs').innerHTML = ['home', 'plan', 'syllabus'].map(link).join('') + '<button id="prac" aria-expanded="false" aria-controls="pmenu">Practise<i></i></button>' + ['focus', 'insights'].map(link).join('');
   $('.gear').innerHTML = A.icon('settings', '', 20);

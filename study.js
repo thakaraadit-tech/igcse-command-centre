@@ -22,7 +22,7 @@
         <div class="legend"><span><i style="background:var(--g)"></i>${c.g} green</span><span><i style="background:var(--a)"></i>${c.a} amber</span><span><i style="background:var(--r)"></i>${c.r} red</span><span><i class="empty-sq"></i>${c.none} unrated</span></div></div>
       <div class="subj-map"><p class="sub">One square per topic</p>
         <div class="heat">${allGroups.map(g => `<div class="hg">${s.topics.filter(t => t.group === g).map(t => `<a href="#" class="hc ${A.rating(t.id) || 'u'} ${mc[t.id] ? 'm' : ''}" data-jump="${t.id}" data-tip="${esc(t.name)}|${esc(g.replace(/^[\d-]+\s*/, ''))}, ${RL[A.rating(t.id)].toLowerCase()}${mc[t.id] ? ', ' + mc[t.id] + ' open mistakes' : ''}" aria-label="${esc(t.name + ', ' + RL[A.rating(t.id)])}"></a>`).join('')}</div>`).join('')}</div>
-        <div class="links">${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a></div></div></div>
+        <div class="links"><a href="#insights/grades-${s.id}">Grade planner</a>${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a></div></div></div>
       ${s.alert ? `<div class="alert">${esc(s.alert)}</div>` : ''}${prose}`;
     const q = syl.q.toLowerCase();
     const list = s.topics.filter(t => (syl.f === 'all' || (A.rating(t.id) || 'none') === syl.f) && (!q || (t.name + ' ' + t.group).toLowerCase().includes(q)));
@@ -44,8 +44,8 @@
     const hl = A.syl.highlight; if (hl) { A.syl.highlight = null; const el = document.querySelector(`.topic[data-t="${hl}"]`); if (el) { el.closest('details').open = true; syl.open.add(el.closest('details').dataset.g); el.scrollIntoView({ block: 'center' }); el.classList.add('flash-hl'); } }
   };
   function topicRow(t, nm) {
-    const r = A.rating(t.id), link = A.safeUrl(st.ratings[t.id]?.link);
-    return `<div class="topic" data-t="${t.id}"><div class="tn">${esc(t.name)}${nm ? ` <a class="pill-s warn" href="#mistakes" data-mt="${t.id}">${nm} open ${nm === 1 ? 'mistake' : 'mistakes'}</a>` : ''}</div>
+    const nq = A.topicQuestions(t.id).length, r = A.rating(t.id), link = A.safeUrl(st.ratings[t.id]?.link);
+    return `<div class="topic" data-t="${t.id}"><div class="tn">${esc(t.name)}${nm ? ` <a class="pill-s warn" href="#mistakes" data-mt="${t.id}">${nm} open ${nm === 1 ? 'mistake' : 'mistakes'}</a>` : ''}${nq ? ` <a class="lnk" href="#questions/${t.id}">${nq} ${nq === 1 ? 'question' : 'questions'}</a>` : ''}</div>
       <div class="rag" role="group" aria-label="Rating for ${esc(t.name)}">${['r', 'a', 'g'].map(x => `<button class="${x} ${r === x ? 'on' : ''}" data-r="${x}" aria-pressed="${r === x}" data-tip="${RL[x]}|${{ r: 'Don’t know it yet', a: 'Getting there', g: 'Confident' }[x]}"><i></i><span>${RL[x]}</span></button>`).join('')}</div>
       <div class="tact">${link ? `<a class="iconbtn" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open your notes" data-tip="Your notes|Opens in a new tab">${A.icon('link', A.ICON_HUE.plan, 18)}</a>` : ''}<button class="iconbtn" data-link aria-label="${link ? 'Edit your notes link' : 'Add a notes link'}" data-tip="${link ? 'Edit notes link' : 'Add a notes link'}">${A.icon(link ? 'write' : 'link', '', 18)}</button><button class="iconbtn" data-addm aria-label="Log a mistake on this topic" data-tip="Log a mistake|On this topic">${A.icon('plus', '', 18)}</button></div></div>`;
   }
@@ -144,7 +144,7 @@
     if (e.target.closest('[data-reopen]')) { A.put('mistakes', id, { ...m, cleared: false, redo: 0 }); A.render.mistakes(); }
   }
   A.mistakeForm = (id, preset = {}) => {
-    const m = id ? st.mistakes[id] : { sub: preset.sub || 'imath', topic: preset.topic || '', q: preset.q || '', mine: '', fix: '', src: preset.src || '', cause: '', marks: '' };
+    const m = id ? st.mistakes[id] : { sub: preset.sub || 'imath', topic: preset.topic || '', q: preset.q || '', mine: '', fix: '', src: preset.src || '', cause: '', marks: preset.marks || '', ...(preset.qid ? { qid: preset.qid } : {}) };
     A.openModal(id ? 'Edit mistake' : 'Log a mistake', `<div class="two"><div><label for="mf-sub">Subject</label><select id="mf-sub">${A.subjOptions(m.sub)}</select></div>
       <div><label for="mf-topic">Topic</label><select id="mf-topic">${A.topicOptions(m.sub, m.topic)}</select></div></div>
       <div class="two"><div><label for="mf-src">Where it came from</label><input id="mf-src" placeholder="e.g. Nov 2024 Paper 42 Q7" value="${esc(m.src)}"></div>
@@ -157,7 +157,7 @@
     $('#mf-sub').onchange = e => $('#mf-topic').innerHTML = A.topicOptions(e.target.value, '');
     const save = again => {
       const q = $('#mf-q').value.trim(); if (!q) { A.toast('Add the question first'); return; }
-      const o = { ...(id ? m : { at: Date.now(), redo: 0 }), sub: $('#mf-sub').value, topic: $('#mf-topic').value, src: $('#mf-src').value.trim(), marks: +$('#mf-marks').value || 0, q, mine: $('#mf-mine').value.trim(), fix: $('#mf-fix').value.trim(), cause: $('#mf-cause').value };
+      const o = { ...(id ? m : { at: Date.now(), redo: 0, ...(m.qid ? { qid: m.qid } : {}) }), sub: $('#mf-sub').value, topic: $('#mf-topic').value, src: $('#mf-src').value.trim(), marks: +$('#mf-marks').value || 0, q, mine: $('#mf-mine').value.trim(), fix: $('#mf-fix').value.trim(), cause: $('#mf-cause').value };
       A.put('mistakes', id || A.uid(), o); A.markActive(); A.toast(id ? 'Saved' : 'Added to your mistake bank');
       if (again) A.mistakeForm(null, { sub: o.sub, src: o.src }); else { A.closeModal(); A.route(); }
     };
@@ -171,7 +171,7 @@
     const show = () => {
       if (i >= q.length) { $('#mb').innerHTML = `<div class="num">${right}<small>of ${q.length}</small></div><p>right this round. Mistakes you get right twice are cleared.</p><div class="row"><button class="primary" id="rdone">Done</button></div>`; $('#rdone').onclick = () => { A.closeModal(); A.route(); }; return; }
       const m = q[i];
-      $('#mb').innerHTML = `<div class="qnum">${esc([`${i + 1} of ${q.length}`, A.SUB[m.sub]?.name, A.TOPIC[m.topic]?.name, m.src].filter(Boolean).join(', '))}</div><div class="qtext">${esc(m.q)}</div>
+      $('#mb').innerHTML = `<div class="qnum">${esc([`${i + 1} of ${q.length}`, A.SUB[m.sub]?.name, A.TOPIC[m.topic]?.name, m.src].filter(Boolean).join(', '))}</div><div class="qtext">${esc(m.q)}</div>${m.qid && A.question(m.qid)?.qp ? `<div class="links"><a href="${esc(A.question(m.qid).qp)}" target="_blank" rel="noopener">Open the question\u00a0↗</a></div>` : ''}
         <label for="ra">Try it again before you look</label><textarea id="ra" style="min-height:80px"></textarea>
         <div class="row"><button class="primary" id="rshow">Show the answer</button><button id="rskip">Skip</button></div><div id="rres"></div>`;
       $('#rskip').onclick = () => { i++; show(); };

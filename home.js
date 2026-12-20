@@ -4,7 +4,9 @@
   let clockTimer;
   const KIND = { check: 'Test yourself', learn: 'Learn and make notes', practise: 'Exam questions', paper: 'Timed past paper', exam: 'Exam', eve: 'Exam eve', redo: 'Mistakes', cards: 'Flashcards' };
   const title = it => (it.kind === 'exam' || it.kind === 'eve') && A.PAPER[it.paper] ? (it.kind === 'eve' ? 'Review for ' + A.SUB[it.sub].name + ' Paper ' + A.PAPER[it.paper].p : 'Paper ' + A.PAPER[it.paper].p + ': ' + short(A.PAPER[it.paper].name).replace(/^Paper \d /, '')) : it.topic && A.TOPIC[it.topic] ? A.TOPIC[it.topic].name : it.kind === 'paper' && A.PAPER[it.paper] ? 'Paper ' + A.PAPER[it.paper].p + ': ' + short(A.PAPER[it.paper].name).replace(/^Paper \d /, '') : it.text;
-  const go = it => it.kind === 'paper' || it.kind === 'exam' ? '#papers' : it.kind === 'eve' ? '#cram/' + it.paper : it.kind === 'redo' ? '#mistakes' : it.kind === 'cards' ? '#cards' : '#syllabus/' + it.sub;
+  /* blocks that test a topic open its exam questions, when there are any */
+  const asks = it => (it.kind === 'practise' || it.kind === 'check') && A.topicQuestions(it.topic).length > 0;
+  const go = it => it.kind === 'paper' || it.kind === 'exam' ? '#papers' : it.kind === 'eve' ? '#cram/' + it.paper : it.kind === 'redo' ? '#mistakes' : it.kind === 'cards' ? '#cards' : asks(it) ? '#questions/' + it.topic : '#syllabus/' + it.sub;
   const hm = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min');
   const SESS = { AM: 'Morning', PM: 'Afternoon' };
   const short = n => n.replace(/\s*\(.*\)\s*$/, '');
@@ -28,7 +30,7 @@
         if (on) document.querySelector(`.tick[data-k="${CSS.escape(it.k)}"][data-day="${day}"]`)?.classList.add('pop');
       }
     }
-    const hl = e.target.closest('.plan [data-hl]'); if (hl) A.syl.highlight = hl.dataset.hl;
+    const hl = e.target.closest('.plan [data-hl]'); if (hl?.hash.startsWith('#syllabus')) A.syl.highlight = hl.dataset.hl;
     const fz = e.target.closest('[data-focus]');
     if (fz) { A.focusPreset = { sub: fz.dataset.focus, what: fz.dataset.what }; }
   });

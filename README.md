@@ -16,8 +16,11 @@ A study command centre for the Cambridge IGCSE March 2027 series: ICT 0417, Inte
 - **Spanish speaking:** conversation questions and role plays, read aloud, timed, recorded and checked for tenses, connectives and opinions.
 - **Writing room:** timed English, Literature and Spanish writing with word counts and a self-check.
 - **Insights:** a heatmap of every topic, marks lost by topic and cause, study hours, score trends and estimated grades.
+- **Grade planner:** your marks added up with Cambridge’s own grade boundaries (March 2023 to 2026), and what each paper needs for the grade you want.
+- **Question bank:** every question in Cambridge’s free June 2024 and specimen papers by syllabus topic, with a link to the right page of the paper and mark scheme. Mark yourself, practise sets that start with your weak topics, and add questions from your own papers. `questions.js` is only an index; the questions stay on Cambridge’s site.
+- **Past papers by code:** every sitting of each paper, with its boundaries, and links to the papers Cambridge puts online. The figures are in `cambridge.js`.
 - **Cram sheets:** a printable one-page cram sheet for any paper.
-- **Command bar:** press Ctrl K (or /) and type things like `focus 25 physics`, `rate moles red`, `cram chem 42`, `plan sunday`.
+- **Command bar:** press Ctrl K (or /) and type things like `0625/42 55` (grades that mark), `focus 25 physics`, `rate moles red`, `cram chem 42`, `plan sunday`.
 
 ## Your data
 
@@ -27,4 +30,4 @@ Everything is saved in your browser's local storage on that device. Nothing is s
 
 It's plain HTML, CSS and JavaScript with no build step. Open `index.html`, or serve the folder with any static server. GitHub Pages publishes it from the `main` branch.
 
-Estimated grades use fixed cut-offs and are only a rough guide. Check Cambridge's grade threshold tables for real boundaries.
+Predicted grades use Cambridge's published boundaries from past sittings. Boundaries for your own sitting are set after the exam.

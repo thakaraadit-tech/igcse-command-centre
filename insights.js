@@ -9,10 +9,10 @@
   const ins = { tab: 'stats' };
   const hm = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : Math.round(m) + ' min');
   A.render.insights = arg => {
-    if (arg === 'stats' || arg === 'heat') ins.tab = arg;
+    const [t0, s0] = String(arg || '').split('-'); if (t0 === 'stats' || t0 === 'grades') ins.tab = t0; if (/^heat/.test(t0)) ins.tab = 'heat';
     $('#insights-root').innerHTML = `<div class="phead"><div><h1>Stats</h1><p class="sub">Where you stand across all eight subjects, from your ratings, mistakes, papers and study time.</p></div>
-      <div class="seg" id="in-tab"><button data-t="stats" class="${ins.tab === 'stats' ? 'on' : ''}">Overview</button><button data-t="heat" class="${ins.tab === 'heat' ? 'on' : ''}">Heatmap</button></div></div>
-      <div id="in-body">${ins.tab === 'heat' ? heat() : stats()}</div>`;
+      <div class="seg" id="in-tab"><button data-t="stats" class="${ins.tab === 'stats' ? 'on' : ''}">Overview</button><button data-t="grades" class="${ins.tab === 'grades' ? 'on' : ''}">Grades</button><button data-t="heat" class="${ins.tab === 'heat' ? 'on' : ''}">Heatmap</button></div></div>
+      <div id="in-body">${ins.tab === 'heat' ? heat() : ins.tab === 'grades' ? A.gradesTab(s0) : stats()}</div>`;
     A.countUp?.('#insights-root');
   };
   function heat() {
@@ -79,13 +79,13 @@
       <div><b>${cardsLearnt}</b><span>${cardsLearnt === 1 ? 'card' : 'cards'} learnt</span></div>
     </div>
     <div class="tile activity"><div class="th"><h3>Activity</h3><span class="sub"><span class="yr">Last 12 months</span><span class="mo">Last 20 weeks</span></span></div><div class="dots wide">${dots}</div></div>
-    ${sh('Grades', 'From your last four papers. Readiness comes from your topic ratings.')}
+    ${sh('Grades', 'From your papers, on Cambridge’s March 2026 boundaries')}
     <div class="gradegrid">${A.S.map(s => { const e = A.estimate(s.id), np = A.nextPaper(s.id), c = A.ragCounts(s.id), n = s.topics.length;
-      return `<a class="tile gcard" href="#syllabus/${s.id}" style="--c:${s.color}"><b><i class="dot"></i>${esc(s.name)}</b><div class="gl ${e.pct === null ? 'none' : ''}">${e.pct !== null ? A.gradeFor(e.pct) : 'No papers yet'}</div>
-        <span class="sub">${Math.round(e.rd * 100)}% ready${e.pct !== null ? ', papers ' + e.pct + '%' : ''}</span>
+      return `<a class="tile gcard" href="#insights/grades-${s.id}" style="--c:${s.color}"><b><i class="dot"></i>${esc(s.name)}</b><div class="gl ${e.g ? '' : 'none'}">${e.g || 'No papers yet'}</div>
+        <span class="sub">${Math.round(e.rd * 100)}% ready${e.g ? ', ' + Math.round(e.total) + ' of ' + e.max + ' marks' : ''}</span>
         <span class="bar"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></span>
         <span class="sub">${np ? 'Next: ' + esc(A.fmtDate(np.date)) + ', P' + esc(np.p) : 'All papers done'}</span></a>`; }).join('')}</div>
-    <p class="note">Estimates use fixed cut-offs (A* 80%, A 68%, B 56%, C 45%). Real boundaries move every series, so treat this as a rough guide and compare with <a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-upper-secondary/cambridge-igcse/grade-threshold-tables/" target="_blank" rel="noopener">Cambridge’s grade threshold tables</a>.</p>
+    <p class="note">Select a subject to see what each paper needs. Readiness comes from your topic ratings.</p>
     ${trends.length ? sh('Paper scores', 'Your marks as a percentage') + `<div class="trends">${trends.map(({ s, p }) => `<article class="tile" style="--c:${s.color}"><h3><i class="dot"></i>${esc(s.name)}</h3><div class="num">${p[p.length - 1].v}%</div><p class="sub">${move(p)}</p>${p.length > 1 ? lineChart(p, 'var(--blue)') : ''}</article>`).join('')}</div>` : ''}`;
   }
   $('#insights-root').addEventListener('click', e => {
