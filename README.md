@@ -16,7 +16,7 @@ A study command centre for the Cambridge IGCSE March 2027 series: ICT 0417, Inte
 - **Spanish speaking:** conversation questions and role plays, read aloud, timed, recorded and checked for tenses, connectives and opinions.
 - **Writing room:** timed English, Literature and Spanish writing with word counts and a self-check.
 - **Insights:** a heatmap of every topic, marks lost by topic and cause, study hours, score trends and estimated grades.
-- **Exam eve:** a printable one-page cram sheet for any paper.
+- **Cram sheets:** a printable one-page cram sheet for any paper.
 - **Command bar:** press Ctrl K (or /) and type things like `focus 25 physics`, `rate moles red`, `cram chem 42`, `plan sunday`.
 
 ## Your data

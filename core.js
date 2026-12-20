@@ -228,6 +228,7 @@ const A = window.A = { render: {} };
   A.closeModal = () => { const d = $('#modal'); if (d.open) d.close(); };
 
   /* ---------- router ---------- */
+  A.PRACTISE = ['papers', 'cards', 'mistakes', 'speak', 'write', 'cram'];
   A.VIEWS = ['home', 'plan', 'syllabus', 'mistakes', 'papers', 'cards', 'focus', 'speak', 'write', 'insights', 'cram', 'settings'];
   A.view = 'home';
   A.route = () => {
@@ -237,7 +238,8 @@ const A = window.A = { render: {} };
     if (v !== A.view || !A.routed) { A.routed = 1; document.body.dataset.enter = '1'; clearTimeout(A.enterT); A.enterT = setTimeout(() => delete document.body.dataset.enter, 1300); }
     A.view = v;
     A.$$('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-    A.$$('#tabs a, #mtabs a').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'more' && !['home', 'plan', 'syllabus', 'cards'].includes(v)); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+    A.$('#prac')?.classList.toggle('on', A.PRACTISE.includes(v));
+    A.$$('a[data-v]').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'more' && !['home', 'plan', 'syllabus', 'cards'].includes(v)); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     try { A.render[v]?.(arg); } catch (e) { console.error(e); }
   };
   A.go = (v, arg) => { const h = '#' + v + (arg ? '/' + encodeURIComponent(arg) : ''); if (location.hash === h) A.route(); else location.hash = h; };

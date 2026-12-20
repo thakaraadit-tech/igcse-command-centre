@@ -120,7 +120,7 @@
       <div class="row"><button class="primary" data-quickfocus>Start a focus session</button></div></div>
       <div class="home-top"><div class="home-l">${planT}${quick}</div>${hero}</div>
       ${sh('Readiness', `${rated} of ${Object.keys(A.TOPIC).length} topics rated. Grades come from logged papers.`, '<a class="lnk" href="#insights/stats">Stats</a>')}${readyT}
-      ${sh('Exam season', `${A.PAPERS.length} papers, ${esc(A.fmtDate(A.SEASON_START, { day: 'numeric', month: 'short' }))} to ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'short' }))}`, '<a class="lnk" href="#cram">Exam eve</a>')}${seasonT}`;
+      ${sh('Exam season', `${A.PAPERS.length} papers, ${esc(A.fmtDate(A.SEASON_START, { day: 'numeric', month: 'short' }))} to ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'short' }))}`, '<a class="lnk" href="#cram">Cram sheets</a>')}${seasonT}`;
 
     /* live clock */
     if (next && next.date !== td) {

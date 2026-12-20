@@ -586,8 +586,6 @@ textarea.essay{min-height:380px;font-size:17px;line-height:1.75;padding:18px 20p
 .cram-foot{margin-top:24px;padding:14px 18px;border-radius:12px;background:var(--card2);font-size:14px;letter-spacing:var(--t-xs)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .grid2>.card+.card,.grid2 .card{margin-top:0}
-.appgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.appgrid a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:12px;background:var(--card2);text-decoration:none;font-size:14px;letter-spacing:var(--t-xs);font-weight:500}
 
 /* ---------- dialogs, command bar, toast, tooltip ---------- */
 dialog{border:0;border-radius:var(--rad);padding:0;width:min(640px,94vw);max-height:88vh;background:var(--card);color:var(--ink);box-shadow:var(--shadow-lg)}
@@ -811,7 +809,6 @@ section.view.on{display:flow-root}
  :root{--gap:56px}
  /* one width, so the bar and the page share both edges */
  .wrap,header.top .wrap{max-width:1240px}
- .gnav a{font-size:13px;padding-inline:8px}
  .phead,.view>.wrap>h1:first-child{margin-top:36px}
  .phead{margin-bottom:24px;flex-wrap:nowrap}
  .phead .row{flex:none}
@@ -917,3 +914,43 @@ section.view.on{display:flow-root}
  #home-root .cd-days{font-size:120px}
  #home-root .plan li{padding:7px 0}
 }
+
+/* ---------- menus ---------- */
+.gnav :is(a,button){display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 14px;border-radius:980px;background:none;font-size:14px;font-weight:500;letter-spacing:var(--t-xs);color:var(--mute);opacity:1;white-space:nowrap;transition:color .15s,background-color .15s}
+.gnav :is(a,button):is(:hover,[aria-expanded=true]){color:var(--ink);background:none}
+.gnav :is(a,button).on{color:var(--ink);font-weight:500;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.gnav button i{flex:none;width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg);transition:transform .2s var(--out)}
+.gnav button[aria-expanded=true] i{transform:translateY(1px) rotate(225deg)}
+.gear{display:grid;place-items:center;flex:none;margin-left:-6px;text-decoration:none}
+.gear.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.pmenu{position:absolute;top:calc(100% + 8px);width:480px;max-width:calc(100vw - 24px);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:10px;border-radius:20px;background:light-dark(#fff,#2c2c2e);box-shadow:var(--shadow-lg);animation:fade .15s var(--out)}
+.pmenu a{display:block;padding:12px 14px;border-radius:12px;text-decoration:none;transition:background-color .15s}
+.pmenu a:is(:hover,:focus-visible,.on){background:light-dark(#f5f5f7,#3a3a3c)}
+.pmenu b{display:block;font-size:17px;line-height:1.3;letter-spacing:var(--t-s)}
+.pmenu span{font-size:14px;letter-spacing:var(--t-xs);color:var(--mute)}
+#mb h4{margin:20px 0 4px;font-size:14px;font-weight:500;letter-spacing:var(--t-xs);color:var(--mute)}
+#mb h4:first-child{margin-top:4px}
+.mlist a{display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:center;min-height:52px;border-bottom:1px solid var(--line);text-decoration:none}
+.mlist a:last-child{border-bottom:0}
+.mlist b{font-weight:500}.mlist .on b{font-weight:600}
+.mlist span{font-size:14px;letter-spacing:var(--t-xs);color:var(--mute)}
+.cmd-it .t{font-size:17px;letter-spacing:var(--t-s);line-height:1.35}
+.cmd-it .ci{background:none}.cmd-it.on .ci{background:none}
+.cmd-grp{font-weight:500;padding-top:12px}
+@media(min-width:1100px){
+ .cmdbtn .cmd-t{display:inline;margin-right:28px}
+ .pill:not([hidden])~.cmdbtn .cmd-t{display:none}
+}
+@media(max-width:760px){
+ .gear,.pmenu{display:none}
+ /* on phones this list slides up from the bottom */
+ #modal:has(.mlist){width:100%;max-width:none;margin:auto 0 0;border-radius:var(--rad) var(--rad) 0 0;transform:translateY(40px);padding-bottom:env(safe-area-inset-bottom)}
+ #modal[open]:has(.mlist){transform:none}
+ @starting-style{#modal[open]:has(.mlist){transform:translateY(40px)}}
+}
+@media(min-width:761px) and (max-width:900px){
+ .gnav :is(a,button){flex:none;padding-inline:9px}
+ .cmdbtn kbd{display:none}
+}
+/* the note above the Today list lines up with the rows */
+.plan-tile .note.info{max-width:none;margin:16px 0 8px}

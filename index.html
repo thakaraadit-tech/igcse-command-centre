@@ -21,7 +21,9 @@
   <a class="brand" href="#home" aria-label="Command centre, home"><span class="mark" aria-hidden="true"></span><span class="bt">Command centre</span></a>
   <nav class="gnav" id="dock" aria-label="Pages"><div id="tabs"></div></nav>
   <button class="pill" id="pill" hidden></button>
-  <button class="cmdbtn" id="cmdbtn" aria-label="Open the command bar"><span class="cmd-ico"></span><span class="cmd-t">Search or run a command</span><kbd>Ctrl K</kbd></button>
+  <button class="cmdbtn" id="cmdbtn" aria-label="Open the command bar"><span class="cmd-ico"></span><span class="cmd-t">Search</span><kbd>Ctrl K</kbd></button>
+  <a class="iconbtn gear" href="#settings" data-v="settings" aria-label="Settings" data-tip="Settings"></a>
+  <div class="pmenu" id="pmenu" hidden></div>
 </div></header>
 
 <nav class="mtabs" id="mtabs" aria-label="Pages"></nav>
@@ -54,7 +56,7 @@
 </main>
 
 <dialog id="modal"><div class="mh"><h3 id="mt"></h3><button class="ghost round" id="mclose" aria-label="Close">✕</button></div><div class="mb" id="mb"></div></dialog>
-<dialog id="cmd" class="cmd" aria-label="Command bar"><div class="cmd-top"><span class="cmd-ico"></span><input id="cmd-in" autocomplete="off" spellcheck="false" placeholder="Search pages, topics and cards, or type a command"></div><div id="cmd-list" role="listbox"></div><div class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to run</span><span><kbd>Esc</kbd> to close</span><span class="grow"></span><span>Try “focus 25 physics”</span></div></dialog>
+<dialog id="cmd" class="cmd" aria-label="Command bar"><div class="cmd-top"><span class="cmd-ico"></span><input id="cmd-in" autocomplete="off" spellcheck="false" placeholder="Search topics, papers and cards"></div><div id="cmd-list" role="listbox"></div><div class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to run</span><span><kbd>Esc</kbd> to close</span><span class="grow"></span><span>Try “focus 25 physics”</span></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 

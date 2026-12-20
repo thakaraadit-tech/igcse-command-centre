@@ -44,7 +44,7 @@
   };
 
   /* ---------- command bar ---------- */
-  const PAGES = [['home', 'Home'], ['plan', 'Study plan'], ['syllabus', 'Syllabus tracker'], ['mistakes', 'Mistake bank'], ['papers', 'Paper room'], ['cards', 'Flashcards'], ['focus', 'Focus timer'], ['speak', 'Spanish speaking'], ['write', 'Writing room'], ['insights', 'Insights heatmap'], ['insights/stats', 'Stats and estimated grades'], ['cram', 'Exam eve cram sheet'], ['settings', 'Settings and backup']];
+  const PAGES = [['home', 'Home'], ['plan', 'Plan', 'study'], ['syllabus', 'Syllabus', 'tracker topics'], ['papers', 'Papers', 'past paper room'], ['cards', 'Flashcards'], ['mistakes', 'Mistakes', 'mistake bank board'], ['speak', 'Spanish speaking'], ['write', 'Writing', 'room essay'], ['cram', 'Cram sheets', 'exam eve sheet'], ['focus', 'Focus', 'timer'], ['insights/stats', 'Stats', 'insights estimated grades'], ['insights/heatmap', 'Heatmap', 'insights'], ['settings', 'Settings', 'backup theme']];
   const cmds = q => {
     const raw = q.trim(), n = norm(raw), out = [], sid = subOf(raw), sname = sid ? A.SUB[sid].name : '';
     let m;
@@ -71,7 +71,15 @@
     if (/^(export|backup)/.test(n)) out.push({ t: 'Download a backup of all your progress', k: 'Action', run: exportData });
     if (/^(stop|pause) timer/.test(n) && A.timer.get()) out.push({ t: 'Stop the running timer', k: 'Action', run: () => { A.timer.stop(); A.route(); tick(); } });
 
-    PAGES.forEach(([v, l]) => { const s = score(raw, l + ' ' + v); if (!n || s) out.push({ t: l, k: 'Page', v, s: s + 1, run: () => { const [a, b] = v.split('/'); A.go(a, b); } }); });
+    /* an empty box offers what is worth doing now */
+    if (!n) {
+      const due = A.dueCards().length, open = A.openMistakes().length, np = A.PAPERS.find(p => p.date >= A.today());
+      out.push({ t: 'Start a focus session', k: 'Action', run: () => A.startFocus() });
+      if (due) out.push({ t: `Review ${due} ${due === 1 ? 'flashcard' : 'flashcards'}`, k: 'Action', ic: 'cards', run: () => A.reviewCards('') });
+      if (open) out.push({ t: `Redo ${open} open ${open === 1 ? 'mistake' : 'mistakes'}`, k: 'Action', ic: 'mistakes', run: () => A.redoMistakes('') });
+      if (np) out.push({ t: `Open the cram sheet for ${A.paperName(np)}`, k: 'Action', ic: 'cram', run: () => A.go('cram', np.key) });
+    }
+    PAGES.forEach(([v, l, also = '']) => { const s = score(raw, l + ' ' + v + ' ' + also); if (!n || s) out.push({ t: l, k: 'Page', v, s: s + 1, run: () => { const [a, b] = v.split('/'); A.go(a, b); } }); });
     if (sid) [['syllabus', 'syllabus'], ['papers', 'past papers'], ['cards', 'flashcards'], ['mistakes', 'mistakes']].forEach(([v, l]) => out.push({ t: `${sname} ${l}`, k: 'Subject', s: 2, run: () => { if (v === 'mistakes') { A.go('mistakes'); setTimeout(() => { const s = $('#m-sub'); if (s) { s.value = sid; s.dispatchEvent(new Event('change')); } }, 30); } else A.go(v, sid); } }));
     if (n.length >= 2) {
       const tq = stripSub(raw) || n;
@@ -84,15 +92,15 @@
     }
     const actions = out.filter(o => o.k === 'Action' || (o.k === 'Open' && !o.s));
     const rest = out.filter(o => !actions.includes(o)).sort((a, b) => (b.s || 0) - (a.s || 0));
-    return [...actions, ...rest].slice(0, 12);
+    return [...actions, ...rest].slice(0, n ? 12 : 20);
   };
   const cb = { items: [], i: 0 };
   const paintCmd = () => {
     const q = $('#cmd-in').value; cb.items = cmds(q); cb.i = Math.min(cb.i, Math.max(0, cb.items.length - 1));
     const KI = { Action: 'bolt', Open: 'chevron', Page: null, Subject: 'folder', Topic: 'syllabus', Paper: 'papers', Card: 'cards' };
     const KN = { Action: 'Command', Open: 'Open', Page: 'Page', Subject: 'Subject', Topic: 'Topic', Paper: 'Paper', Card: 'Card' };
-    $('#cmd-list').innerHTML = cb.items.length ? cb.items.map((o, i) => { const pg = o.k === 'Page' ? (o.v || 'home').split('/')[0] : null, ic = pg || KI[o.k] || 'chevron', hue = A.ICON_HUE[pg || { Action: 'focus', Topic: 'syllabus', Paper: 'papers', Card: 'cards', Subject: 'plan' }[o.k]] || A.ICON_HUE.settings;
-      return `${i === 0 || cb.items[i - 1].k !== o.k ? `<div class="cmd-grp">${esc(KN[o.k] || o.k)}s</div>` : ''}<div class="cmd-it ${i === cb.i ? 'on' : ''}" role="option" aria-selected="${i === cb.i}" data-i="${i}"><span class="ci" style="--c:${hue}">${A.icon(ic, hue, 18)}</span><span class="t">${esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="k">${i === cb.i ? 'Enter' : ''}</span></div>`; }).join('')
+    $('#cmd-list').innerHTML = cb.items.length ? cb.items.map((o, i) => { const pg = o.k === 'Page' ? (o.v || 'home').split('/')[0] : null, ic = pg || o.ic || KI[o.k] || 'chevron', hue = A.ICON_HUE[pg || { Action: 'focus', Topic: 'syllabus', Paper: 'papers', Card: 'cards', Subject: 'plan' }[o.k]] || A.ICON_HUE.settings;
+      return `${i === 0 || cb.items[i - 1].k !== o.k ? `<div class="cmd-grp">${o.k === 'Action' ? q.trim() ? 'Actions' : 'Do now' : o.k === 'Open' ? 'Open' : esc(KN[o.k] || o.k) + 's'}</div>` : ''}<div class="cmd-it ${i === cb.i ? 'on' : ''}" role="option" aria-selected="${i === cb.i}" data-i="${i}"><span class="ci" style="--c:${hue}">${A.icon(ic, hue, 18)}</span><span class="t">${esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="k">${i === cb.i ? 'Enter' : ''}</span></div>`; }).join('')
       : `<div class="cmd-empty">Nothing matches. Try “focus 25 physics”, “rate moles red”, “cram chem 42”, “plan sunday”, “review cards spanish” or “log mistake maths”.</div>`;
     $('#cmd-list .on')?.scrollIntoView({ block: 'nearest' });
   };
@@ -229,11 +237,43 @@
   addEventListener('storage', e => { if (e.key === 'igcse-cc:timer') { tick(); if (['focus', 'papers'].includes(A.view)) A.route(); } });
 
   /* ---------- dock, phone tabs, tooltips, count-ups ---------- */
-  const NAV = [['home', 'Home', 'Your day at a glance'], ['plan', 'Plan', 'Every day to your last paper'], ['syllabus', 'Syllabus', 'Rate topics, chapter by chapter'], ['mistakes', 'Mistakes', 'Your mistake board'], ['papers', 'Papers', 'Timed past papers'], ['cards', 'Flashcards', 'Spaced repetition'], ['focus', 'Focus', 'Focus timer'], ['speak', 'Spanish', 'Speaking practice'], ['write', 'Writing', 'Timed writing'], ['insights', 'Stats', 'Heatmap, rings and charts'], ['cram', 'Exam eve', 'One-page cram sheets'], ['settings', 'Settings', 'Backup, theme and links']];
-  $('#tabs').innerHTML = NAV.map(([v, l]) => `<a href="#${v}" data-v="${v}">${l}</a>`).join('');
+  const NAME = { home: 'Home', plan: 'Plan', syllabus: 'Syllabus', papers: 'Papers', cards: 'Flashcards', mistakes: 'Mistakes', speak: 'Spanish speaking', write: 'Writing', cram: 'Cram sheets', focus: 'Focus', insights: 'Stats', settings: 'Settings' };
+  /* one short line per page; the counts are live */
+  const about = v => { const due = A.dueCards().length, open = A.openMistakes().length;
+    return { papers: 'Sit one against the clock', cards: due ? `${due} due today` : 'Nothing due', mistakes: open ? `${open} to redo` : 'None open', speak: 'Paper 3 aloud', write: 'Timed essays', cram: 'One page per exam', focus: 'Timer and hours', insights: 'Grades and progress', settings: 'Backup and theme' }[v]; };
+  const link = v => `<a href="#${v}" data-v="${v}">${NAME[v]}</a>`;
+  $('#tabs').innerHTML = ['home', 'plan', 'syllabus'].map(link).join('') + '<button id="prac" aria-expanded="false" aria-controls="pmenu">Practise<i></i></button>' + ['focus', 'insights'].map(link).join('');
+  $('.gear').innerHTML = A.icon('settings', '', 20);
+  const prac = $('#prac'), pm = $('#pmenu');
+  const closeMenu = back => { if (pm.hidden) return; pm.hidden = true; prac.setAttribute('aria-expanded', 'false'); if (back) prac.focus(); };
+  const openMenu = () => {
+    pm.innerHTML = A.PRACTISE.map(v => `<a href="#${v}" class="${A.view === v ? 'on' : ''}"${A.view === v ? ' aria-current="page"' : ''}><b>${NAME[v]}</b><span>${about(v)}</span></a>`).join('');
+    pm.hidden = false; prac.setAttribute('aria-expanded', 'true');
+    const r = prac.getBoundingClientRect(); pm.style.left = Math.round(Math.max(12, Math.min(innerWidth - pm.offsetWidth - 12, r.left + r.width / 2 - pm.offsetWidth / 2))) + 'px';
+  };
+  prac.onclick = () => pm.hidden ? openMenu() : closeMenu();
+  pm.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#pmenu, #prac')) closeMenu(); });
+  document.addEventListener('focusin', e => { if (!e.target.closest('#pmenu, #prac')) closeMenu(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') return closeMenu(true);
+    if (e.key === 'Tab' && !e.shiftKey && e.target === prac && !pm.hidden) { e.preventDefault(); pm.querySelector('a').focus(); return; }
+    if (e.key === 'Tab' && !pm.hidden && pm.contains(e.target)) {
+      if (e.shiftKey && e.target === pm.firstElementChild) { e.preventDefault(); prac.focus(); }
+      if (!e.shiftKey && e.target === pm.lastElementChild) { e.preventDefault(); $('#tabs [data-v="focus"]').focus(); }
+      return;
+    }
+    if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key) || !e.target.closest('#pmenu, #prac')) return;
+    if (e.target === prac) { if (e.key !== 'ArrowDown') return; e.preventDefault(); if (pm.hidden) openMenu(); pm.querySelector('a').focus(); return; }
+    e.preventDefault(); const L = [...pm.querySelectorAll('a')], i = L.indexOf(e.target) + { ArrowUp: -2, ArrowDown: 2, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (L[i]) L[i].focus(); else if (e.key === 'ArrowUp') prac.focus();
+  });
+  addEventListener('hashchange', () => closeMenu()); addEventListener('resize', () => closeMenu());
+
   $('#mtabs').innerHTML = [['home', 'Home'], ['plan', 'Plan'], ['syllabus', 'Syllabus'], ['cards', 'Cards'], ['more', 'More']].map(([v, l]) => `<a href="${v === 'more' ? '#' : '#' + v}" data-v="${v}">${A.icon(v, '', 24)}<span>${l}</span></a>`).join('');
   $('#mtabs').addEventListener('click', e => { const a = e.target.closest('[data-v="more"]'); if (!a) return; e.preventDefault();
-    A.openModal('All pages', `<div class="appgrid">${NAV.map(([v, l]) => `<a href="#${v}" data-close style="--c:${A.ICON_HUE[v]}">${A.icon(v, A.ICON_HUE[v], 30)}<span>${l}</span></a>`).join('')}</div>`); });
+    const group = (t, vs) => `<h4>${t}</h4><div class="mlist">${vs.map(v => `<a href="#${v}" data-close${A.view === v ? ' class="on" aria-current="page"' : ''}>${A.icon(v, '', 22)}<b>${NAME[v]}</b><span>${about(v)}</span></a>`).join('')}</div>`;
+    A.openModal('More', group('Practise', A.PRACTISE.filter(v => v !== 'cards')) + group('You', ['focus', 'insights', 'settings'])); });
   document.addEventListener('click', e => { if (e.target.closest('#mb [data-close]')) A.closeModal(); });
   document.querySelectorAll('.cmd-ico').forEach(x => x.innerHTML = A.icon('search', '', 18));
   /* rich tooltips: data-tip="Title|Detail" */
