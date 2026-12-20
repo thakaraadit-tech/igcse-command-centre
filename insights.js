@@ -24,12 +24,12 @@
     return `<div class="tile"><div class="legend"><span><i style="background:var(--g)"></i>Green ${rc.g}</span><span><i style="background:var(--a)"></i>Amber ${rc.a}</span><span><i style="background:var(--r)"></i>Red ${rc.r}</span><span><i class="empty-sq"></i>Unrated ${rc['']}</span><span><i class="m-sq"></i>Has open mistakes</span></div>
       ${A.S.map(s => {
         const ts = s.topics, nm = ts.filter(t => om[t.id]).length;
-        return `<div class="hm-row"><a class="hm-name" href="#syllabus/${s.id}" style="--c:${s.color}">${A.ring(A.readiness(s.id), { size: 30, w: 4, color: s.color })}<span><b>${esc(s.name)}</b><span class="sub">${Math.round(A.readiness(s.id) * 100)}% ready${nm ? ', ' + nm + ' with mistakes' : ''}</span></span></a>
+        return `<div class="hm-row"><a class="hm-name" href="#syllabus/${s.id}" style="--c:${s.color}"><i class="dot"></i><span><b>${esc(s.name)}</b><span class="sub">${Math.round(A.readiness(s.id) * 100)}% ready${nm ? ', ' + nm + ' with mistakes' : ''}</span></span></a>
           <div class="heat">${ts.map(t => `<a href="#syllabus/${s.id}" data-hl="${t.id}" class="hc ${A.rating(t.id) || 'u'} ${om[t.id] ? 'm' : ''}" data-tip="${esc(t.name)}|${esc(t.group.replace(/^[\d-]+\s*/, ''))}, ${RN[A.rating(t.id)].toLowerCase()}${om[t.id] ? ', ' + om[t.id].n + ' open mistakes' : ''}" aria-label="${esc(t.name + ', ' + RN[A.rating(t.id)])}"></a>`).join('')}</div></div>`;
       }).join('')}
       <p class="note">Each square is one syllabus topic. Select one to open it in the syllabus.</p></div>
       <div class="bento b2" style="margin-top:16px">
-        <div class="tile"><div class="th"><h3>Topics costing you the most marks</h3></div>${lost.length ? `<div class="hbars">${lost.map(([tid, v]) => `<a class="hb" href="#syllabus/${A.TOPIC[tid].sub}" data-hl="${tid}" style="--c:${A.SUB[A.TOPIC[tid].sub].color}"><span class="hb-l">${esc(A.TOPIC[tid].name)}</span><span class="hb-t"><i style="width:${(v.marks || v.n) / maxL * 100}%"></i></span><b>${v.marks ? v.marks + (v.marks === 1 ? ' mark' : ' marks') : v.n + ' open'}</b></a>`).join('')}</div>` : '<p class="sub">Log mistakes with a topic and marks lost to see this.</p>'}</div>
+        <div class="tile"><div class="th"><h3>Topics costing you the most marks</h3></div>${lost.length ? `<div class="hbars">${lost.map(([tid, v]) => `<a class="hb" href="#syllabus/${A.TOPIC[tid].sub}" data-hl="${tid}" style="--c:var(--blue)"><span class="hb-l">${esc(A.TOPIC[tid].name)}</span><span class="hb-t"><i style="width:${(v.marks || v.n) / maxL * 100}%"></i></span><b>${v.marks ? v.marks + (v.marks === 1 ? ' mark' : ' marks') : v.n + ' open'}</b></a>`).join('')}</div>` : '<p class="sub">Log mistakes with a topic and marks lost to see this.</p>'}</div>
         <div class="tile"><div class="th"><h3>Why marks are going</h3></div>${Object.keys(causes).length ? `<div class="hbars">${Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<div class="hb" style="--c:var(--blue)"><span class="hb-l">${esc(c)}</span><span class="hb-t"><i style="width:${n / maxC * 100}%"></i></span><b>${n}</b></div>`).join('')}</div>` : '<p class="sub">No open mistakes yet.</p>'}</div>
       </div>`;
   }
@@ -49,40 +49,44 @@
     const items = A.planFor(td), done = (st.plans[td]?.done || []).length;
     const revToday = Object.values(st.cards).filter(c => c.last && A.ymd(new Date(c.last)) === td).length, goalCards = Math.max(10, Math.min(40, A.setting('newPerDay', 20)));
     const goalMin = Math.max(60, (A.daySlots ? A.daySlots(td) : 3) * 45);
-    /* three activity rings, like a watch */
-    const R = [[today / goalMin, 'var(--blue)', 'Study', hm(today) + ' of ' + hm(goalMin)], [items.length ? done / items.length : 0, 'var(--ink)', 'Plan', done + ' of ' + items.length + ' blocks'], [revToday / goalCards, 'var(--faint)', 'Cards', revToday + ' of ' + goalCards + ' reviewed']];
-    const rings = `<svg class="rings" viewBox="0 0 160 160" role="img" aria-label="Today’s rings">${R.map(([p, c], i) => { const r = 68 - i * 20, C = 2 * Math.PI * r, k = Math.min(1, p);
-      return `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="16"/><circle class="arc" cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - k)).toFixed(1)}" style="--c0:${C.toFixed(1)}" transform="rotate(-90 80 80)"/>`; }).join('')}</svg>`;
-    /* chunky stacked columns, last 14 days */
+    /* today's three goals, each as a ring */
+    const R = [[today / goalMin, 'Study', hm(today) + ' of ' + hm(goalMin)], [items.length ? done / items.length : 0, 'Plan', items.length ? done + ' of ' + items.length + ' blocks' : 'Rest day'], [revToday / goalCards, 'Cards', revToday + ' of ' + goalCards + ' reviewed']];
+    const goals = `<ul class="tile goals">${R.map(([p, l, d]) => `<li>${A.ring(Math.min(1, p), { size: 72, w: 7, color: 'var(--blue)', label: l + ' ' + Math.round(p * 100) + '%' })}<div><b>${Math.round(Math.min(9.99, p) * 100)}%</b><span>${l}</span><small>${esc(d)}</small></div></li>`).join('')}</ul>`;
+    /* minutes a day: the last 7 days in blue, the 7 before in grey */
     const perDay = days.map(d => ({ d, by: A.S.map(s => ({ s, m: sum(sess.filter(x => x.day === d && x.sub === s.id), x => x.mins) })).filter(b => b.m) }));
     const maxDay = Math.max(60, ...perDay.map(p => sum(p.by, b => b.m)));
-    const cols = `<div class="cols tall">${perDay.map(p => { const t = sum(p.by, b => b.m); return `<div class="col ${p.d === td ? 'is-today' : ''}" data-tip="${esc(A.fmtDate(p.d))}|${t ? hm(t) + ': ' + p.by.map(b => b.s.name + ' ' + b.m + 'm').join(', ') : 'Nothing logged'}"><span class="colbar stack">${p.by.map(b => `<i style="height:${b.m / maxDay * 100}%;background:${b.s.color}"></i>`).join('')}</span><small>${p.d === td ? '<b>Today</b>' : esc(A.fmtDate(p.d, { weekday: 'narrow' }))}</small></div>`; }).join('')}</div><div class="legend subj">${A.S.filter(s => perDay.some(p => p.by.some(b => b.s === s))).map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+    const cols = `<div class="days">${perDay.map((p, i) => { const t = sum(p.by, b => b.m); return `<div class="day ${i > 6 ? 'wk' : ''} ${p.d === td ? 'is-today' : ''}" data-tip="${esc(A.fmtDate(p.d))}|${t ? hm(t) + ': ' + p.by.map(b => b.s.name + ' ' + b.m + ' min').join(', ') : 'Nothing logged'}"><span><i style="height:${t / maxDay * 100}%"></i></span><small>${p.d === td ? 'Today' : esc(A.fmtDate(p.d, { weekday: 'narrow' }))}</small></div>`; }).join('')}</div>`;
+    const prev = sum(sess.filter(s => s.day > A.addDays(td, -14) && s.day <= A.addDays(td, -7)), s => s.mins), diff = week - prev;
+    const say = !sess.length ? 'Use the focus timer, or log time by hand, and your study time shows here.' : !prev ? 'studied in the last 7 days.' : `studied in the last 7 days. That’s ${diff ? hm(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than' : 'the same as'} the 7 days before.`;
+    const bySub = A.S.map(s => ({ s, m: sum(perDay, p => sum(p.by.filter(b => b.s === s), b => b.m)) })).filter(b => b.m).sort((a, b) => b.m - a.m);
+    const split = bySub.length ? `<div class="split"><p class="sub">By subject, last 14 days</p><ul>${bySub.map(b => `<li style="--c:${b.s.color}">${A.chip(b.s.id)}<span>${hm(b.m)}</span></li>`).join('')}</ul></div>` : '';
     /* calendar dots */
-    const weeks = 20, wd = A.parseD(td).getDay(), start = A.addDays(td, -(weeks - 1) * 7 - wd), mins = {}; sess.forEach(s => mins[s.day] = (mins[s.day] || 0) + s.mins);
+    const weeks = 52, wd = A.parseD(td).getDay(), start = A.addDays(td, -(weeks - 1) * 7 - wd), mins = {}; sess.forEach(s => mins[s.day] = (mins[s.day] || 0) + s.mins);
     const dots = [...Array((weeks - 1) * 7 + wd + 1)].map((_, i) => { const d = A.addDays(start, i), m = mins[d] || 0, lv = m >= 120 ? 4 : m >= 60 ? 3 : m >= 20 ? 2 : m || st.days[d] ? 1 : 0; return `<i class="l${lv}${d === td ? ' now' : ''}" data-tip="${esc(A.fmtDate(d))}|${m ? hm(m) : st.days[d] ? 'Active' : 'Nothing logged'}"></i>`; }).join('');
     const allM = Object.values(st.mistakes), cleared = allM.filter(m => m.cleared).length;
     const cardsLearnt = Object.values(st.cards).filter(c => c.reps >= 2).length;
-    return `<div class="bento">
-      <div class="tile s2 r2 rings-tile"><div class="th"><h3>Today</h3><span class="sub">${esc(A.fmtDate(td, { weekday: 'long', day: 'numeric', month: 'short' }))}</span></div>
-        <div class="rings-wrap">${rings}<ul class="rlegend">${R.map(([p, c, l, d]) => `<li style="--c:${c}"><i></i><div><b>${l}</b><span>${esc(d)}</span></div><b class="rp">${Math.round(Math.min(9.99, p) * 100)}%</b></li>`).join('')}</ul></div></div>
-      <div class="tile qk" style="--c:#ff2d55">${A.icon('focus', '#ff2d55', 24)}<b>${(week / 60).toFixed(1)} h</b><span>studied this week, ${(total / 60).toFixed(1)} h in total</span></div>
-      <div class="tile qk" style="--c:#ff6b2c">${A.icon('flame', '#ff6b2c', 24)}<b class="countup" data-to="${A.streak()}">${A.streak()}</b><span>days in a row</span></div>
-      <div class="tile qk" style="--c:#5e8bff">${A.icon('papers', '#5e8bff', 24)}<b>${att.length}</b><span>${att.length ? 'papers sat, ' + Math.round(sum(att, a => a.score / a.max) / att.length * 100) + '% average' : 'papers sat so far'}</span></div>
-      <div class="tile qk" style="--c:#30c26b">${A.icon('check', '#30c26b', 24)}<b>${cleared}</b><span>mistakes cleared of ${allM.length}, ${cardsLearnt} cards learnt</span></div>
-      <div class="tile s4"><div class="th"><h3>Last 14 days</h3><span class="sub">Minutes studied, by subject</span></div>${sess.length ? cols : '<p class="sub">Use the focus timer or log time by hand to see this.</p>'}</div>
-      <div class="tile s4"><div class="th"><h3>Activity</h3><span class="sub">Last ${weeks} weeks</span></div><div class="dots wide">${dots}</div></div>
+    const avg = att.length ? Math.round(sum(att, a => a.score / a.max) / att.length * 100) : 0, streak = A.streak();
+    const sh = (t, sub) => `<div class="sh"><h2>${t}</h2><span class="sub">${sub}</span></div>`;
+    const trends = A.S.map(s => ({ s, p: att.filter(a => a.sub === s.id).map(a => ({ v: Math.round(a.score / a.max * 100), t: A.fmtDate(A.ymd(new Date(a.at))) + ', P' + (A.PAPER[a.paper]?.p || '') + ' ' + (a.series || '') + ', ' + Math.round(a.score / a.max * 100) + '%' })) })).filter(x => x.p.length).sort((a, b) => (b.p.length > 1) - (a.p.length > 1));
+    const move = p => { const n = p.length, d = n > 1 ? p[n - 1].v - p[n - 2].v : 0; return n === 1 ? 'in your only paper so far' : `in your latest paper, ${d ? Math.abs(d) + (Math.abs(d) === 1 ? ' point ' : ' points ') + (d > 0 ? 'up on' : 'down on') : 'the same as'} the one before`; };
+    return `<article class="tile week"><div class="lead"><div class="num">${+(week / 60).toFixed(1)}<small>${week === 60 ? 'hour' : 'hours'}</small></div><p>${say}</p></div>${sess.length ? cols + split : ''}</article>
+    ${sh('Today', esc(A.fmtDate(td, { weekday: 'long', day: 'numeric', month: 'long' })))}${goals}
+    ${sh('So far', sess.length ? hm(total) + ' studied in total' : 'Everything you’ve logged')}
+    <div class="tile nums">
+      <div><b class="countup" data-to="${streak}">${streak}</b><span>${streak === 1 ? 'day' : 'days'} in a row</span></div>
+      <div><b>${att.length}</b><span>${att.length === 1 ? 'paper' : 'papers'} sat${att.length ? ', ' + avg + '% average' : ''}</span></div>
+      <div><b>${cleared}</b><span>of ${allM.length} ${allM.length === 1 ? 'mistake' : 'mistakes'} cleared</span></div>
+      <div><b>${cardsLearnt}</b><span>${cardsLearnt === 1 ? 'card' : 'cards'} learnt</span></div>
     </div>
-    <div class="sec-h"><h2>Grades</h2><span class="sub">Readiness from your ratings. The grade is from your last four papers.</span></div>
+    <div class="tile activity"><div class="th"><h3>Activity</h3><span class="sub"><span class="yr">Last 12 months</span><span class="mo">Last 20 weeks</span></span></div><div class="dots wide">${dots}</div></div>
+    ${sh('Grades', 'From your last four papers. Readiness comes from your topic ratings.')}
     <div class="gradegrid">${A.S.map(s => { const e = A.estimate(s.id), np = A.nextPaper(s.id), c = A.ragCounts(s.id), n = s.topics.length;
-      return `<a class="tile gcard" href="#syllabus/${s.id}" style="--c:${s.color}"><div class="gc-top">${A.ring(e.rd, { size: 64, w: 7, color: s.color })}<div class="gl ${e.pct === null ? 'none' : ''}">${e.pct !== null ? A.gradeFor(e.pct) : '–'}</div></div>
-        <b>${esc(s.name)}</b><span class="sub">${Math.round(e.rd * 100)}% ready${e.pct !== null ? ', papers ' + e.pct + '%' : ''}</span>
+      return `<a class="tile gcard" href="#syllabus/${s.id}" style="--c:${s.color}"><b><i class="dot"></i>${esc(s.name)}</b><div class="gl ${e.pct === null ? 'none' : ''}">${e.pct !== null ? A.gradeFor(e.pct) : 'No papers yet'}</div>
+        <span class="sub">${Math.round(e.rd * 100)}% ready${e.pct !== null ? ', papers ' + e.pct + '%' : ''}</span>
         <span class="bar"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></span>
         <span class="sub">${np ? 'Next: ' + esc(A.fmtDate(np.date)) + ', P' + esc(np.p) : 'All papers done'}</span></a>`; }).join('')}</div>
     <p class="note">Estimates use fixed cut-offs (A* 80%, A 68%, B 56%, C 45%). Real boundaries move every series, so treat this as a rough guide and compare with <a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-upper-secondary/cambridge-igcse/grade-threshold-tables/" target="_blank" rel="noopener">Cambridge’s grade threshold tables</a>.</p>
-    <div class="bento b2" style="margin-top:16px">${A.S.map(s => {
-      const pts = att.filter(a => a.sub === s.id).map(a => ({ v: Math.round(a.score / a.max * 100), t: A.fmtDate(A.ymd(new Date(a.at))) + ', P' + (A.PAPER[a.paper]?.p || '') + ' ' + (a.series || '') + ', ' + Math.round(a.score / a.max * 100) + '%' }));
-      return pts.length ? `<div class="tile"><div class="th"><h3><i class="dot" style="background:${s.color}"></i>${esc(s.name)}</h3><span class="sub">Score trend, %</span></div>${lineChart(pts, s.color)}</div>` : '';
-    }).join('')}</div>`;
+    ${trends.length ? sh('Paper scores', 'Your marks as a percentage') + `<div class="trends">${trends.map(({ s, p }) => `<article class="tile" style="--c:${s.color}"><h3><i class="dot"></i>${esc(s.name)}</h3><div class="num">${p[p.length - 1].v}%</div><p class="sub">${move(p)}</p>${p.length > 1 ? lineChart(p, 'var(--blue)') : ''}</article>`).join('')}</div>` : ''}`;
   }
   $('#insights-root').addEventListener('click', e => {
     const t = e.target.closest('#in-tab [data-t]'); if (t) { ins.tab = t.dataset.t; A.render.insights(); return; }

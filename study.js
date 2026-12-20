@@ -14,16 +14,15 @@
     const prose = s.id === 'lit' ? `<div class="prose"><label for="s-prose">Your prose set text</label><select id="s-prose">${'<option value="">Choose your prose text</option>' + s.proseOptions.map(o => `<option ${A.setting('prose') === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : '';
     const mc = {}; A.openMistakes(s.id).forEach(m => mc[m.topic] = (mc[m.topic] || 0) + 1);
     const allGroups = [...new Set(s.topics.map(t => t.group))];
-    $('#s-head').innerHTML = `<div class="bento b-syl">
-      <div class="tile subj-hero" style="--c:${s.color}">${A.ring(r, { size: 96, w: 10, color: s.color, label: Math.round(r * 100) + '% ready' })}
-        <div><div class="eyebrow">${esc(s.code)}</div><h2>${esc(s.full)}</h2>
+    $('#s-head').innerHTML = `<div class="tile subj" style="--c:${s.color}">
+      <div class="num">${Math.round(r * 100)}<small>% ready</small></div>
+      <div><p class="sub"><i class="dot"></i>${esc(s.code)}</p><h2>${esc(s.full)}</h2>
         <p class="sub">${n} topics${np ? `. Next paper ${esc(np.p)} on ${esc(A.fmtDate(np.date))}, in ${A.daysBetween(A.today(), np.date)} days` : ''}.</p>
         <div class="bar big"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></div>
-        <div class="legend"><span><i style="background:var(--g)"></i>${c.g} green</span><span><i style="background:var(--a)"></i>${c.a} amber</span><span><i style="background:var(--r)"></i>${c.r} red</span><span><i class="empty-sq"></i>${c.none} unrated</span></div></div></div>
-      <div class="tile heat-tile"><div class="th"><h3>Heatmap</h3><span class="sub">One square per topic</span></div>
+        <div class="legend"><span><i style="background:var(--g)"></i>${c.g} green</span><span><i style="background:var(--a)"></i>${c.a} amber</span><span><i style="background:var(--r)"></i>${c.r} red</span><span><i class="empty-sq"></i>${c.none} unrated</span></div></div>
+      <div class="subj-map"><p class="sub">One square per topic</p>
         <div class="heat">${allGroups.map(g => `<div class="hg">${s.topics.filter(t => t.group === g).map(t => `<a href="#" class="hc ${A.rating(t.id) || 'u'} ${mc[t.id] ? 'm' : ''}" data-jump="${t.id}" data-tip="${esc(t.name)}|${esc(g.replace(/^[\d-]+\s*/, ''))}, ${RL[A.rating(t.id)].toLowerCase()}${mc[t.id] ? ', ' + mc[t.id] + ' open mistakes' : ''}" aria-label="${esc(t.name + ', ' + RL[A.rating(t.id)])}"></a>`).join('')}</div>`).join('')}</div>
-        <div class="links">${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a></div></div>
-      </div>
+        <div class="links">${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a></div></div></div>
       ${s.alert ? `<div class="alert">${esc(s.alert)}</div>` : ''}${prose}`;
     const q = syl.q.toLowerCase();
     const list = s.topics.filter(t => (syl.f === 'all' || (A.rating(t.id) || 'none') === syl.f) && (!q || (t.name + ' ' + t.group).toLowerCase().includes(q)));
@@ -83,7 +82,7 @@
     if (!root.dataset.built) {
       root.dataset.built = 1;
       root.innerHTML = `<div class="phead"><div><h1>Mistakes</h1><p class="sub">Every mark you dropped, on a board. Redo a card and get it right twice to clear it. Drag a card to another column if you sorted it out another way.</p></div>
-        <div class="row"><button id="m-add">${A.icon('plus', '', 16)} Log a mistake</button><button class="primary" id="m-redo">Redo open mistakes</button></div></div>
+        <div class="row"><button id="m-add">Log a mistake</button><button class="primary" id="m-redo">Redo open mistakes</button></div></div>
         <div id="m-stats"></div>
         <div class="toolbar"><select id="m-sub" aria-label="Subject"></select><select id="m-topic" aria-label="Topic"></select><input id="m-search" type="search" placeholder="Search mistakes" aria-label="Search mistakes"></div>
         <div class="kanban" id="m-list"></div>`;
@@ -111,11 +110,11 @@
     const causes = {}; open.forEach(m => m.cause && (causes[m.cause] = (causes[m.cause] || 0) + 1));
     const topCause = Object.entries(causes).sort((a, b) => b[1] - a[1])[0];
     const marks = open.reduce((a, m) => a + (m.marks || 0), 0);
-    $('#m-stats').innerHTML = `<div class="bento b4">
-      <div class="tile qk" style="--c:var(--r)">${A.icon('mistakes', '#ff453a', 24)}<b>${open.length}</b><span>open mistakes</span></div>
-      <div class="tile qk" style="--c:var(--a)">${A.icon('target', '#ff9f0a', 24)}<b>${marks}</b><span>marks they cost you</span></div>
-      <div class="tile qk" style="--c:var(--g)">${A.icon('check', '#30c26b', 24)}<b>${all.filter(m => m.cleared).length}</b><span>cleared so far</span></div>
-      <div class="tile qk" style="--c:var(--blue)">${A.icon('insights', '#0a84ff', 24)}<b class="small-b">${topCause ? esc(topCause[0]) : 'None yet'}</b><span>${topCause ? 'most common cause, ' + topCause[1] + ' open' : 'add a cause when you log one'}</span></div></div>`;
+    $('#m-stats').innerHTML = `<div class="tile nums">
+      <div><b>${open.length}</b><span>open ${open.length === 1 ? 'mistake' : 'mistakes'}</span></div>
+      <div><b>${marks}</b><span>${marks === 1 ? 'mark' : 'marks'} they cost you</span></div>
+      <div><b>${all.filter(m => m.cleared).length}</b><span>cleared so far</span></div>
+      <div><b class="word">${topCause ? esc(topCause[0]) : 'None yet'}</b><span>${topCause ? 'most common cause, ' + topCause[1] + ' open' : 'add a cause when you log one'}</span></div></div>`;
     $('#m-list').innerHTML = all.length ? COLS.map(([k, name, hint, col]) => {
       const cards = list.filter(m => colOf(m) === k);
       return `<section class="kcol" data-col="${k}" style="--k:${col}" aria-label="${name}"><header><i></i><h3>${name}</h3><span class="cnt">${cards.length}</span></header><p class="sub">${hint}</p>
@@ -170,7 +169,7 @@
     if (!q.length) { A.toast('No open mistakes here. Nice.'); return; }
     let i = 0, right = 0;
     const show = () => {
-      if (i >= q.length) { $('#mb').innerHTML = `<div class="big">${right}/${q.length}</div><p>right this round. Mistakes you get right twice are cleared.</p><div class="row"><button class="primary" id="rdone">Done</button></div>`; $('#rdone').onclick = () => { A.closeModal(); A.route(); }; return; }
+      if (i >= q.length) { $('#mb').innerHTML = `<div class="num">${right}<small>of ${q.length}</small></div><p>right this round. Mistakes you get right twice are cleared.</p><div class="row"><button class="primary" id="rdone">Done</button></div>`; $('#rdone').onclick = () => { A.closeModal(); A.route(); }; return; }
       const m = q[i];
       $('#mb').innerHTML = `<div class="qnum">${esc([`${i + 1} of ${q.length}`, A.SUB[m.sub]?.name, A.TOPIC[m.topic]?.name, m.src].filter(Boolean).join(', '))}</div><div class="qtext">${esc(m.q)}</div>
         <label for="ra">Try it again before you look</label><textarea id="ra" style="min-height:80px"></textarea>

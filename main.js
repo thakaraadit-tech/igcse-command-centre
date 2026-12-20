@@ -157,7 +157,7 @@
         <div class="card"><h2>Backup</h2>
           <p class="sub">${last ? 'Last backup ' + esc(new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '.' : 'No backup yet.'} ${Math.round(used / 1024)} KB saved in this browser.</p>
           <div class="row"><button class="primary" id="se-export">Download backup</button><button id="se-restore">Restore from a backup</button><input type="file" id="se-import" accept="application/json,.json" hidden></div>
-          <h2 style="margin-top:22px">Look and sound</h2>
+          <h2 style="margin-top:40px">Look and sound</h2>
           <div class="two"><div><label for="se-theme">Theme</label>${sel('se-theme', A.setting('theme', 'auto'), [['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']])}</div>
           <div><label for="se-voice">Spoken alerts when a timer ends</label>${sel('se-voice', A.setting('voice', 1), [[1, 'On'], [0, 'Off']])}</div></div>
           <div class="two"><div><label for="se-read">Read Spanish questions aloud when I start</label>${sel('se-read', A.setting('autoRead', 1), [[1, 'On'], [0, 'Off']])}</div><div></div></div>
@@ -176,7 +176,7 @@
         <p class="sub">Add your own notes, past paper folders or revision sites. They appear on each subject’s syllabus page and in the paper room. They stay in this browser and are never part of the public site.</p>
         <label for="se-pp">Past papers folder (any subject)</label><div class="row" style="margin-top:0"><input id="se-pp" type="url" placeholder="https://…" value="${esc(A.setting('ppFolder', ''))}"><button id="se-pp-save">Save</button></div>
         <div class="two" style="margin-top:10px"><div><label for="se-ls">Subject</label><select id="se-ls">${A.subjOptions('imath')}</select></div><div><label for="se-lt">Name</label><input id="se-lt" placeholder="e.g. My vectors notes"></div></div>
-        <label for="se-lu">Address</label><div class="row" style="margin-top:0"><input id="se-lu" type="url" placeholder="https://…"><button class="primary" id="se-ladd">Add link</button></div>
+        <label for="se-lu">Address</label><div class="row" style="margin-top:0"><input id="se-lu" type="url" placeholder="https://…"><button id="se-ladd">Add link</button></div>
         <div id="se-links" style="margin-top:12px">${A.S.filter(s => (links[s.id] || []).length).map(s => (links[s.id]).map((l, i) => `<div class="stat" style="display:flex;gap:10px;align-items:center">${A.chip(s.id)}<a class="lnk" href="${esc(A.safeUrl(l.u))}" target="_blank" rel="noopener" style="flex:1">${esc(l.t)}</a><button class="small ghost" data-dl="${s.id}:${i}">Remove</button></div>`).join('')).join('') || '<p class="sub">No links yet.</p>'}</div>
       </div>
       <div class="card danger" style="margin-top:16px"><h2>Start over</h2><p class="sub">Deletes every rating, mistake, paper score, card review and session on this device. Download a backup first if you might want it back.</p><button class="red" id="se-reset">Delete all my progress</button></div>

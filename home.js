@@ -54,11 +54,11 @@
     if (next) {
       const S = A.SUB[next.sub], span = Math.max(1, A.daysBetween(since, next.date)), used = Math.min(1, Math.max(0.03, A.daysBetween(since, td) / span));
       const nm = short(next.name), extra = (next.name.match(/\(([^)]*)\)/) || [])[1], isToday = next.date === td;
-      hero = `<article class="tile hero s3" style="--c:${S.color}">
+      hero = `<article class="tile hero" style="--c:${S.color}">
         <div class="cd">${ringHTML(used, new Date().getSeconds())}
-          <div class="cd-in"><div class="cd-days" id="cd-days">${isToday ? 'Today' : ''}</div><div class="cd-unit" id="cd-unit">${isToday ? 'Good luck' : 'days'}</div><div class="cd-clock" id="cd-clock"></div></div></div>
+          <div class="cd-in"><div class="cd-days${isToday ? ' word' : ''}" id="cd-days">${isToday ? 'Today' : ''}</div><div class="cd-unit" id="cd-unit">${isToday ? 'Good luck' : 'days'}</div><div class="cd-clock" id="cd-clock"></div></div></div>
         <div class="hero-txt">
-          <div class="eyebrow">${A.icon('target', S.color, 18)} Next paper</div>
+          <div class="eyebrow">Next paper</div>
           <h2 class="hero-h">${esc(S.name)} ${esc(nm)}</h2>
           ${extra ? `<p class="sub">Covers ${esc(extra)}.</p>` : ''}
           <div class="facts">
@@ -68,51 +68,45 @@
             <span><small>Time</small>${esc(hm(next.dur))}</span>
             <span><small>Marks</small>${next.marks}</span>
           </div>
-          <div class="row"><a class="btn primary" href="#cram/${next.key}">Open cram sheet</a><button data-startp="${next.key}">Sit a timed paper</button></div>
+          <div class="row"><a class="btn" href="#cram/${next.key}">Open cram sheet</a><button class="ghost" data-startp="${next.key}">Sit a timed paper</button></div>
         </div></article>`;
-    } else hero = `<article class="tile hero s3"><div class="hero-txt"><h2 class="hero-h">Every paper is finished.</h2><p class="sub">Well done. Your progress stays here.</p></div></article>`;
+    } else hero = `<article class="tile hero"><div class="hero-txt"><h2 class="hero-h">Every paper is finished.</h2><p class="sub">Well done. Your progress stays here.</p></div></article>`;
 
-    /* the papers after that */
+    /* the papers after that, shown above the season track */
     const after = A.PAPERS.filter(p => p.date >= td && p !== next).slice(0, 4);
-    const afterT = `<article class="tile"><div class="th"><h3>After that</h3><a class="lnk" href="#cram">Exam eve</a></div>
-      <ol class="nextlist">${after.map(p => { const n = A.daysBetween(td, p.date); return `<li style="--c:${A.SUB[p.sub].color}"><i></i><div><b>${esc(A.SUB[p.sub].name)}</b><span class="sub">${esc(short(p.name))}</span></div><span class="badge" data-tip="${n} days away">${esc(A.fmtDate(p.date, { day: 'numeric', month: 'short' }))}</span></li>`; }).join('') || '<li class="sub">Nothing left after this one.</li>'}</ol></article>`;
+    const afterT = after.length ? `<ol class="nextup">${after.map(p => { const n = A.daysBetween(td, p.date); return `<li style="--c:${A.SUB[p.sub].color}" data-tip="${n} ${n === 1 ? 'day' : 'days'} away"><b>${esc(A.fmtDate(p.date, { day: 'numeric', month: 'short' }))}</b><span>${A.chip(p.sub)}<small>${esc(short(p.name))}</small></span></li>`; }).join('')}</ol>` : '';
 
     /* today's plan */
     const items = A.planFor(td), done = new Set(st.plans[td]?.done || []), left = items.filter(i => !done.has(i.k)).length;
     const y = A.addDays(td, -1), yp = st.plans[y], missed = yp?.items ? yp.items.filter(i => !(yp.done || []).includes(i.k) && i.topic).length : 0;
-    const planT = `<article class="tile s2 r2"><div class="th"><h3>Today’s plan</h3>${items.length && !left ? '<span class="pill-s ok cheer">All done today</span>' : `<span class="sub">${items.length - left} of ${items.length} done</span>`}</div>
-      <div class="seg-bar" aria-hidden="true">${items.map(i => `<i class="${done.has(i.k) ? 'on' : ''}" style="--c:${A.SUB[i.sub]?.color || 'var(--accent)'}"></i>`).join('')}</div>
+    const planT = `<article class="tile plan-tile">
+      <div class="seg-bar" aria-hidden="true">${items.map(i => `<i class="${done.has(i.k) ? 'on' : ''}"></i>`).join('')}</div>
       ${missed ? `<p class="note info">${missed} ${missed === 1 ? 'block' : 'blocks'} from yesterday moved into the coming days.</p>` : ''}
-      <ul class="plan">${planList(td, items)}</ul>
-      <a class="lnk" href="#plan">See every day to ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'short' }))}</a></article>`;
+      <ul class="plan">${planList(td, items)}</ul></article>`;
 
     /* streak and calendar dots */
     const streak = A.streak(), weeks = 26, wd = A.parseD(td).getDay(), start = A.addDays(td, -(weeks - 1) * 7 - wd);
     const mins = {}; Object.values(st.sessions).forEach(s => mins[s.day] = (mins[s.day] || 0) + s.mins);
     const dots = [...Array((weeks - 1) * 7 + wd + 1)].map((_, i) => { const d = A.addDays(start, i), m = mins[d] || 0, lv = m >= 120 ? 4 : m >= 60 ? 3 : m >= 20 ? 2 : m || st.days[d] ? 1 : 0;
       return `<i class="l${lv}${d === td ? ' now' : ''}" data-tip="${esc(A.fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' }))}|${m ? hm(m) + ' studied' : st.days[d] ? 'Active' : 'Nothing logged'}"></i>`; }).join('');
-    const streakT = `<article class="tile s4 streak"><div class="th"><h3>Streak</h3><span class="sub">Last ${weeks} weeks</span></div>
-      <div class="st-row"><div class="flame ${streak ? 'lit' : ''}">${A.icon('flame', '#ff6b2c', 42)}</div><div class="st-n"><div class="big countup" data-to="${streak}">${streak}</div><div class="sub">${streak === 1 ? 'day' : 'days'} in a row</div></div>
-      <div class="dots">${dots}</div></div></article>`;
+    const streakT = `<article class="tile streak"><div class="lead"><div class="num"><span class="countup" data-to="${streak}">${streak}</span></div><p class="sub">${streak === 1 ? 'day' : 'days'} in a row</p></div><div class="dots">${dots}</div></article>`;
 
     /* quick numbers */
     const due = A.dueCards ? A.dueCards().length : 0, open = A.openMistakes().length;
     const focusToday = Object.values(st.sessions).filter(s => s.day === td).reduce((a, s) => a + s.mins, 0);
     const rated = Object.values(st.ratings).filter(r => r.r).length;
-    const quick = [['cards', '#cards', due, 'flashcards due'], ['mistakes', '#mistakes', open, 'open mistakes'], ['focus', '#focus', focusToday ? hm(focusToday) : '0 min', 'focused today'], ['syllabus', '#syllabus', rated, 'of ' + Object.keys(A.TOPIC).length + ' topics rated']]
-      .map(([ic, href, v, l]) => `<a class="tile qk" href="${href}" style="--c:${A.ICON_HUE[ic]}">${A.icon(ic, A.ICON_HUE[ic], 26)}<b ${typeof v === 'number' ? `class="countup" data-k="${ic}" data-to="${v}"` : ''}>${esc(v)}</b><span>${l}</span></a>`).join('');
+    const quick = `<div class="tile nums side">${[['cards', '#cards', due, due === 1 ? 'flashcard due' : 'flashcards due'], ['mistakes', '#mistakes', open, open === 1 ? 'open mistake' : 'open mistakes'], ['focus', '#focus', focusToday ? hm(focusToday) : '0 min', 'focused today']]
+      .map(([ic, href, v, l]) => `<a href="${href}"><b ${typeof v === 'number' ? `class="countup" data-k="${ic}" data-to="${v}"` : ''}>${esc(v)}</b><span>${l}</span></a>`).join('')}</div>`;
 
-    /* readiness: ring, %, grade and bar for each subject */
-    const readyT = `<article class="tile s2 r2"><div class="th"><h3>Readiness</h3><a class="lnk" href="#insights/stats">Stats</a></div>
+    /* readiness: bar, % and grade for each subject */
+    const readyT = `<article class="tile">
       <div class="ready">${A.S.map(s => { const c = A.ragCounts(s.id), n = s.topics.length, r = A.readiness(s.id), gl = A.gradeLetter(s.id);
-        return `<a class="rd" href="#syllabus/${s.id}" style="--c:${s.color}" data-tip="${esc(s.full)}|${c.g} green, ${c.a} amber, ${c.r} red, ${c.none} unrated">${A.ring(r, { size: 34, w: 4, color: s.color, label: Math.round(r * 100) + '% ready' })}
-          <span class="rd-n">${esc(s.name)}</span><span class="bar"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></span>
-          <b class="rd-p countup" data-k="rd${s.id}" data-to="${Math.round(r * 100)}" data-suffix="%">${Math.round(r * 100)}%</b><span class="gbadge ${gl === '–' ? 'none' : ''}">${gl}</span></a>`; }).join('')}</div>
-      <p class="note">From your topic ratings. A grade shows once you log a past paper.</p></article>`;
+        return `<a class="rd" href="#syllabus/${s.id}" style="--c:${s.color}" data-tip="${esc(s.full)}|${c.g} green, ${c.a} amber, ${c.r} red, ${c.none} unrated"><i class="dot"></i><span class="rd-n">${esc(s.name)}</span><span class="bar"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></span>
+          <b class="rd-p countup" data-k="rd${s.id}" data-to="${Math.round(r * 100)}" data-suffix="%">${Math.round(r * 100)}%</b><span class="gbadge ${gl === '–' ? 'none' : ''}">${gl}</span></a>`; }).join('')}</div></article>`;
 
     /* the season on a track */
     const span = A.daysBetween(A.SEASON_START, A.SEASON_END) || 1, pos = d => Math.min(100, Math.max(0, A.daysBetween(A.SEASON_START, d) / span * 100)), seen = {};
-    const seasonT = `<article class="tile s4"><div class="th"><h3>Exam season</h3><span class="sub">${A.PAPERS.length} papers, ${esc(A.fmtDate(A.SEASON_START, { day: 'numeric', month: 'short' }))} to ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'short' }))}</span></div>
+    const seasonT = `<article class="tile">${afterT}
       <div class="season"><div class="track"><i style="width:${td < A.SEASON_START ? 0 : pos(td)}%"></i></div>
         ${A.PAPERS.map(p => { const stk = seen[p.date] ? ' stack' : ''; seen[p.date] = 1; return `<a class="pp${p.date < td ? ' past' : ''}${stk}" href="#cram/${p.key}" style="left:${pos(p.date)}%;--c:${A.SUB[p.sub].color}" aria-label="${esc(A.paperName(p) + ', ' + A.fmtDate(p.date))}" data-tip="${esc(A.paperName(p))}|${esc(short(p.name))}, ${esc(A.fmtDate(p.date))}${p.s ? ', ' + esc(SESS[p.s].toLowerCase()) : ''}"></a>`; }).join('')}
         ${[...Array(span + 1)].map((_, i) => A.addDays(A.SEASON_START, i)).filter((d, i) => i === 0 || i === span || A.parseD(d).getDay() === 1 && i > 3 && i < span - 3).map((d, i, arr) => `<span class="lab ${i === 0 ? 'start' : i === arr.length - 1 ? 'end' : ''}" style="left:${pos(d)}%">${esc(A.fmtDate(d, { day: 'numeric', month: 'short' }))}</span>`).join('')}
@@ -124,9 +118,14 @@
     const hr = new Date().getHours(), hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     const pl = n => n + (n === 1 ? ' block' : ' blocks');
     const intro = `<p class="sub intro">${!items.length ? 'Nothing planned today, so it’s a good day for cards or a past paper.' : !left ? 'Today’s plan is done. Anything more is a bonus.' : `${pl(left)} left on today’s plan${due ? `, and ${due} ${due === 1 ? 'card' : 'cards'} to review` : ''}.`}</p>`;
+    const sh = (t, sub, link = '') => `<div class="sh"><h2>${t}</h2><span class="sub">${sub}</span>${link}</div>`;
     $('#home-root').innerHTML = `<div class="phead"><div><p class="eyebrow">${esc(A.fmtDate(td, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${hello}</h1>${intro}</div>
-      <div class="row"><button class="primary" data-quickfocus>${A.icon('play', 'currentColor', 16)} Start a focus session</button></div></div>
-      <div class="bento">${hero}${afterT}${planT}${readyT}${quick}${streakT}${seasonT}</div>`;
+      <div class="row"><button class="primary" data-quickfocus>Start a focus session</button></div></div>
+      ${hero}
+      ${sh('Today', items.length ? !left ? 'All done' : `${items.length - left} of ${items.length} done` : 'Rest day', '<a class="lnk" href="#plan">Full plan</a>')}<div class="today-grid">${planT}${quick}</div>
+      ${sh('Readiness', `${rated} of ${Object.keys(A.TOPIC).length} topics rated. Grades come from logged papers.`, '<a class="lnk" href="#insights/stats">Stats</a>')}${readyT}
+      ${sh('Exam season', `${A.PAPERS.length} papers, ${esc(A.fmtDate(A.SEASON_START, { day: 'numeric', month: 'short' }))} to ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'short' }))}`, '<a class="lnk" href="#cram">Exam eve</a>')}${seasonT}
+      ${sh('Streak', `Last ${weeks} weeks`)}${streakT}`;
 
     /* live clock */
     if (next && next.date !== td) {
@@ -158,16 +157,17 @@
     const total = days.reduce((a, d) => a + sch[d].filter(i => i.topic).length, 0);
     root().innerHTML = `<div class="phead"><div><h1>Plan</h1><p class="sub">Every day from today to your last paper on ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'long' }))}. It replans itself when you tick a block, skip a day or change a rating.</p></div>
       <div class="row"><button id="pl-replan">Rebuild today’s plan</button></div></div>
-      <div class="bento b3">
-        <div class="tile qk" style="--c:${A.ICON_HUE.plan}">${A.icon('plan', A.ICON_HUE.plan, 26)}<b>${total}</b><span>topic blocks planned, about 45 minutes each</span></div>
-        <div class="tile"><label for="pl-wd">Study blocks on school days</label><select id="pl-wd">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n == A.setting('slotsWeekday', 3) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-        <div class="tile"><label for="pl-we">Study blocks on weekends</label><select id="pl-we">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option ${n == A.setting('slotsWeekend', 5) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="tile nums set">
+        <div><b>${total}</b><span>topic blocks planned, about 45 minutes each</span></div>
+        <div><label for="pl-wd">Study blocks on school days</label><select id="pl-wd">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n == A.setting('slotsWeekday', 3) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div><label for="pl-we">Study blocks on weekends</label><select id="pl-we">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option ${n == A.setting('slotsWeekend', 5) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       </div>
       <div id="pl-days">${days.map(d => {
         const items = sch[d], isOff = !!off[d], exam = A.PAPERS.filter(p => p.date === d), dn = new Set(st.plans[d]?.done || []);
         return `<div class="pday tile ${d === td ? 'today' : ''} ${exam.length ? 'examday' : ''}" id="d-${d}">
-          <div class="pdh"><span class="dnum"><b>${A.parseD(d).getDate()}</b><small>${esc(A.fmtDate(d, { month: 'short' }))}</small></span><div><span class="dname">${esc(A.fmtDate(d, { weekday: 'long' }))}</span>${d === td ? ' <b class="now">Today</b>' : ''}<div class="pl-meta">${exam.map(p => A.chip(p.sub) + `<span>${esc(short(p.name))}</span>`).join('')}${!exam.length && items.length ? `<span>${items.filter(i => dn.has(i.k)).length} of ${items.length} done</span>` : ''}</div></div>
-          <span class="grow"></span>${d === td ? '' : `<button class="small ghost" data-off="${d}">${isOff ? 'Make it a study day' : 'Day off'}</button>`}</div>
+          <div class="pdh"><h3>${d === td ? 'Today' : esc(A.fmtDate(d, { weekday: 'long' }))}</h3><p class="sub">${esc(A.fmtDate(d, { ...(d === td ? { weekday: 'long' } : {}), day: 'numeric', month: 'long' }))}</p>
+            <div class="pl-meta">${exam.length ? '<b>Exam day</b>' + exam.map(p => A.chip(p.sub)).join('') : items.length && !isOff ? `<span>${d === td ? items.filter(i => dn.has(i.k)).length + ' of ' + items.length + ' done' : items.length + (items.length === 1 ? ' block' : ' blocks')}</span>` : ''}</div>
+            ${d === td ? '' : `<button class="small ghost" data-off="${d}">${isOff ? 'Make it a study day' : 'Take the day off'}</button>`}</div>
           <ul class="plan">${isOff ? '<li class="rest"><div class="txt">Day off. Its work is spread over other days.</div></li>' : planList(d, items)}</ul></div>`;
       }).join('')}</div>`;
     if (arg) document.getElementById('d-' + arg)?.scrollIntoView({ block: 'start' });

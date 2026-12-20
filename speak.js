@@ -59,7 +59,7 @@
       <div class="fgrid"><div class="card">
         ${sp.mode === 'conv' ? `<div class="two"><div><label for="sp-area">Topic area</label><select id="sp-area">${SP.areas.map(a => `<option value="${a.id}" ${a.id === sp.area ? 'selected' : ''}>${a.id}: ${esc(a.name)}</option>`).join('')}</select></div>
           <div><label for="sp-prep">Thinking time</label><select id="sp-prep">${[0, 30, 60, 120].map(s => `<option value="${s}" ${s === sp.prep ? 'selected' : ''}>${s ? s + ' seconds' : 'None'}</option>`).join('')}</select></div></div>
-          <div class="qnum" style="margin-top:14px">Question ${sp.qi + 1} of ${area.qs.length}, aim to use the <b>${esc(q[1])}</b>${done.has(q[0]) ? ', done before' : ''}</div>
+          <div class="qnum" style="margin-top:20px">Question ${sp.qi + 1} of ${area.qs.length}, aim to use the <b>${esc(q[1])}</b>${done.has(q[0]) ? ', done before' : ''}</div>
           <div class="qtext" id="sp-q" lang="es">${esc(q[0])}</div>`
         : `<label for="sp-rp">Situation</label><select id="sp-rp">${SP.roleplays.map((r, i) => `<option value="${i}" ${i === sp.rp ? 'selected' : ''}>${esc(r.t)}</option>`).join('')}</select>
           <p class="sub" style="margin-top:12px">You have 15 minutes’ preparation in the real exam. Say one sentence for each task; task 4 usually needs a past tense.</p>
@@ -71,7 +71,7 @@
           ${sp.phase === 'speak' ? '<button class="red" id="sp-stop">Stop</button>' : ''}
           ${sp.mode === 'conv' ? '<button class="ghost" id="sp-next">Next question</button><button class="ghost" id="sp-rand">Random</button>' : ''}
         </div>
-        <div class="bigtime" id="sp-time" style="font-size:44px" ${sp.phase === 'prep' || sp.phase === 'speak' ? '' : 'hidden'}></div>
+        <div class="bigtime" id="sp-time" ${sp.phase === 'prep' || sp.phase === 'speak' ? '' : 'hidden'}></div>
         <div class="sub" id="sp-phase">${sp.phase === 'prep' ? 'Thinking time. Plan a tense, an opinion and a reason.' : sp.phase === 'speak' ? (canRec ? 'Recording…' : 'Speak now.') + (SR ? ' Live transcript below.' : '') : ''}</div>
         <label for="sp-text">${SR ? 'What you said (fix the transcript if it misheard you)' : 'Type what you said'}</label>
         <textarea id="sp-text" lang="es" spellcheck="false" style="min-height:100px">${esc(sp.text)}</textarea>
