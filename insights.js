@@ -93,7 +93,7 @@
     const h = e.target.closest('[data-hl]'); if (h) { A.syl.highlight = h.dataset.hl; }
   });
 
-  /* ---------- exam eve: one-page cram sheet ---------- */
+  /* ---------- exam eve: a one-page cram sheet with only what that paper tests ---------- */
   const KIT = {
     ict: 'The school provides the computer and files. Bring black pens and your Statement of Entry.',
     imath: 'Black pen, pencil, eraser, ruler, protractor, compasses. Calculator for Papers 4 and 6 only.',
@@ -117,31 +117,38 @@
   A.render.cram = arg => {
     const key = A.PAPER[arg] ? arg : (A.PAPERS.find(p => p.date >= A.today()) || A.PAPERS[A.PAPERS.length - 1]).key;
     const p = A.PAPER[key], s = A.SUB[p.sub], dl = A.daysBetween(A.today(), p.date);
-    const weak = s.topics.filter(t => ['r', 'a', ''].includes(A.rating(t.id))).sort((a, b) => ({ r: 0, '': 1, a: 2 }[A.rating(a.id)] - { r: 0, '': 1, a: 2 }[A.rating(b.id)]));
-    const ms = A.openMistakes(p.sub).sort((a, b) => (b.marks || 0) - (a.marks || 0)).slice(0, 12);
-    const cards = A.allCards().filter(c => c.sub === p.sub && !c.suspended).sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || (a.reps || 0) - (b.reps || 0)).slice(0, 14);
+    const sc = A.scope(key), RO = { r: 0, '': 1, a: 2 }, ts = A.paperTopics[key].map(id => A.TOPIC[id]);
+    const weak = ts.filter(t => A.rating(t.id) !== 'g').map((t, i) => [t, i]).sort((a, b) => RO[A.rating(a[0].id)] - RO[A.rating(b[0].id)] || a[1] - b[1]).map(x => x[0]);
+    const allMs = A.paperMistakes(key), tips = sc.tips || TIPS[p.sub], kit = sc.kit || KIT[p.sub];
+    /* keep it to one printed page: count the lines each part takes, then stop adding */
+    const ln = (t, w) => String(t || '').split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / w)), 0);
+    let room = 150 - tips.reduce((a, t) => a + ln(t, 46), 0) - ln(kit, 46) - ln(sc.note, 46) - (s.alert ? 8 : 0);
+    const take = (list, cost, max, keep) => { const got = []; for (const x of list) { const c = cost(x); if (got.length >= max || room - c < keep) break; room -= c; got.push(x); } return got; };
+    const topics = take(weak, t => ln(t.name + ' ' + t.group, 40) + 0.4, 24, 60);
+    const ms = take(allMs, m => ln(m.q.slice(0, 140) + ' -1', 42) + ln((m.fix || 'No fix written yet').slice(0, 220), 46) + 1.4, 8, 25);
+    const pool = A.paperCards(key), cards = take(pool, c => ln(c.f, 42) + ln(c.b, 46) + 0.6, 20, 0);
     const sameDay = A.PAPERS.filter(x => x.date === p.date && x.key !== key);
-    $('#cram-root').innerHTML = `<div class="noprint toolbar"><select id="cr-paper" aria-label="Paper">${A.PAPERS.map(x => `<option value="${x.key}" ${x.key === key ? 'selected' : ''}>${esc(A.fmtDate(x.date) + ', ' + A.SUB[x.sub].name + ' P' + x.p + ' ' + x.name)}</option>`).join('')}</select><button class="primary" id="cr-print">Print this sheet</button><button id="cr-cards">Review these cards</button><button id="cr-redo">Redo these mistakes</button></div>
+    $('#cram-root').innerHTML = `<div class="noprint toolbar"><select id="cr-paper" aria-label="Paper">${A.PAPERS.map(x => `<option value="${x.key}" ${x.key === key ? 'selected' : ''}>${esc(A.fmtDate(x.date) + ', ' + A.SUB[x.sub].name + ' P' + x.p + ' ' + x.name)}</option>`).join('')}</select><button class="primary" id="cr-print">Print this sheet</button>${pool.length ? '<button id="cr-cards">Review these cards</button>' : ''}${allMs.length ? '<button id="cr-redo">Redo these mistakes</button>' : ''}</div>
       <div class="cram" style="--c:${s.color}">
-        <div class="cram-h"><div><div class="sub">${esc(s.full)} ${esc(s.code)}</div><h1>Paper ${esc(p.p)}: ${esc(p.name)}</h1></div>
+        <div class="cram-h"><div><div class="sub">${esc(s.full)} ${esc(s.code)}</div><h1>Paper ${esc(p.p)}: ${esc(p.name.replace(/^Paper \d /, ''))}</h1></div>
           <div class="kv"><span><b>${esc(A.fmtDate(p.date))}</b>${p.s ? ' ' + esc(p.s) : ''}</span><span><b>${p.dur}</b> min</span><span><b>${p.marks}</b> marks</span><span>${dl > 0 ? `<b>${dl}</b> ${dl === 1 ? 'day' : 'days'} to go` : dl === 0 ? '<b>Today</b>' : 'Done'}</span><span>≈ <b>${(p.dur / p.marks).toFixed(1)}</b> min per mark</span></div></div>
         ${sameDay.length ? `<p class="alert">Same day: ${sameDay.map(x => esc(A.SUB[x.sub].name + ' P' + x.p + (x.s ? ' (' + x.s + ')' : ''))).join(', ')}.</p>` : ''}
         ${s.alert ? `<p class="alert">${esc(s.alert)}</p>` : ''}
         <div class="cram-grid">
-          <div><h2>Topics to look over (${weak.length})</h2>${weak.length ? `<ul class="clist">${weak.slice(0, 18).map(t => `<li><i style="background:${RC[A.rating(t.id)]}"></i><div>${esc(t.name)} <span class="sub">${esc(t.group.replace(/^[\d-]+\s*/, ''))}</span></div></li>`).join('')}${weak.length > 18 ? `<li class="sub">and ${weak.length - 18} more</li>` : ''}</ul>` : '<p class="sub">Every topic is green. Rest well.</p>'}
-            <h2>Remember</h2><ul class="clist plain">${TIPS[p.sub].map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-            <h2>Bring</h2><p>${esc(KIT[p.sub])}</p></div>
-          <div><h2>Open mistakes (${A.openMistakes(p.sub).length})</h2>${ms.length ? ms.map(m => `<div class="cm"><div><b>${esc(m.q.slice(0, 140))}</b>${m.marks ? ` <span class="sub">−${m.marks}</span>` : ''}</div><div class="sub">${esc((m.fix || 'No fix written yet').slice(0, 220))}</div></div>`).join('') : '<p class="sub">None logged for this subject.</p>'}</div>
-          <div><h2>Cards to look at</h2><ul class="clist plain">${cards.map(c => `<li><b>${esc(c.f)}</b><br><span class="sub">${esc(c.b)}</span></li>`).join('')}</ul></div>
+          <section><h2>Topics to look over (${weak.length})</h2>${sc.note ? `<p class="sub">${esc(sc.note)}</p>` : ''}${weak.length ? `<ul class="clist">${topics.map(t => `<li><i style="background:${RC[A.rating(t.id)]}"></i><div>${esc(t.name)} <span class="sub">${esc(t.group.replace(/^[\d-]+\s*/, ''))}</span></div></li>`).join('')}${weak.length > topics.length ? `<li class="sub">and ${weak.length - topics.length} more</li>` : ''}</ul>` : '<p class="sub">Every topic in this paper is green. Rest well.</p>'}</section>
+          <section><h2>Remember</h2><ul class="clist plain">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
+          <section><h2>Bring</h2><p>${esc(kit)}</p></section>
+          <section><h2>Open mistakes (${allMs.length})</h2>${ms.length ? ms.map(m => `<div class="cm"><div><b>${esc(m.q.slice(0, 140))}</b>${m.marks ? ` <span class="sub">−${m.marks}</span>` : ''}</div><div class="sub">${esc((m.fix || 'No fix written yet').slice(0, 220))}</div></div>`).join('') + (allMs.length > ms.length ? `<p class="sub">and ${allMs.length - ms.length} more</p>` : '') : '<p class="sub">None open for this paper.</p>'}</section>
+          ${cards.length ? `<section><h2>Cards to look at</h2><ul class="clist plain">${cards.map(c => `<li><b>${esc(c.f)}</b><br><span class="sub">${esc(c.b)}</span></li>`).join('')}</ul></section>` : ''}
         </div>
         <div class="cram-foot"><b>Tonight:</b> no new topics. Read this sheet once, pack your bag, set two alarms and sleep 8 hours. <b>Tomorrow:</b> breakfast, water, arrive early, read every question twice.</div>
       </div>`;
   };
   $('#cram-root').addEventListener('change', e => { if (e.target.id === 'cr-paper') A.go('cram', e.target.value); });
   $('#cram-root').addEventListener('click', e => {
-    const key = $('#cr-paper')?.value, sub = A.PAPER[key]?.sub;
+    const key = $('#cr-paper')?.value;
     if (e.target.id === 'cr-print') print();
-    if (e.target.id === 'cr-cards') A.reviewCards(sub);
-    if (e.target.id === 'cr-redo') A.redoMistakes(sub);
+    if (e.target.id === 'cr-cards') A.reviewCards('', true, A.paperCards(key));
+    if (e.target.id === 'cr-redo') A.redoMistakes('', '', A.paperMistakes(key));
   });
 })();

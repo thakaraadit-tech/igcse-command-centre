@@ -10,7 +10,8 @@ const A = window.A = { render: {} };
   A.today = () => A.ymd(new Date());
   A.parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   A.addDays = (s, n) => { const d = A.parseD(s); d.setDate(d.getDate() + n); return A.ymd(d); };
-  A.daysBetween = (a, b) => Math.round((A.parseD(b) - A.parseD(a)) / 864e5);
+  const dayNo = {}, noOf = s => dayNo[s] ??= Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+  A.daysBetween = (a, b) => noOf(b) - noOf(a);
   A.fmtDate = (s, o = { weekday: 'short', day: 'numeric', month: 'short' }) => A.parseD(s).toLocaleDateString('en-GB', o);
   A.hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
   A.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -80,6 +81,31 @@ const A = window.A = { render: {} };
   A.markActive = () => { const d = A.today(); if (!st.days[d]) A.put('days', d, { at: Date.now() }); };
   A.streak = () => { let n = 0, d = A.today(); if (!st.days[d]) d = A.addDays(d, -1); while (st.days[d]) { n++; d = A.addDays(d, -1); } return n; };
 
+  /* ---------- what each paper tests ---------- */
+  const SC = window.PAPER_SCOPE || {}, under = (id, p) => id === p || id.startsWith(p + '-');
+  A.paperTopics = {}; A.topicPapers = {};
+  A.PAPERS.forEach(p => {
+    const c = SC[p.key], all = A.SUB[p.sub].topics.map(t => t.id);
+    const ids = c ? [...new Set(c.t.flatMap(x => all.filter(id => under(id, x))))].filter(id => !(c.not || []).some(x => under(id, x))) : all;
+    A.paperTopics[p.key] = ids; ids.forEach(id => (A.topicPapers[id] = A.topicPapers[id] || []).push(p));
+  });
+  A.scope = key => SC[key] || {};
+  /* Cards for one paper, the ones you miss most first. Your own cards always count. */
+  A.paperCards = key => {
+    const p = A.PAPER[key], c = A.scope(key).cards, at = id => c ? c.indexOf(+id.split('-').pop()) : 0;
+    return A.allCards().filter(x => x.sub === p.sub && !x.suspended && (x.custom || !c || at(x.id) >= 0))
+      .sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || (a.reps || 0) - (b.reps || 0) || (b.custom ? 1 : 0) - (a.custom ? 1 : 0) || (a.custom ? 0 : at(a.id) - at(b.id)));
+  };
+  /* Mistakes that matter for one paper: by topic, or by the paper you wrote down when there is no topic. */
+  A.paperMistakes = key => {
+    const p = A.PAPER[key], ids = new Set(A.paperTopics[key]), sc = k => JSON.stringify([SC[k]?.t, SC[k]?.not]);
+    return A.openMistakes(p.sub).filter(m => {
+      if (m.topic && A.TOPIC[m.topic]) return ids.has(m.topic);
+      const n = (m.src || '').match(/\bP(?:aper)?\s*(\d)/i)?.[1];
+      return !n || A.PAPERS.some(x => x.sub === p.sub && x.p[0] === n && (x.key === key || sc(x.key) === sc(key)));
+    }).sort((a, b) => (b.marks || 0) - (a.marks || 0));
+  };
+
   /* ---------- readiness ---------- */
   const RS = { g: 1, a: 0.55, r: 0.15 };
   A.rating = tid => st.ratings[tid]?.r || '';
@@ -90,7 +116,9 @@ const A = window.A = { render: {} };
   A.openMistakes = sid => Object.entries(st.mistakes).filter(([, m]) => !m.cleared && (!sid || m.sub === sid)).map(([id, m]) => ({ id, ...m }));
 
   /* ---------- scheduler: plans every day up to the last paper and replans from what's done ---------- */
-  const NEED = { r: 2, '': 2, a: 1, g: 0 };
+  const NEED = { r: 2, '': 1, a: 1, g: 0 };
+  /* blocks ticked since the topic was last rated: a new rating starts the count again */
+  const doneSince = tid => { const w = st.work[tid]; return w && (w.at || 0) >= (st.ratings[tid]?.at || 0) ? w.n || 0 : 0; };
   A.daySlots = day => {
     const off = A.setting('offDays', {});
     if (off[day]) return 0;
@@ -99,20 +127,27 @@ const A = window.A = { render: {} };
   };
   A.schedule = () => {
     if (A._sched) return A._sched;
-    const td = A.today(), out = {};
-    const need = {}; // remaining sessions per topic
-    S.forEach(s => s.topics.forEach(t => { const n = (NEED[A.rating(t.id)] ?? 2) - (st.work[t.id]?.n || 0); if (n > 0) need[t.id] = n; }));
-    const queue = {}; // per subject: topics in priority order
-    const ord = { r: 0, '': 1, a: 2, g: 3 };
-    S.forEach(s => {
-      queue[s.id] = s.topics.filter(t => need[t.id]).sort((x, y) => ord[A.rating(x.id)] - ord[A.rating(y.id)] || (st.ratings[x.id]?.at || 0) - (st.ratings[y.id]?.at || 0) || A.hash(x.id) - A.hash(y.id)).map(t => t.id);
-    });
-    const paperDone = new Set(Object.values(st.attempts).map(a => a.paper));
-    const paperPlanned = new Set();
+    const td = A.today(), out = {}, ord = { r: 0, '': 1, a: 2, g: 3 };
+    const need = {}, last = {}, reached = new Set(); // blocks left per topic, the day it was last planned
+    S.forEach(s => s.topics.forEach(t => { const n = NEED[A.rating(t.id)] - doneSince(t.id); if (n > 0) need[t.id] = n; }));
+    // a topic is due by the next paper that tests it; topics no paper tests (speaking) go by the subject's next paper
+    const bySub = {}; A.PAPERS.forEach(p => (bySub[p.sub] = bySub[p.sub] || []).push(p));
+    const dueBy = (tid, d) => (A.topicPapers[tid] || bySub[A.TOPIC[tid].sub]).find(p => p.date > d)?.date;
+    const wanted = Object.keys(need).filter(t => dueBy(t, A.addDays(td, -1))).length;
+    // each paper gets two timed sittings: one 8 to 14 days before, one 2 to 6 days before
+    const WIN = [[14, 8], [6, 2]], winOf = (p, d) => { const n = A.daysBetween(d, p.date); return WIN.findIndex(([a, b]) => n <= a && n >= b); };
+    const sat = new Set();
+    Object.values(st.attempts).forEach(a => { const p = A.PAPER[a.paper]; if (!p || !a.at) return; const w = winOf(p, A.ymd(new Date(a.at))); if (w >= 0) sat.add(p.key + w); });
+    const open = {}; A.openMistakes().forEach(m => { open[m.sub] = (open[m.sub] || 0) + 1; });
+    const redone = {}, credit = {}, rank = {}; // rank: red, then unrated, then amber, mixed within each
+    S.forEach(s => s.topics.forEach(t => rank[t.id] = ord[A.rating(t.id)] * 4 + A.hash(t.id)));
     // today's plan is frozen once made so ticking items doesn't reshuffle it
-    const frozen = st.plans[td]?.items;
-    const frozenDone = new Set(st.plans[td]?.done || []);
-    if (frozen) frozen.forEach(it => { if (it.paper) paperPlanned.add(it.paper); if (it.topic && need[it.topic] && !frozenDone.has(it.k)) { need[it.topic]--; if (!need[it.topic]) queue[it.sub] = queue[it.sub].filter(x => x !== it.topic); } });
+    const frozen = st.plans[td]?.items, frozenDone = new Set(st.plans[td]?.done || []);
+    if (frozen) frozen.forEach(it => {
+      if (it.kind === 'paper' && A.PAPER[it.paper]) { const w = winOf(A.PAPER[it.paper], td); if (w >= 0) sat.add(it.paper + w); }
+      if (it.kind === 'redo') redone[it.sub] = (redone[it.sub] || 0) + 1;
+      if (it.topic) { last[it.topic] = td; if (need[it.topic] && !frozenDone.has(it.k)) { reached.add(it.topic); if (!--need[it.topic]) delete need[it.topic]; } }
+    });
     for (let d = td; d <= A.SEASON_END; d = A.addDays(d, 1)) {
       if (d === td && frozen) { out[d] = frozen; continue; }
       const items = [];
@@ -122,36 +157,56 @@ const A = window.A = { render: {} };
       let cap = A.daySlots(d);
       if (exams.length) cap = Math.min(cap, 1);
       cap = Math.max(0, cap - tmr.length);
-      // a timed past paper 3 to 6 days before each paper
-      A.PAPERS.forEach(p => {
-        const dl = A.daysBetween(d, p.date);
-        if (cap > 0 && dl >= 3 && dl <= 6 && !paperPlanned.has(p.key) && !paperDone.has(p.key) && A.daySlots(d) > 0 && (A.hash(d + p.key) < 0.5 || dl === 3)) {
-          paperPlanned.add(p.key); cap--;
-          items.push({ k: 'paper-' + p.key, sub: p.sub, kind: 'paper', paper: p.key, text: `Timed past paper: ${A.paperName(p)} ${p.name}`, mins: p.dur });
-        }
-      });
-      const cands = S.map(s => {
-        const np = A.nextPaper(s.id, A.addDays(d, 1)); if (!np || !queue[s.id].length) return null;
-        const left = queue[s.id].reduce((a, t) => a + need[t], 0);
-        const daysTo = Math.max(1, A.daysBetween(d, np.date));
-        return { s, w: (left / daysTo) * (0.85 + 0.3 * A.hash(d + s.id)) };
-      }).filter(Boolean).sort((a, b) => b.w - a.w);
-      let i = 0;
-      while (cap > 0 && cands.length) {
-        const c = cands[i % cands.length]; const sid = c.s.id;
-        if (!queue[sid].length) { cands.splice(i % cands.length, 1); continue; }
-        const tid = queue[sid][0];
-        const r = A.rating(tid), kind = r === 'a' ? 'practise' : 'learn';
-        items.push({ k: kind + '-' + tid + '-' + d, sub: sid, topic: tid, kind, text: kind === 'learn' ? `Learn and make notes: ${A.TOPIC[tid].name}` : `Exam questions on ${A.TOPIC[tid].name}, marked with the mark scheme`, mins: 45 });
-        need[tid]--; if (!need[tid]) queue[sid].shift(); else queue[sid].push(queue[sid].shift());
-        cap--; i++;
-        if (i >= cands.length * 2) break; // at most two blocks per subject a day
+      // timed papers: one a day, two at weekends, the one running out of days first. A long paper takes two blocks.
+      const wd = A.parseD(d).getDay(); let sittings = wd === 0 || wd === 6 ? 2 : 1;
+      A.PAPERS.map(p => ({ p, w: winOf(p, d) })).filter(x => x.w >= 0 && !sat.has(x.p.key + x.w))
+        .map(x => ({ ...x, spare: A.daysBetween(d, x.p.date) - WIN[x.w][1] })).sort((a, b) => (sat.has(a.p.key + 0) || sat.has(a.p.key + 1)) - (sat.has(b.p.key + 0) || sat.has(b.p.key + 1)) || a.spare - b.spare || b.w - a.w)
+        .forEach(({ p, w, spare }) => {
+          const cost = p.dur > 75 ? 2 : 1;
+          if (!sittings || cap < 1 || (cap < cost && spare > 1) || (tmr.length && spare > 2)) return;
+          sat.add(p.key + w); sittings--; cap = Math.max(0, cap - cost);
+          items.push({ k: 'paper-' + p.key + '-' + (w + 1), sub: p.sub, kind: 'paper', paper: p.key, text: `${w ? 'Last timed paper' : 'Timed past paper'}: ${A.paperName(p)} ${p.name}`, mins: p.dur });
+        });
+      // mistakes come back every third day, nearest exam first
+      if (cap > 0 && !exams.length && Math.round(A.parseD(d) / 864e5) % 3 === 0) {
+        const s = Object.keys(open).filter(x => (redone[x] || 0) < Math.ceil(open[x] / 4) * 2 && A.nextPaper(x, A.addDays(d, 1)))
+          .sort((a, b) => (redone[a] || 0) - (redone[b] || 0) || A.nextPaper(a, A.addDays(d, 1)).date.localeCompare(A.nextPaper(b, A.addDays(d, 1)).date))[0];
+        if (s) { redone[s] = (redone[s] || 0) + 1; cap--; items.push({ k: 'redo-' + d, sub: s, kind: 'redo', text: `Redo your open ${A.SUB[s].name} mistakes`, mins: 30 }); }
       }
-      // spare capacity: mistakes and flashcards
-      if (cap > 0 && A.openMistakes().length) { items.push({ k: 'redo-' + d, sub: (A.openMistakes()[0] || {}).sub || S[0].id, kind: 'redo', text: 'Redo open mistakes from your mistake bank', mins: 30 }); cap--; }
-      if (cap > 0) items.push({ k: 'cards-' + d, sub: cands[0]?.s.id || S[0].id, kind: 'cards', text: 'Review your due flashcards', mins: 20 });
+      // topics: every subject earns time from how much is left and how soon its papers are, so none waits until the last week
+      const used = {}, by = {};
+      if (cap > 0) S.forEach(s => { const m = {}; s.topics.forEach(t => { if (need[t.id]) { const u = dueBy(t.id, d); if (u) (m[u] = m[u] || []).push(t.id); } }); by[s.id] = m; });
+      while (cap > 0) {
+        const cand = [];
+        S.forEach(s => {
+          if ((used[s.id] || 0) >= 2) return;
+          let left = 0, best = null; const pool = [];
+          Object.keys(by[s.id]).sort().forEach(u => {
+            by[s.id][u].forEach(id => { if (need[id]) { left += need[id]; pool.push(id); } });
+            const n = A.daysBetween(d, u), w = Math.sqrt(left) / n;
+            if (best && w <= best.w) return;
+            const ready = pool.filter(id => !last[id] || A.daysBetween(last[id], d) >= Math.min(3, n));
+            if (ready.length) best = { w, s: s.id, ids: ready };
+          });
+          if (best) cand.push(best);
+        });
+        if (!cand.length) break;
+        const sum = cand.reduce((a, c) => a + c.w, 0);
+        cand.forEach(c => credit[c.s] = (credit[c.s] || 0) + c.w / sum);
+        const best = cand.sort((a, b) => (used[a.s] || 0) - (used[b.s] || 0) || credit[b.s] - credit[a.s])[0];
+        credit[best.s]--;
+        const at = id => rank[id] + (last[id] ? 2 : 0), tid = best.ids.reduce((a, b) => at(b) < at(a) ? b : a);
+        const rt = A.rating(tid), nm = A.TOPIC[tid].name, kind = rt === '' ? 'check' : rt === 'r' && need[tid] > 1 ? 'learn' : 'practise';
+        items.push({ k: kind + '-' + tid + '-' + d, sub: best.s, topic: tid, kind, mins: 45,
+          text: kind === 'check' ? `Test yourself, then rate it: ${nm}` : kind === 'learn' ? `Learn and make notes: ${nm}` : `Exam questions: ${nm}` });
+        last[tid] = d; reached.add(tid); if (!--need[tid]) delete need[tid];
+        used[best.s] = (used[best.s] || 0) + 1; cap--;
+      }
+      // spare time goes to flashcards
+      if (cap > 0 && d < A.SEASON_END) { const np = A.PAPERS.find(p => p.date > d); items.push({ k: 'cards-' + d, sub: np.sub, kind: 'cards', text: 'Review your due flashcards', mins: 20 }); }
       out[d] = items;
     }
+    A.coverage = { wanted, reached: reached.size };
     A._sched = out;
     return out;
   };
@@ -161,7 +216,7 @@ const A = window.A = { render: {} };
     const p = st.plans[day] || { items: A.planFor(day), done: [] };
     const done = new Set(p.done || []); const on = !done.has(it.k);
     on ? done.add(it.k) : done.delete(it.k);
-    if (it.topic) { const w = st.work[it.topic]?.n || 0; A.put('work', it.topic, { n: Math.max(0, w + (on ? 1 : -1)), at: Date.now() }); }
+    if (it.topic) { const w = on ? doneSince(it.topic) : st.work[it.topic]?.n || 0; A.put('work', it.topic, { n: Math.max(0, w + (on ? 1 : -1)), at: Date.now() }); }
     A.put('plans', day, { ...p, done: [...done] });
     if (on) A.markActive();
     return on;

@@ -53,7 +53,7 @@
     return `<article class="pcard" style="--c:${A.SUB[p.sub].color}">
       <div class="pc-top"><div><div class="sub">${esc(A.SUB[p.sub].code + '/' + p.p)}</div><div class="pt">${esc(p.name)}</div></div>
         ${best === null ? '' : `<div class="pc-best" data-tip="Best of ${at.length}|${at.length} ${at.length === 1 ? 'attempt' : 'attempts'}"><b>${best}%</b><small>best</small></div>`}</div>
-      <div class="kv"><span>${p.dur} min</span><span>${p.marks} marks</span><span>${esc(A.fmtDate(p.date))}${dl >= 0 ? `, in ${dl} days` : ''}</span></div>
+      <div class="kv"><span class="when">${esc(A.fmtDate(p.date))}${dl >= 0 ? `, ${dl === 0 ? 'today' : dl === 1 ? 'tomorrow' : `in ${dl} days`}` : ''}</span><span>${p.dur} min, ${p.marks} marks</span></div>
       <div class="row"><button data-start="${p.key}" aria-label="Start ${esc(A.paperName(p))} timed">Start</button><button class="lnk" data-log="${p.key}">Log a score</button><a class="lnk" href="#cram/${p.key}">Cram sheet</a></div></article>`;
   }
   function examPanel(t) {
@@ -164,8 +164,8 @@
         <div class="cb sub">${esc(c.b)}</div>
         <div class="tact"><span class="pill-s ${isNew(c) ? '' : c.due <= now ? 'warn' : 'ok'}">${isNew(c) ? 'New' : c.due <= now ? 'Due' : 'In ' + Math.max(1, Math.round((c.due - now) / DAY)) + 'd'}</span>${c.custom ? '<button class="small ghost" data-cedit>Edit</button>' : ''}<button class="small ghost" data-csus>${c.suspended ? 'Unhide' : 'Hide'}</button></div></div>`).join('') + (list.length > 300 ? `<p class="note">Showing 300 of ${list.length}. Search to narrow it down.</p>` : '') : '<div class="empty">No cards match.</div>'}</div>`;
   };
-  A.reviewCards = (sub, cram) => {
-    let q = cram ? A.allCards().filter(c => !c.suspended && (!sub || c.sub === sub)).sort(() => Math.random() - 0.5).slice(0, 40) : A.dueCards(sub);
+  A.reviewCards = (sub, cram, only) => {
+    let q = only ? [...only] : cram ? A.allCards().filter(c => !c.suspended && (!sub || c.sub === sub)).sort(() => Math.random() - 0.5).slice(0, 40) : A.dueCards(sub);
     if (!q.length) { A.toast('Nothing due. Come back later or practise all cards.'); return; }
     let i = 0, right = 0, n = 0;
     const show = () => {

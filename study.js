@@ -120,7 +120,7 @@
       return `<section class="kcol" data-col="${k}" style="--k:${col}" aria-label="${name}"><header><i></i><h3>${name}</h3><span class="cnt">${cards.length}</span></header><p class="sub">${hint}</p>
         <div class="kcards">${cards.map(m => `<article class="mist" draggable="true" data-id="${esc(m.id)}" style="--c:${A.SUB[m.sub]?.color || 'var(--mute)'}">
           <div class="meta">${A.SUB[m.sub] ? A.chip(m.sub) : ''}${m.marks ? `<span class="pill-s">${esc(m.marks)} ${m.marks === 1 ? 'mark' : 'marks'} lost</span>` : ''}</div>
-          <div class="mt">${esc(A.TOPIC[m.topic]?.name || 'No topic')}${m.src ? `<span class="sub">, ${esc(m.src)}</span>` : ''}</div>
+          <div class="mt">${esc([A.TOPIC[m.topic]?.name, m.src].filter(Boolean).join(', ') || 'No topic')}</div>
           <div class="q">${esc(m.q)}</div>
           ${m.mine || m.fix ? `<details class="more"><summary>Your answer and the fix</summary>${m.mine ? `<div class="mine">${esc(m.mine)}</div>` : ''}${m.fix ? `<div class="fix">${esc(m.fix)}</div>` : ''}</details>` : ''}
           <div class="mfoot">${m.cause ? `<span class="pill-s">${esc(m.cause)}</span>` : '<span></span>'}<span class="mact"><button class="iconbtn" data-edit aria-label="Edit" data-tip="Edit">${A.icon('write', '', 16)}</button>${k === 'done' ? `<button class="iconbtn" data-reopen aria-label="Reopen" data-tip="Reopen|Move it back to To redo">${A.icon('mistakes', '', 16)}</button>` : ''}<button class="iconbtn" data-del aria-label="Delete" data-tip="Delete">${A.icon('trash', '', 16)}</button></span></div>
@@ -164,8 +164,8 @@
     $('#mf-save').onclick = () => save(false);
     $('#mf-more') && ($('#mf-more').onclick = () => save(true));
   };
-  A.redoMistakes = (sub, topic) => {
-    const q = A.openMistakes(sub).filter(m => !topic || m.topic === topic).sort((a, b) => (a.redo || 0) - (b.redo || 0) || A.hash(a.id + A.today()) - A.hash(b.id + A.today()));
+  A.redoMistakes = (sub, topic, only) => {
+    const q = (only || A.openMistakes(sub)).filter(m => !topic || m.topic === topic).sort((a, b) => (a.redo || 0) - (b.redo || 0) || A.hash(a.id + A.today()) - A.hash(b.id + A.today()));
     if (!q.length) { A.toast('No open mistakes here. Nice.'); return; }
     let i = 0, right = 0;
     const show = () => {

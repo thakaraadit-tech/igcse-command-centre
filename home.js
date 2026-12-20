@@ -2,7 +2,8 @@
 (() => {
   const { $, esc, st } = { $: A.$, esc: A.esc, st: A.state };
   let clockTimer;
-  const KIND = { learn: 'Learn', practise: 'Practise', paper: 'Past paper', exam: 'Exam', eve: 'Exam eve', redo: 'Mistakes', cards: 'Flashcards' };
+  const KIND = { check: 'Test yourself', learn: 'Learn and make notes', practise: 'Exam questions', paper: 'Timed past paper', exam: 'Exam', eve: 'Exam eve', redo: 'Mistakes', cards: 'Flashcards' };
+  const title = it => it.topic && A.TOPIC[it.topic] ? A.TOPIC[it.topic].name : it.kind === 'paper' && A.PAPER[it.paper] ? 'Paper ' + A.PAPER[it.paper].p + ': ' + short(A.PAPER[it.paper].name).replace(/^Paper \d /, '') : it.text;
   const go = it => it.kind === 'paper' || it.kind === 'exam' ? '#papers' : it.kind === 'eve' ? '#cram/' + it.paper : it.kind === 'redo' ? '#mistakes' : it.kind === 'cards' ? '#cards' : '#syllabus/' + it.sub;
   const hm = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min');
   const SESS = { AM: 'Morning', PM: 'Afternoon' };
@@ -13,9 +14,9 @@
     const done = new Set(st.plans[day]?.done || []), td = A.today();
     return items.length ? items.map(it => `<li class="${done.has(it.k) ? 'done' : ''}" style="--c:${A.SUB[it.sub]?.color || 'var(--accent)'}">
       ${day > td ? '<span class="tick ghosted" aria-hidden="true"></span>' : `<button class="tick ${done.has(it.k) ? 'on' : ''}" data-k="${esc(it.k)}" data-day="${day}" aria-label="${done.has(it.k) ? 'Done. Press to undo' : 'Mark done'}" aria-pressed="${done.has(it.k)}">${A.icon('check', '', 14)}</button>`}
-      <div class="pl-body"><div class="txt">${esc(it.text)}</div>
+      <div class="pl-body"><div class="txt">${esc(title(it))}</div>
         <div class="pl-meta">${A.chip(it.sub)}<span>${esc(KIND[it.kind] || '')}${it.mins ? ', ' + it.mins + ' min' : ''}</span></div></div>
-      <div class="pl-act"><a class="lnk" href="${go(it)}">Open</a>${it.mins && day === td && it.kind !== 'exam' ? `<a class="lnk strong" href="#focus" data-focus="${esc(it.sub)}" data-what="${esc(it.text)}">Focus</a>` : ''}</div></li>`).join('')
+      <div class="pl-act"><a class="lnk" href="${go(it)}"${it.topic ? ` data-hl="${esc(it.topic)}"` : ''}>Open</a>${it.mins && day === td && it.kind !== 'exam' ? `<a class="lnk strong" href="#focus" data-focus="${esc(it.sub)}" data-what="${esc(it.text)}">Focus</a>` : ''}</div></li>`).join('')
       : '<li class="rest"><div class="txt">Nothing planned. It’s a rest day.</div></li>';
   }
   document.addEventListener('click', e => {
@@ -23,10 +24,11 @@
     if (tk) {
       const day = tk.dataset.day, it = A.planFor(day).find(x => x.k === tk.dataset.k) || (st.plans[day]?.items || []).find(x => x.k === tk.dataset.k);
       if (it) {
-        const on = A.toggleItem(day, it); if (on && it.topic) A.toast('Done. Your plan adjusts around it.'); A.route();
+        const on = A.toggleItem(day, it); if (on && it.topic) A.toast(it.kind === 'check' ? 'Done. Now rate it: choose Open.' : 'Done. Your plan adjusts around it.'); A.route();
         if (on) document.querySelector(`.tick[data-k="${CSS.escape(it.k)}"][data-day="${day}"]`)?.classList.add('pop');
       }
     }
+    const hl = e.target.closest('.plan [data-hl]'); if (hl) A.syl.highlight = hl.dataset.hl;
     const fz = e.target.closest('[data-focus]');
     if (fz) { A.focusPreset = { sub: fz.dataset.focus, what: fz.dataset.what }; }
   });
@@ -154,11 +156,11 @@
     const td = A.today(), sch = A.schedule();
     const days = Object.keys(sch).sort();
     const off = A.setting('offDays', {});
-    const total = days.reduce((a, d) => a + sch[d].filter(i => i.topic).length, 0);
+    const cv = A.coverage, miss = cv.wanted - cv.reached;
     root().innerHTML = `<div class="phead"><div><h1>Plan</h1><p class="sub">Every day from today to your last paper on ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'long' }))}. It replans itself when you tick a block, skip a day or change a rating.</p></div>
       <div class="row"><button id="pl-replan">Rebuild today’s plan</button></div></div>
       <div class="tile nums set">
-        <div><b>${total}</b><span>topic blocks planned, about 45 minutes each</span></div>
+        <div><b>${cv.reached}<small> of ${cv.wanted}</small></b><span>${miss > 0 ? 'topics get their own block, and timed papers cover more. Rate the ones you know green to make room.' : 'topics get their own block before their papers.'}</span></div>
         <div><label for="pl-wd">Study blocks on school days</label><select id="pl-wd">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n == A.setting('slotsWeekday', 3) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div><label for="pl-we">Study blocks on weekends</label><select id="pl-we">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option ${n == A.setting('slotsWeekend', 5) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       </div>

@@ -166,3 +166,35 @@ window.OFFICIAL = {
   spa:'https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-igcse-spanish-foreign-language-0530/past-papers/',
   amath:'https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-igcse-mathematics-additional-0606/past-papers/'
 };
+
+/* What each paper tests, from the Cambridge syllabuses.
+   t: topic id prefixes, most useful first. not: ids to leave out. cards: built-in card numbers (leave out for all, [] for none).
+   note, tips and kit print on that paper's cram sheet. */
+(function(){
+const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const DOC = 'Save often, with the exact file names the paper asks for.', SHOT = 'Print or screenshot evidence exactly where the paper says.';
+window.PAPER_SCOPE = {
+  'ict-21': { t:['ict-13','ict-14','ict-12','ict-11'], cards:[16,10,11,22], tips:[DOC, SHOT] },
+  'ict-31': { t:['ict-15','ict-16','ict-12','ict-11'], cards:[17,18,19,10,11,22], tips:[DOC, SHOT] },
+  'ict-12': { t:R(1,10).map(n => 'ict-' + n), cards:[...R(1,16), ...R(20,25)], note:'Theory questions can also ask about the practical topics: files, documents, databases, spreadsheets and websites.', tips:['Use the mark allocation to judge how many points to make.', 'Answer for the situation in the question, not in general.'], kit:'Black pens (and a spare).' },
+  'imath-22': { t:['im'], not:['im-11','im-1-13','im-3-2','im-10-5'], cards:R(1,21), kit:'Black pen, pencil, eraser, ruler, protractor, compasses. No calculator in this paper.' },
+  'imath-42': { t:['im'], not:['im-11'], cards:R(1,21), kit:'Black pen, pencil, eraser, ruler, protractor, compasses, graphic display calculator.' },
+  'imath-62': { t:['im-11','im-2-7','im-3-4','im-3-1','im-3-2','im-2-5','im-2-8','im-1-16'], cards:[22,12,13,16,7], note:'Paper 6 can use any Extended topic. These are the most useful for spotting patterns and building models.', tips:['Show how you found each pattern: communication earns marks.', 'Test your rule on a new case before you use it.'], kit:'Black pen, pencil, eraser, ruler, graphic display calculator.' },
+  'phys-62': { t:['ph-7','ph-1-1','ph-1-4','ph-1-5','ph-2-2','ph-2-3','ph-3-2','ph-4-2','ph-4-3','ph-1-2'], cards:[10,4,27,30,23,19,1], tips:['Read scales to the nearest half division and keep decimal places consistent.', 'Best-fit lines: use most of the grid and show the gradient triangle.'] },
+  'phys-42': { t:['ph'], not:['ph-7'], tips:['Write the equation, substitute, then give the unit.', 'Use the mark allocation to judge how many points to make.'] },
+  'phys-22': { t:['ph'], not:['ph-7'], tips:['Never leave a blank: there is no penalty for a wrong answer.', 'Skip a slow question and come back to it.'] },
+  'chem-42': { t:['ch'] },
+  'chem-62': { t:['ch-12','ch-6-2','ch-7-3','ch-7-1','ch-4-1','ch-5-1','ch-9-4','ch-9-5','ch-8-3','ch-1-1','ch-10-1','ch-6-4'], cards:[31,32,33,34,35,36,37,38,30,6,20,27,19], tips:['Record what you would see, not what it means, when asked for observations.', 'Plans need quantities, a fair test and repeats.'] },
+  'chem-22': { t:['ch'], tips:['Never leave a blank: there is no penalty for a wrong answer.', 'Skip a slow question and come back to it.'] },
+  'fle-12': { t:['fle-1','fle-4-1'], cards:[1,2,3,4,5,11,12], tips:['Read the questions before the texts.', 'Keep to the word limits in the summary and longer answers.'] },
+  'fle-22': { t:['fle-2','fle-3','fle-4'], cards:[6,7,8,9,10,13,14], tips:['Spend the first minutes planning; it saves time later.', 'In directed writing, use and evaluate ideas from both texts.'] },
+  'lit-12': { t:['lit-1','lit-2','lit-5'], cards:[], kit:'Black pens (and a spare).' },
+  'lit-32': { t:['lit-3','lit-5'], kit:'Black pens. A clean copy of the play with no notes in it.' },
+  'lit-42': { t:['lit-4','lit-5-3'], cards:[], tips:['Plan for 15 minutes before you write.', 'Short quotations, then analyse the words.'], kit:'Black pens (and a spare).' },
+  'spa-22': { t:['sp-7-2','sp-1','sp-2','sp-3','sp-4','sp-5','sp-6'], tips:['Read the question first, then find that part of the text.', 'Watch for negatives and tense changes: they hide the answer.'] },
+  'spa-12': { t:['sp-7-1','sp-6-12','sp-1','sp-2','sp-3','sp-4','sp-5'], tips:['Read the options before each recording starts.', 'You hear everything twice: check on the second play.'] },
+  'spa-42': { t:['sp-7-3','sp-7-4','sp-7-5','sp-6','sp-1','sp-2','sp-3','sp-4','sp-5'], cards:[...R(41,62), ...R(1,40)] },
+  'amath-12': { t:['am'], kit:'Black pen, pencil, ruler, protractor, compasses. No calculator in this paper.' },
+  'amath-22': { t:['am'], tips:['Check the angle mode: radians or degrees.', 'Keep full accuracy until the last line, then round.'], kit:'Black pen, pencil, ruler, protractor, compasses, scientific calculator.' }
+};
+})();
