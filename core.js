@@ -14,6 +14,41 @@ const A = window.A = { render: {} };
   A.fmtDate = (s, o = { weekday: 'short', day: 'numeric', month: 'short' }) => A.parseD(s).toLocaleDateString('en-GB', o);
   A.hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
   A.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  /* Rolling numbers (NumberFlow). Falls back to plain text if the library didn't load. */
+  const NF = () => !!(window.customElements && customElements.get('number-flow'));
+  A.flow = (el, v, o = {}) => {
+    if (!el) return;
+    if (!NF()) { el.textContent = (o.prefix || '') + (o.pad ? String(v).padStart(o.pad, '0') : v) + (o.suffix || ''); return; }
+    let f = el.querySelector(':scope > number-flow'), fresh = !f;
+    if (fresh) {
+      el.textContent = ''; f = document.createElement('number-flow');
+      f.format = { useGrouping: false, ...(o.pad ? { minimumIntegerDigits: o.pad } : {}) };
+      if (o.prefix) f.numberPrefix = o.prefix;
+      if (o.suffix) f.numberSuffix = o.suffix;
+      if (o.trend != null) f.trend = o.trend;
+      if (o.max) f.digits = { 1: { max: o.max } };
+      el.append(f);
+    }
+    if (fresh && o.from != null && o.from !== v) { f.update(o.from); requestAnimationFrame(() => requestAnimationFrame(() => f.update(v))); }
+    else f.update(v);
+  };
+  /* h:mm:ss or m:ss with each unit rolling on its own. */
+  A.flowTime = (el, secs, o = {}) => {
+    if (!el) return;
+    const s = Math.max(0, Math.round(Math.abs(secs))), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60, showH = !!(o.hours || h);
+    if (!NF()) { el.textContent = (o.prefix || '') + (o.hours ? pad(h) + ':' + pad(m) + ':' + pad(x) : A.mmss(s)) + (o.suffix || ''); return; }
+    let box = el.querySelector(':scope > .nft');
+    if (!box || box.dataset.h !== String(showH)) {
+      el.textContent = ''; box = document.createElement('span'); box.className = 'nft'; box.dataset.h = showH;
+      box.innerHTML = '<span class="nft-x"></span>' + (showH ? '<span data-u="h"></span><span class="nft-c">:</span>' : '') + '<span data-u="m"></span><span class="nft-c">:</span><span data-u="s"></span><span class="nft-y"></span>';
+      el.append(box);
+    }
+    box.firstChild.textContent = o.prefix || ''; box.lastChild.textContent = o.suffix || '';
+    const tr = o.trend ?? -1;
+    if (showH) A.flow(box.querySelector('[data-u=h]'), h, { pad: o.hours ? 2 : 1, trend: tr });
+    A.flow(box.querySelector('[data-u=m]'), m, { pad: showH ? 2 : 1, max: 5, trend: tr });
+    A.flow(box.querySelector('[data-u=s]'), x, { pad: 2, max: 5, trend: tr });
+  };
   A.mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60); };
   A.toast = msg => { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(A.toast.t); A.toast.t = setTimeout(() => t.style.display = 'none', 2600); };
 
@@ -143,16 +178,26 @@ const A = window.A = { render: {} };
   A.route = () => {
     const [v0, arg] = decodeURIComponent(location.hash.slice(1)).split('/');
     const v = A.VIEWS.includes(v0) ? v0 : 'home';
+    /* entrance animations run only for a moment after you switch page, not on every re-render */
+    if (v !== A.view || !A.routed) { A.routed = 1; document.body.dataset.enter = '1'; clearTimeout(A.enterT); A.enterT = setTimeout(() => delete document.body.dataset.enter, 1300); }
     A.view = v;
     A.$$('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-    A.$$('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+    A.$$('#tabs a, #mtabs a').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'more' && !['home', 'plan', 'syllabus', 'cards'].includes(v)); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     try { A.render[v]?.(arg); } catch (e) { console.error(e); }
   };
   A.go = (v, arg) => { const h = '#' + v + (arg ? '/' + encodeURIComponent(arg) : ''); if (location.hash === h) A.route(); else location.hash = h; };
   addEventListener('hashchange', () => { A.route(); scrollTo(0, 0); });
 
   /* ---------- small UI pieces ---------- */
-  A.subjButtons = (sel, cur, extra = s => '') => { $(sel).innerHTML = S.map(s => `<button data-s="${s.id}" class="${s.id === cur ? 'on' : ''}" style="${s.id === cur ? 'border-color:' + s.color : ''}"><span class="sub">${A.esc(s.code)}</span><b>${A.esc(extra(s))}</b><span>${A.esc(s.name)}</span></button>`).join(''); };
+  A.subjButtons = (sel, cur, extra = s => '') => { $(sel).innerHTML = S.map(s => `<button data-s="${s.id}" class="${s.id === cur ? 'on' : ''}" style="--c:${s.color}" aria-pressed="${s.id === cur}"><i></i><span>${A.esc(s.name)}</span><b>${A.esc(extra(s))}</b></button>`).join(''); };
+  /* A progress ring. p is 0 to 1. Pass grad to stroke it with the violet-to-cyan gradient. */
+  let ringN = 0;
+  A.ring = (p, { size = 56, w = 7, color = 'var(--accent)', grad = false, track = 'var(--track)', label = '' } = {}) => {
+    const r = (size - w) / 2, c = 2 * Math.PI * r, id = 'rg' + (++ringN), off = c * (1 - Math.max(0, Math.min(1, p)));
+    return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${A.esc(label || Math.round(p * 100) + '%')}">${grad ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--g1)"/><stop offset="1" stop-color="var(--g2)"/></linearGradient></defs>` : ''}<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/><circle class="arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${grad ? 'var(--blue)' : color}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" style="--c0:${c.toFixed(2)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+  };
+  /* A rough grade from readiness, used only until a past paper is logged. */
+  A.gradeLetter = sid => { const e = A.estimate(sid); return e.pct !== null ? A.gradeFor(e.pct) : '–'; };
   A.subjOptions = (cur, all) => (all ? `<option value="">${A.esc(all)}</option>` : '') + S.map(s => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''}>${A.esc(s.name)}</option>`).join('');
   A.topicOptions = (sid, cur) => '<option value="">Choose a topic</option>' + (A.SUB[sid]?.topics || []).map(t => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>${A.esc(t.group + ' › ' + t.name)}</option>`).join('');
   A.links = sid => {

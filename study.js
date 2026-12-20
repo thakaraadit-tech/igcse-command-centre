@@ -4,35 +4,55 @@
 
   /* ---------- syllabus ---------- */
   const syl = A.syl = { sub: 'ict', f: 'all', q: '' };
+  syl.open = new Set();
+  const RL = { r: 'Red', a: 'Amber', g: 'Green', '': 'Unrated' };
   A.render.syllabus = arg => {
-    if (arg && A.SUB[arg]) syl.sub = arg;
+    if (arg && A.SUB[arg]) { if (arg !== syl.sub) syl.open.clear(); syl.sub = arg; }
     A.subjButtons('#s-subjects', syl.sub, s => Math.round(A.readiness(s.id) * 100) + '%');
-    const s = A.SUB[syl.sub], c = A.ragCounts(s.id), n = s.topics.length, np = A.nextPaper(s.id);
-    const prose = s.id === 'lit' ? `<label for="s-prose">Your prose set text</label><select id="s-prose" style="max-width:420px"><option value="">Choose your prose text</option>${s.proseOptions.map(o => `<option ${A.setting('prose') === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : '';
+    const s = A.SUB[syl.sub], c = A.ragCounts(s.id), n = s.topics.length, np = A.nextPaper(s.id), r = A.readiness(s.id);
+    const prose = s.id === 'lit' ? `<div class="prose"><label for="s-prose">Your prose set text</label><select id="s-prose">${'<option value="">Choose your prose text</option>' + s.proseOptions.map(o => `<option ${A.setting('prose') === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : '';
     const mc = {}; A.openMistakes(s.id).forEach(m => mc[m.topic] = (mc[m.topic] || 0) + 1);
-    $('#s-head').innerHTML = `<h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${esc(s.full)} <span class="sub" style="font-size:20px;font-weight:600">${esc(s.code)}</span></h2>
-      <p class="sub" style="margin-top:6px">${n} topics, ${c.g} green, ${c.a} amber, ${c.r} red, ${c.none} unrated${np ? `, next paper ${esc(np.p)} on ${esc(A.fmtDate(np.date))} (${A.daysBetween(A.today(), np.date)} days)` : ''}</p>
-      <div class="ragbar"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></div>
-      ${s.alert ? `<div class="alert">${esc(s.alert)}</div>` : ''}
-      <div class="links">${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a><a href="#settings">Add your notes links</a></div>${prose}`;
+    const allGroups = [...new Set(s.topics.map(t => t.group))];
+    $('#s-head').innerHTML = `<div class="bento b-syl">
+      <div class="tile subj-hero" style="--c:${s.color}">${A.ring(r, { size: 96, w: 10, color: s.color, label: Math.round(r * 100) + '% ready' })}
+        <div><div class="eyebrow">${esc(s.code)}</div><h2>${esc(s.full)}</h2>
+        <p class="sub">${n} topics${np ? `. Next paper ${esc(np.p)} on ${esc(A.fmtDate(np.date))}, in ${A.daysBetween(A.today(), np.date)} days` : ''}.</p>
+        <div class="bar big"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></div>
+        <div class="legend"><span><i style="background:var(--g)"></i>${c.g} green</span><span><i style="background:var(--a)"></i>${c.a} amber</span><span><i style="background:var(--r)"></i>${c.r} red</span><span><i class="empty-sq"></i>${c.none} unrated</span></div></div></div>
+      <div class="tile heat-tile"><div class="th"><h3>Heatmap</h3><span class="sub">One square per topic</span></div>
+        <div class="heat">${allGroups.map(g => `<div class="hg">${s.topics.filter(t => t.group === g).map(t => `<a href="#" class="hc ${A.rating(t.id) || 'u'} ${mc[t.id] ? 'm' : ''}" data-jump="${t.id}" data-tip="${esc(t.name)}|${esc(g.replace(/^[\d-]+\s*/, ''))}, ${RL[A.rating(t.id)].toLowerCase()}${mc[t.id] ? ', ' + mc[t.id] + ' open mistakes' : ''}" aria-label="${esc(t.name + ', ' + RL[A.rating(t.id)])}"></a>`).join('')}</div>`).join('')}</div>
+        <div class="links">${A.links(s.id)}<a href="#cards/${s.id}">${A.icon('cards', A.ICON_HUE.cards, 16)} Flashcards</a></div></div>
+      </div>
+      ${s.alert ? `<div class="alert">${esc(s.alert)}</div>` : ''}${prose}`;
     const q = syl.q.toLowerCase();
     const list = s.topics.filter(t => (syl.f === 'all' || (A.rating(t.id) || 'none') === syl.f) && (!q || (t.name + ' ' + t.group).toLowerCase().includes(q)));
     const groups = [...new Set(list.map(t => t.group))];
     const proseName = s.id === 'lit' && A.setting('prose') ? ' (' + A.setting('prose') + ')' : '';
+    const filtering = syl.f !== 'all' || !!q;
+    $('#s-expand').textContent = syl.open.size >= allGroups.length ? 'Close all chapters' : 'Open all chapters';
     $('#s-list').innerHTML = groups.length ? groups.map(g => {
-      const ts = list.filter(t => t.group === g);
-      return `<div class="group"><h3><span>${esc(g)}${g === 'Prose set text' ? esc(proseName) : ''}</span><span class="sub">${ts.filter(t => A.rating(t.id) === 'g').length}/${ts.length} green</span></h3>
-        ${ts.map(t => topicRow(t, mc[t.id])).join('')}</div>`;
-    }).join('') : '<div class="empty" style="margin-top:20px">No topics match.</div>';
-    const hl = A.syl.highlight; if (hl) { A.syl.highlight = null; const el = document.querySelector(`.topic[data-t="${hl}"]`); el?.scrollIntoView({ block: 'center' }); el?.classList.add('flash-hl'); }
+      const ts = list.filter(t => t.group === g), all = s.topics.filter(t => t.group === g), gc = { r: 0, a: 0, g: 0 }; all.forEach(t => A.rating(t.id) && gc[A.rating(t.id)]++);
+      const gm = all.reduce((a, t) => a + (mc[t.id] || 0), 0);
+      return `<details class="chapter" data-g="${esc(g)}" style="--c:${s.color}" ${filtering || syl.open.has(g) ? 'open' : ''}><summary>
+          <span class="chev">${A.icon('chevron', '', 16)}</span>${A.icon('folder', s.color, 22)}
+          <span class="ch-n">${esc(g)}${g === 'Prose set text' ? esc(proseName) : ''}</span>
+          ${gm ? `<span class="pill-s warn">${gm} open ${gm === 1 ? 'mistake' : 'mistakes'}</span>` : '<span></span>'}
+          <span class="bar"><i style="width:${gc.g / all.length * 100}%;background:var(--g)"></i><i style="width:${gc.a / all.length * 100}%;background:var(--a)"></i><i style="width:${gc.r / all.length * 100}%;background:var(--r)"></i></span>
+          <span class="ch-c">${gc.g}/${all.length}</span></summary>
+        <div class="ch-body">${ts.map(t => topicRow(t, mc[t.id])).join('')}</div></details>`;
+    }).join('') : '<div class="empty">No topics match. Try another word or filter.</div>';
+    const hl = A.syl.highlight; if (hl) { A.syl.highlight = null; const el = document.querySelector(`.topic[data-t="${hl}"]`); if (el) { el.closest('details').open = true; syl.open.add(el.closest('details').dataset.g); el.scrollIntoView({ block: 'center' }); el.classList.add('flash-hl'); } }
   };
   function topicRow(t, nm) {
     const r = A.rating(t.id), link = A.safeUrl(st.ratings[t.id]?.link);
-    return `<div class="topic" data-t="${t.id}"><div>${esc(t.name)}${nm ? ` <a class="mtag" href="#mistakes" data-mt="${t.id}">${nm} open ${nm === 1 ? 'mistake' : 'mistakes'}</a>` : ''}</div>
-      <div class="rag">${['r', 'a', 'g'].map(x => `<button class="${x} ${r === x ? 'on' : ''}" data-r="${x}" aria-label="${{ r: 'Red', a: 'Amber', g: 'Green' }[x]}">${{ r: 'R', a: 'A', g: 'G' }[x]}</button>`).join('')}</div>
-      <div class="tact">${link ? `<a class="btnlink" href="${esc(link)}" target="_blank" rel="noopener">Notes ↗</a>` : ''}<button data-link aria-label="Add a notes link">${link ? 'Edit link' : '+ Link'}</button><button data-addm aria-label="Log a mistake on this topic">+ Mistake</button></div></div>`;
+    return `<div class="topic" data-t="${t.id}"><div class="tn">${esc(t.name)}${nm ? ` <a class="pill-s warn" href="#mistakes" data-mt="${t.id}">${nm} open ${nm === 1 ? 'mistake' : 'mistakes'}</a>` : ''}</div>
+      <div class="rag" role="group" aria-label="Rating for ${esc(t.name)}">${['r', 'a', 'g'].map(x => `<button class="${x} ${r === x ? 'on' : ''}" data-r="${x}" aria-pressed="${r === x}" data-tip="${RL[x]}|${{ r: 'Don’t know it yet', a: 'Getting there', g: 'Confident' }[x]}"><i></i><span>${RL[x]}</span></button>`).join('')}</div>
+      <div class="tact">${link ? `<a class="iconbtn" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open your notes" data-tip="Your notes|Opens in a new tab">${A.icon('link', A.ICON_HUE.plan, 18)}</a>` : ''}<button class="iconbtn" data-link aria-label="${link ? 'Edit your notes link' : 'Add a notes link'}" data-tip="${link ? 'Edit notes link' : 'Add a notes link'}">${A.icon(link ? 'write' : 'link', '', 18)}</button><button class="iconbtn" data-addm aria-label="Log a mistake on this topic" data-tip="Log a mistake|On this topic">${A.icon('plus', '', 18)}</button></div></div>`;
   }
   $('#s-subjects').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) A.go('syllabus', b.dataset.s); });
+  $('#s-list').addEventListener('toggle', e => { const d = e.target.closest('details.chapter'); if (!d || syl.f !== 'all' || syl.q) return; d.open ? syl.open.add(d.dataset.g) : syl.open.delete(d.dataset.g); $('#s-expand').textContent = syl.open.size >= new Set(A.SUB[syl.sub].topics.map(t => t.group)).size ? 'Close all chapters' : 'Open all chapters'; }, true);
+  $('#s-expand').addEventListener('click', () => { const gs = [...new Set(A.SUB[syl.sub].topics.map(t => t.group))]; if (syl.open.size >= gs.length) syl.open.clear(); else gs.forEach(g => syl.open.add(g)); A.render.syllabus(); });
+  $('#s-head').addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); A.syl.highlight = j.dataset.jump; A.render.syllabus(); });
   $('#s-filter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; syl.f = b.dataset.f; $$('#s-filter button').forEach(x => x.classList.toggle('on', x === b)); A.render.syllabus(); });
   $('#s-search').addEventListener('input', e => { syl.q = e.target.value; A.render.syllabus(); });
   $('#s-head').addEventListener('change', e => { if (e.target.id === 's-prose') { A.setSetting('prose', e.target.value); A.render.syllabus(); } });
@@ -41,7 +61,7 @@
     const tid = row.dataset.t, cur = st.ratings[tid] || {};
     const mt = e.target.closest('[data-mt]'); if (mt) { mb.sub = A.TOPIC[tid].sub; mb.topic = tid; return; }
     const rb = e.target.closest('[data-r]');
-    if (rb) { A.setRating(tid, cur.r === rb.dataset.r ? '' : rb.dataset.r); A.render.syllabus(); }
+    if (rb) { const nr = cur.r === rb.dataset.r ? '' : rb.dataset.r; A.setRating(tid, nr); A.render.syllabus(); if (nr) document.querySelector(`.topic[data-t="${tid}"] [data-r="${nr}"]`)?.classList.add('pop'); }
     if (e.target.closest('[data-addm]')) A.mistakeForm(null, { sub: A.TOPIC[tid].sub, topic: tid });
     if (e.target.closest('[data-link]')) {
       A.openModal('Notes link for ' + A.TOPIC[tid].name, `<label for="lnk">Paste a link to your notes (Google Docs, Drive, a website)</label><input id="lnk" type="url" placeholder="https://" value="${esc(cur.link || '')}">
@@ -55,48 +75,65 @@
   /* ---------- mistake bank ---------- */
   const mb = A.mb = { sub: '', status: 'open', q: '', topic: '' };
   const CAUSES = A.CAUSES = ['Didn’t know it', 'Misunderstood the concept', 'Careless slip', 'Exam technique', 'Misread the question', 'Ran out of time'];
+  const COLS = [['todo', 'To redo', 'Not yet right on a redo', 'var(--r)'], ['once', 'Right once', 'One more right answer clears it', 'var(--a)'], ['done', 'Cleared', 'Right twice in a row', 'var(--g)']];
+  const colOf = m => m.cleared ? 'done' : (m.redo || 0) >= 1 ? 'once' : 'todo';
   A.render.mistakes = () => {
     const root = $('#mistakes-root');
     if (!root.dataset.built) {
       root.dataset.built = 1;
-      root.innerHTML = `<h1>Mistake bank</h1>
-        <p class="sub">Every question you got wrong, sorted by topic. Get one right twice on redo and it’s cleared.</p>
-        <div class="row"><button class="red" id="m-add">Log a mistake</button><button class="primary" id="m-redo">Redo open mistakes</button></div>
-        <div class="mgrid" style="margin-top:20px"><div>
-          <div class="toolbar" style="margin-top:0"><select id="m-sub" style="max-width:200px" aria-label="Subject"></select><select id="m-topic" style="max-width:260px" aria-label="Topic"></select>
-          <div class="seg" id="m-status"><button data-f="open" class="on">Open</button><button data-f="cleared">Cleared</button><button data-f="all">All</button></div>
-          <input id="m-search" type="search" placeholder="Search mistakes" aria-label="Search mistakes"></div>
-          <div id="m-list"></div></div>
-          <div class="card" id="m-side"></div></div>`;
+      root.innerHTML = `<div class="phead"><div><h1>Mistakes</h1><p class="sub">Every mark you dropped, on a board. Redo a card and get it right twice to clear it. Drag a card to another column if you sorted it out another way.</p></div>
+        <div class="row"><button id="m-add">${A.icon('plus', '', 16)} Log a mistake</button><button class="primary" id="m-redo">Redo open mistakes</button></div></div>
+        <div id="m-stats"></div>
+        <div class="toolbar"><select id="m-sub" aria-label="Subject"></select><select id="m-topic" aria-label="Topic"></select><input id="m-search" type="search" placeholder="Search mistakes" aria-label="Search mistakes"></div>
+        <div class="kanban" id="m-list"></div>`;
       $('#m-sub').onchange = e => { mb.sub = e.target.value; mb.topic = ''; A.render.mistakes(); };
       $('#m-topic').onchange = e => { mb.topic = e.target.value; A.render.mistakes(); };
-      $('#m-status').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; mb.status = b.dataset.f; $$('#m-status button').forEach(x => x.classList.toggle('on', x === b)); A.render.mistakes(); });
       $('#m-search').oninput = e => { mb.q = e.target.value.toLowerCase(); A.render.mistakes(); };
       $('#m-add').onclick = () => A.mistakeForm(null, { sub: mb.sub, topic: mb.topic });
       $('#m-redo').onclick = () => A.redoMistakes(mb.sub, mb.topic);
-      $('#m-list').addEventListener('click', listClick);
+      const L = $('#m-list');
+      L.addEventListener('click', listClick);
+      /* drag a card to another column */
+      L.addEventListener('dragstart', e => { const c = e.target.closest('.mist'); if (!c) return; e.dataTransfer.setData('text/plain', c.dataset.id); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging'); });
+      L.addEventListener('dragend', e => { e.target.closest?.('.mist')?.classList.remove('dragging'); A.$$('.kcol.over').forEach(x => x.classList.remove('over')); });
+      L.addEventListener('dragover', e => { const col = e.target.closest('.kcol'); if (!col) return; e.preventDefault(); A.$$('.kcol.over').forEach(x => x !== col && x.classList.remove('over')); col.classList.add('over'); });
+      L.addEventListener('drop', e => { const col = e.target.closest('.kcol'); if (!col) return; e.preventDefault(); col.classList.remove('over'); moveTo(e.dataTransfer.getData('text/plain'), col.dataset.col); });
     }
     $('#m-sub').innerHTML = A.subjOptions(mb.sub, 'All subjects');
     $('#m-topic').innerHTML = mb.sub ? A.topicOptions(mb.sub, mb.topic).replace('Choose a topic', 'All topics') : '<option value="">All topics</option>';
+    $('#m-topic').disabled = !mb.sub;
     const all = Object.entries(st.mistakes).map(([id, m]) => ({ id, ...m }));
-    const list = all.filter(m => (!mb.sub || m.sub === mb.sub) && (!mb.topic || m.topic === mb.topic) && (mb.status === 'all' || (mb.status === 'open' ? !m.cleared : m.cleared)) &&
-      (!mb.q || [m.q, m.mine, m.fix, m.src].join(' ').toLowerCase().includes(mb.q)))
-      .sort((a, b) => (a.sub || '').localeCompare(b.sub || '') || (A.TOPIC[a.topic]?.name || '').localeCompare(A.TOPIC[b.topic]?.name || '') || b.at - a.at);
-    $('#m-redo').textContent = `Redo open mistakes (${A.openMistakes(mb.sub).filter(m => !mb.topic || m.topic === mb.topic).length})`;
-    $('#m-list').innerHTML = list.length ? list.map(m => `<div class="mist ${m.cleared ? 'cleared' : ''}" data-id="${esc(m.id)}">
-        <div class="meta">${A.SUB[m.sub] ? A.chip(m.sub) : ''}<span>${esc(A.TOPIC[m.topic]?.name || 'No topic')}</span>${m.src ? `<span>${esc(m.src)}</span>` : ''}${m.marks ? `<span>${esc(m.marks)} marks lost</span>` : ''}${m.cause ? `<span>${esc(m.cause)}</span>` : ''}<span>${m.cleared ? 'cleared' : `${m.redo || 0}/2 right on redo`}</span></div>
-        <div class="q">${esc(m.q)}</div>${m.mine ? `<div class="mine">${esc(m.mine)}</div>` : ''}${m.fix ? `<div class="fix">${esc(m.fix)}</div>` : ''}
-        <div class="row"><button class="small" data-edit>Edit</button><button class="small" data-del>Delete</button>${m.cleared ? '<button class="small" data-reopen>Reopen</button>' : ''}</div></div>`).join('')
-      : `<div class="empty">${all.length ? 'Nothing here with these filters.' : 'No mistakes logged yet. After a past paper, log each question you dropped marks on, with what you should have written.'}</div>`;
-    const open = A.openMistakes();
-    const bySub = A.S.map(s => [s, open.filter(m => m.sub === s.id).length]).filter(x => x[1]);
-    const maxN = Math.max(1, ...bySub.map(x => x[1]));
+    const list = all.filter(m => (!mb.sub || m.sub === mb.sub) && (!mb.topic || m.topic === mb.topic) && (!mb.q || [m.q, m.mine, m.fix, m.src].join(' ').toLowerCase().includes(mb.q)))
+      .sort((a, b) => (b.marks || 0) - (a.marks || 0) || b.at - a.at);
+    const open = A.openMistakes(), openN = A.openMistakes(mb.sub).filter(m => !mb.topic || m.topic === mb.topic).length;
+    $('#m-redo').textContent = `Redo open mistakes (${openN})`; $('#m-redo').disabled = !openN;
     const causes = {}; open.forEach(m => m.cause && (causes[m.cause] = (causes[m.cause] || 0) + 1));
-    $('#m-side').innerHTML = `<h3>Open by subject</h3><div class="bars" style="margin-top:10px">${bySub.length ? bySub.map(([s, n]) => `<div class="row"><span>${esc(s.name)}</span><span class="track"><i style="width:${n / maxN * 100}%;background:${s.color}"></i></span><span class="pct">${n}</span></div>`).join('') : '<p class="sub">None open.</p>'}</div>
-      ${Object.keys(causes).length ? `<h3 style="margin-top:20px">Why they happen</h3>${Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<div class="stat"><b>${n}</b> ${esc(c)}</div>`).join('')}` : ''}
-      <p class="note">Cleared ${all.filter(m => m.cleared).length} of ${all.length}. <a href="#insights">See the heatmap</a></p>`;
+    const topCause = Object.entries(causes).sort((a, b) => b[1] - a[1])[0];
+    const marks = open.reduce((a, m) => a + (m.marks || 0), 0);
+    $('#m-stats').innerHTML = `<div class="bento b4">
+      <div class="tile qk" style="--c:var(--r)">${A.icon('mistakes', '#ff453a', 24)}<b>${open.length}</b><span>open mistakes</span></div>
+      <div class="tile qk" style="--c:var(--a)">${A.icon('target', '#ff9f0a', 24)}<b>${marks}</b><span>marks they cost you</span></div>
+      <div class="tile qk" style="--c:var(--g)">${A.icon('check', '#30c26b', 24)}<b>${all.filter(m => m.cleared).length}</b><span>cleared so far</span></div>
+      <div class="tile qk" style="--c:var(--blue)">${A.icon('insights', '#0a84ff', 24)}<b class="small-b">${topCause ? esc(topCause[0]) : 'None yet'}</b><span>${topCause ? 'most common cause, ' + topCause[1] + ' open' : 'add a cause when you log one'}</span></div></div>`;
+    $('#m-list').innerHTML = all.length ? COLS.map(([k, name, hint, col]) => {
+      const cards = list.filter(m => colOf(m) === k);
+      return `<section class="kcol" data-col="${k}" style="--k:${col}" aria-label="${name}"><header><i></i><h3>${name}</h3><span class="cnt">${cards.length}</span></header><p class="sub">${hint}</p>
+        <div class="kcards">${cards.map(m => `<article class="mist" draggable="true" data-id="${esc(m.id)}" style="--c:${A.SUB[m.sub]?.color || 'var(--mute)'}">
+          <div class="meta">${A.SUB[m.sub] ? A.chip(m.sub) : ''}${m.marks ? `<span class="pill-s">${esc(m.marks)} marks lost</span>` : ''}</div>
+          <div class="mt">${esc(A.TOPIC[m.topic]?.name || 'No topic')}${m.src ? `<span class="sub">, ${esc(m.src)}</span>` : ''}</div>
+          <div class="q">${esc(m.q)}</div>
+          ${m.mine || m.fix ? `<details class="more"><summary>Your answer and the fix</summary>${m.mine ? `<div class="mine">${esc(m.mine)}</div>` : ''}${m.fix ? `<div class="fix">${esc(m.fix)}</div>` : ''}</details>` : ''}
+          <div class="mfoot">${m.cause ? `<span class="pill-s">${esc(m.cause)}</span>` : '<span></span>'}<span class="mact"><button class="iconbtn" data-edit aria-label="Edit" data-tip="Edit">${A.icon('write', '', 16)}</button>${k === 'done' ? `<button class="iconbtn" data-reopen aria-label="Reopen" data-tip="Reopen|Move it back to To redo">${A.icon('mistakes', '', 16)}</button>` : ''}<button class="iconbtn" data-del aria-label="Delete" data-tip="Delete">${A.icon('trash', '', 16)}</button></span></div>
+        </article>`).join('') || `<div class="kempty">${k === 'done' ? 'Cards you clear land here.' : 'Nothing here.'}</div>`}</div></section>`;
+    }).join('') : `<div class="empty wide">${A.icon('mistakes', A.ICON_HUE.mistakes, 40)}<h3>No mistakes logged yet</h3><p>After a past paper, log each question you dropped marks on, with what you should have written.</p><button class="primary" data-first>Log your first mistake</button></div>`;
+  };
+  const moveTo = (id, col) => {
+    const m = st.mistakes[id]; if (!m || colOf(m) === col) return;
+    A.put('mistakes', id, { ...m, cleared: col === 'done', redo: col === 'todo' ? 0 : col === 'once' ? 1 : Math.max(2, m.redo || 0), last: Date.now() });
+    A.markActive(); A.toast(col === 'done' ? 'Cleared' : col === 'once' ? 'Moved to Right once' : 'Moved back to To redo'); A.render.mistakes();
   };
   function listClick(e) {
+    if (e.target.closest('[data-first]')) return A.mistakeForm(null, { sub: mb.sub || 'imath' });
     const card = e.target.closest('.mist'); if (!card) return; const id = card.dataset.id, m = st.mistakes[id];
     if (e.target.closest('[data-edit]')) A.mistakeForm(id);
     if (e.target.closest('[data-del]')) {

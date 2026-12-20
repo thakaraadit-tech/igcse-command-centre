@@ -12,7 +12,7 @@ const T = (prefix, groups) => {
 
 
 window.SUBJECTS = [
- { id:'ict', code:'0417', name:'ICT', full:'Information and Communication Technology', color:'#2563eb',
+ { id:'ict', code:'0417', name:'ICT', full:'Information and Communication Technology', color:'#3b82f6',
    papers:[
      {p:'21', name:'Practical Test 2 (documents, databases, presentations)', date:'2027-01-27', s:'', dur:135, marks:70},
      {p:'31', name:'Practical Test 3 (spreadsheets, website authoring)', date:'2027-02-02', s:'', dur:135, marks:70},
@@ -36,7 +36,7 @@ window.SUBJECTS = [
     ['20 Spreadsheets', ['Create a data model (formulas, functions)','Manipulate data (sort, filter)','Present data']],
     ['21 Website authoring', ['Web development layers','Create a web page (HTML)','Use stylesheets (CSS)']]
    ])},
- { id:'imath', code:'0607', name:'Int. Maths', full:'International Mathematics (Extended)', color:'#7c3aed',
+ { id:'imath', code:'0607', name:'Int. Maths', full:'International Mathematics (Extended)', color:'#8b5cf6',
    papers:[
      {p:'22', name:'Paper 2 Non-calculator', date:'2027-02-03', s:'AM', dur:90, marks:75},
      {p:'42', name:'Paper 4 Calculator', date:'2027-02-15', s:'AM', dur:90, marks:75},
@@ -55,7 +55,7 @@ window.SUBJECTS = [
     ['10 Statistics', ['Classifying data','Interpreting data','Discrete and continuous data','Averages and spread','Averages on a calculator','Charts and diagrams','Scatter diagrams','Cumulative frequency']],
     ['Paper 6 Investigation', ['Investigation: spotting patterns and generalising','Modelling: forming and testing a model','Communicating reasoning']]
    ])},
- { id:'phys', code:'0625', name:'Physics', full:'Physics (Extended)', color:'#0e7490',
+ { id:'phys', code:'0625', name:'Physics', full:'Physics (Extended)', color:'#06b6d4',
    papers:[
      {p:'62', name:'Paper 6 Alternative to Practical', date:'2027-02-04', s:'AM', dur:60, marks:40},
      {p:'42', name:'Paper 4 Theory (Extended)', date:'2027-02-12', s:'AM', dur:75, marks:80},
@@ -70,7 +70,7 @@ window.SUBJECTS = [
     ['6 Space physics', ['Earth and the Solar System','Stars and the Universe']],
     ['Practical skills', ['Planning an experiment','Tables, graphs and gradients','Errors, precision and improvements']]
    ])},
- { id:'chem', code:'0620', name:'Chemistry', full:'Chemistry (Extended)', color:'#15803d',
+ { id:'chem', code:'0620', name:'Chemistry', full:'Chemistry (Extended)', color:'#22c55e',
    papers:[
      {p:'42', name:'Paper 4 Theory (Extended)', date:'2027-02-05', s:'AM', dur:75, marks:80},
      {p:'62', name:'Paper 6 Alternative to Practical', date:'2027-02-09', s:'AM', dur:60, marks:40},
@@ -90,7 +90,7 @@ window.SUBJECTS = [
     ['11 Organic chemistry', ['Formulae and functional groups','Naming organic compounds','Fuels','Alkanes','Alkenes','Alcohols','Carboxylic acids','Polymers']],
     ['12 Experimental techniques and analysis', ['Experimental design','Acid-base titrations','Chromatography','Separation and purification','Identification of ions and gases']]
    ])},
- { id:'fle', code:'0500', name:'English', full:'First Language English', color:'#be185d',
+ { id:'fle', code:'0500', name:'English', full:'First Language English', color:'#ec4899',
    papers:[
      {p:'12', name:'Paper 1 Reading', date:'2027-02-08', s:'AM', dur:120, marks:80},
      {p:'22', name:'Paper 2 Directed Writing and Composition', date:'2027-02-10', s:'AM', dur:120, marks:80}],
@@ -103,7 +103,7 @@ window.SUBJECTS = [
     ['Writing accuracy', ['Vocabulary and sentence variety','Spelling, punctuation and grammar','Register for audience and purpose']],
     ['Speaking (oral endorsement)', ['Individual talk (3-4 min)','Conversation (7-8 min)']]
    ])},
- { id:'lit', code:'0475', name:'Literature', full:'Literature in English', color:'#a16207',
+ { id:'lit', code:'0475', name:'Literature', full:'Literature in English', color:'#f59e0b',
    papers:[
      {p:'12', name:'Paper 1 Poetry and Prose', date:'2027-02-11', s:'AM', dur:90, marks:50},
      {p:'32', name:'Paper 3 Drama (Open Text)', date:'2027-02-22', s:'AM', dur:45, marks:25},
@@ -117,7 +117,7 @@ window.SUBJECTS = [
     ['Unseen', ['Unseen poetry commentary','Unseen prose commentary','Planning in 15 minutes']],
     ['Essay technique', ['Passage-based answers','Essay questions','Embedding quotations and analysing effects']]
    ])},
- { id:'spa', code:'0530', name:'Spanish', full:'Spanish (Foreign Language)', color:'#c2410c',
+ { id:'spa', code:'0530', name:'Spanish', full:'Spanish (Foreign Language)', color:'#f97316',
    papers:[
      {p:'22', name:'Paper 2 Reading', date:'2027-02-12', s:'PM', dur:60, marks:45},
      {p:'12', name:'Paper 1 Listening', date:'2027-02-24', s:'PM', dur:50, marks:40},
@@ -133,7 +133,7 @@ window.SUBJECTS = [
     ['Grammar', ['Nouns, articles and adjectives','Adverbs, comparatives and superlatives','Pronouns','Present tense (regular, irregular, reflexive)','Preterite and imperfect','Future and conditional','Perfect and pluperfect','Subjunctive (present)','Imperatives','Ser, estar, por and para','Prepositions and conjunctions','Numbers, dates and times']],
     ['Exam skills', ['Listening: multiple choice and matching','Reading: answers in Spanish','Writing: form filling','Writing: 80-90 word task','Writing: 130-140 word email or article','Speaking: role play','Speaking: topic conversations']]
    ])},
- { id:'amath', code:'0606', name:'Add Maths', full:'Additional Mathematics', color:'#4338ca',
+ { id:'amath', code:'0606', name:'Add Maths', full:'Additional Mathematics', color:'#6366f1',
    papers:[
      {p:'12', name:'Paper 1 Non-calculator', date:'2027-02-24', s:'AM', dur:120, marks:80},
      {p:'22', name:'Paper 2 Calculator', date:'2027-03-02', s:'AM', dur:120, marks:80}],

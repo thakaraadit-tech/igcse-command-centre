@@ -71,7 +71,7 @@
     if (/^(export|backup)/.test(n)) out.push({ t: 'Download a backup of all your progress', k: 'Action', run: exportData });
     if (/^(stop|pause) timer/.test(n) && A.timer.get()) out.push({ t: 'Stop the running timer', k: 'Action', run: () => { A.timer.stop(); A.route(); tick(); } });
 
-    PAGES.forEach(([v, l]) => { const s = score(raw, l + ' ' + v); if (!n || s) out.push({ t: l, k: 'Page', s: s + 1, run: () => { const [a, b] = v.split('/'); A.go(a, b); } }); });
+    PAGES.forEach(([v, l]) => { const s = score(raw, l + ' ' + v); if (!n || s) out.push({ t: l, k: 'Page', v, s: s + 1, run: () => { const [a, b] = v.split('/'); A.go(a, b); } }); });
     if (sid) [['syllabus', 'syllabus'], ['papers', 'past papers'], ['cards', 'flashcards'], ['mistakes', 'mistakes']].forEach(([v, l]) => out.push({ t: `${sname} ${l}`, k: 'Subject', s: 2, run: () => { if (v === 'mistakes') { A.go('mistakes'); setTimeout(() => { const s = $('#m-sub'); if (s) { s.value = sid; s.dispatchEvent(new Event('change')); } }, 30); } else A.go(v, sid); } }));
     if (n.length >= 2) {
       const tq = stripSub(raw) || n;
@@ -89,7 +89,10 @@
   const cb = { items: [], i: 0 };
   const paintCmd = () => {
     const q = $('#cmd-in').value; cb.items = cmds(q); cb.i = Math.min(cb.i, Math.max(0, cb.items.length - 1));
-    $('#cmd-list').innerHTML = cb.items.length ? cb.items.map((o, i) => `<div class="cmd-it ${i === cb.i ? 'on' : ''}" role="option" aria-selected="${i === cb.i}" data-i="${i}"><span class="k">${esc(o.k)}</span><span class="t">${esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></div>`).join('')
+    const KI = { Action: 'bolt', Open: 'chevron', Page: null, Subject: 'folder', Topic: 'syllabus', Paper: 'papers', Card: 'cards' };
+    const KN = { Action: 'Command', Open: 'Open', Page: 'Page', Subject: 'Subject', Topic: 'Topic', Paper: 'Paper', Card: 'Card' };
+    $('#cmd-list').innerHTML = cb.items.length ? cb.items.map((o, i) => { const pg = o.k === 'Page' ? (o.v || 'home').split('/')[0] : null, ic = pg || KI[o.k] || 'chevron', hue = A.ICON_HUE[pg || { Action: 'focus', Topic: 'syllabus', Paper: 'papers', Card: 'cards', Subject: 'plan' }[o.k]] || A.ICON_HUE.settings;
+      return `${i === 0 || cb.items[i - 1].k !== o.k ? `<div class="cmd-grp">${esc(KN[o.k] || o.k)}s</div>` : ''}<div class="cmd-it ${i === cb.i ? 'on' : ''}" role="option" aria-selected="${i === cb.i}" data-i="${i}"><span class="ci" style="--c:${hue}">${A.icon(ic, hue, 18)}</span><span class="t">${esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="k">${i === cb.i ? 'Enter' : ''}</span></div>`; }).join('')
       : `<div class="cmd-empty">Nothing matches. Try “focus 25 physics”, “rate moles red”, “cram chem 42”, “plan sunday”, “review cards spanish” or “log mistake maths”.</div>`;
     $('#cmd-list .on')?.scrollIntoView({ block: 'nearest' });
   };
@@ -224,7 +227,39 @@
   setInterval(tick, 1000);
   addEventListener('storage', e => { if (e.key === 'igcse-cc:timer') { tick(); if (['focus', 'papers'].includes(A.view)) A.route(); } });
 
+  /* ---------- dock, phone tabs, tooltips, count-ups ---------- */
+  const NAV = [['home', 'Home', 'Your day at a glance'], ['plan', 'Plan', 'Every day to your last paper'], ['syllabus', 'Syllabus', 'Rate topics, chapter by chapter'], ['mistakes', 'Mistakes', 'Your mistake board'], ['papers', 'Papers', 'Timed past papers'], ['cards', 'Flashcards', 'Spaced repetition'], ['focus', 'Focus', 'Focus timer'], ['speak', 'Spanish', 'Speaking practice'], ['write', 'Writing', 'Timed writing'], ['insights', 'Stats', 'Heatmap, rings and charts'], ['cram', 'Exam eve', 'One-page cram sheets'], ['settings', 'Settings', 'Backup, theme and links']];
+  $('#tabs').innerHTML = NAV.map(([v, l]) => `<a href="#${v}" data-v="${v}">${l}</a>`).join('');
+  $('#mtabs').innerHTML = [['home', 'Home'], ['plan', 'Plan'], ['syllabus', 'Syllabus'], ['cards', 'Cards'], ['more', 'More']].map(([v, l]) => `<a href="${v === 'more' ? '#' : '#' + v}" data-v="${v}">${A.icon(v, '', 24)}<span>${l}</span></a>`).join('');
+  $('#mtabs').addEventListener('click', e => { const a = e.target.closest('[data-v="more"]'); if (!a) return; e.preventDefault();
+    A.openModal('All pages', `<div class="appgrid">${NAV.map(([v, l]) => `<a href="#${v}" data-close style="--c:${A.ICON_HUE[v]}">${A.icon(v, A.ICON_HUE[v], 30)}<span>${l}</span></a>`).join('')}</div>`); });
+  document.addEventListener('click', e => { if (e.target.closest('#mb [data-close]')) A.closeModal(); });
+  document.querySelectorAll('.cmd-ico').forEach(x => x.innerHTML = A.icon('search', '', 18));
+  /* rich tooltips: data-tip="Title|Detail" */
+  const tip = $('#tip'); let tipFor = null;
+  const showTip = el => {
+    const [t, d] = el.dataset.tip.split('|'); tipFor = el;
+    tip.innerHTML = `<b>${esc(t)}</b>${d ? `<span>${esc(d)}</span>` : ''}`; tip.hidden = false;
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = r.left + r.width / 2 - w / 2, y = r.top - h - 10, below = y < 8;
+    if (below) y = r.bottom + 10;
+    x = Math.max(8, Math.min(innerWidth - w - 8, x));
+    tip.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; tip.classList.toggle('below', below);
+  };
+  const hideTip = () => { tip.hidden = true; tipFor = null; };
+  document.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const el = e.target.closest('[data-tip]'); if (el && el !== tipFor) showTip(el); else if (!el && tipFor) hideTip(); });
+  document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
+  document.addEventListener('focusout', hideTip);
+  addEventListener('scroll', hideTip, { passive: true });
+  addEventListener('hashchange', hideTip);
+
+  /* numbers: set plainly (NumberFlow is kept for the countdown only) */
+  A.countUp = sel => { document.querySelectorAll(`${sel} .countup[data-to]`).forEach(el => { el.textContent = el.dataset.to + (el.dataset.suffix || ''); }); };
+
   /* ---------- start ---------- */
+  // On phones, tables stack into rows: label each cell with its column heading.
+  const labelCells = () => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest('table').tHead?.rows[0]?.cells[i]?.textContent || ''; } };
+  new MutationObserver(labelCells).observe(document.body, { childList: true, subtree: true });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   A.route(); tick();
 })();

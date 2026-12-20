@@ -4,74 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IGCSE command centre</title>
-<meta name="claude:search" content="A study dashboard for IGCSE board exams styled like an exam answer sheet. It counts down to the next paper in answer boxes, plans each day, tracks syllabus topics with red, amber and green lozenges, and holds flashcards, timers and past paper logs.">
+<meta name="claude:search" content="A quiet, Apple-style study app for IGCSE board exams: a countdown to the next paper, a daily checklist, a syllabus tracker with a heatmap, a mistake board, timed past papers, flashcards, a focus timer, stats and a command bar. Light and dark themes.">
 <meta name="description" content="A study command centre for Cambridge IGCSE board exams: countdowns, a daily plan that replans itself, syllabus tracker, mistake bank, timed past papers, flashcards, focus timer, Spanish speaking practice, heatmap, stats and exam-eve cram sheets.">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#191b1f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Newsreader:opsz,wght@6..72,400&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>try{const t=JSON.parse(localStorage.getItem('igcse-cc:settings')||'{}').theme?.v;if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#home"><i></i><span>Command centre</span></a>
-  <nav class="tabs" id="tabs" aria-label="Pages">
-    <a href="#home" data-v="home">Home</a>
-    <a href="#plan" data-v="plan">Plan</a>
-    <a href="#syllabus" data-v="syllabus">Syllabus</a>
-    <a href="#mistakes" data-v="mistakes">Mistakes</a>
-    <a href="#papers" data-v="papers">Papers</a>
-    <a href="#cards" data-v="cards">Flashcards</a>
-    <a href="#focus" data-v="focus">Focus</a>
-    <a href="#speak" data-v="speak">Spanish</a>
-    <a href="#write" data-v="write">Writing</a>
-    <a href="#insights" data-v="insights">Insights</a>
-    <a href="#cram" data-v="cram">Exam eve</a>
-    <a href="#settings" data-v="settings">Settings</a>
-  </nav>
+  <a class="brand" href="#home" aria-label="Command centre, home"><span class="mark" aria-hidden="true"></span><span class="bt">Command centre</span></a>
+  <nav class="gnav" id="dock" aria-label="Pages"><div id="tabs"></div></nav>
   <button class="pill" id="pill" hidden></button>
-  <button class="cmdbtn" id="cmdbtn" aria-label="Open the command bar"><span>Search or do…</span><kbd>Ctrl K</kbd></button>
+  <button class="cmdbtn" id="cmdbtn" aria-label="Open the command bar"><span class="cmd-ico"></span><span class="cmd-t">Search or run a command</span><kbd>Ctrl K</kbd></button>
 </div></header>
 
-<main>
-<section class="view" id="v-home">
-  <div class="cover"><div class="wrap">
-    <div class="cover-box">
-      <p class="lbl">Your next paper</p>
-      <h1 class="paper" id="h-paper"></h1>
-      <p class="clock" id="h-clock"></p>
-      <div class="count" id="h-days" role="timer" aria-live="off"></div>
-    </div>
-    <aside class="upnext" id="h-upnext" aria-label="The papers after that"></aside>
-    <div class="season" id="h-season" aria-hidden="true"></div>
-  </div></div>
-  <div class="wrap" style="padding-top:28px">
-    <div class="grid3">
-      <div class="card plan"><h2 id="plan-title">Today’s plan</h2><div id="plan-alert"></div><ul id="plan"></ul><p class="note" id="plan-note"></p></div>
-      <div class="card"><h2>Readiness</h2><div class="bars" id="ready"></div><p class="note">From your topic ratings in Syllabus: green counts fully, amber about half, red a little. It’s a guide, not a grade.</p></div>
-      <div class="card" id="streak"></div>
-    </div>
-    <div class="card" style="margin-top:24px">
-      <h2>All 22 papers</h2>
-      <div class="scroll"><table class="stack" id="papers-t"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th>Session</th><th>Days left</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">March 2027 series. ICT practical sessions and the Spanish and English speaking dates are set by your school.</p>
-    </div>
-  </div>
-</section>
+<nav class="mtabs" id="mtabs" aria-label="Pages"></nav>
 
+<main>
+<section class="view" id="v-home"><div class="wrap" id="home-root"></div></section>
 <section class="view" id="v-plan"><div class="wrap" id="plan-root"></div></section>
 <section class="view" id="v-syllabus"><div class="wrap">
-  <h1>Syllabus tracker</h1>
-  <p class="sub">Rate every topic red, amber or green. Your plan, heatmap and readiness all follow these ratings.</p>
-  <div class="subjrow" id="s-subjects" style="margin-top:18px"></div>
-  <div id="s-head" style="margin-top:22px"></div>
+  <h1>Syllabus</h1>
+  <p class="sub">Rate every topic red, amber or green. Your plan, readiness and heatmap all follow these ratings.</p>
+  <div class="pills" id="s-subjects"></div>
+  <div id="s-head"></div>
   <div class="toolbar">
     <input id="s-search" type="search" placeholder="Search topics" aria-label="Search topics">
     <div class="seg" id="s-filter"><button data-f="all" class="on">All</button><button data-f="none">Unrated</button><button data-f="r">Red</button><button data-f="a">Amber</button><button data-f="g">Green</button></div>
+    <span class="grow"></span>
+    <button class="ghost small" id="s-expand">Open all chapters</button>
   </div>
   <div id="s-list"></div>
 </div></section>
@@ -86,14 +53,17 @@
 <section class="view" id="v-settings"><div class="wrap" id="settings-root"></div></section>
 </main>
 
-<dialog id="modal"><div class="mh"><h3 id="mt"></h3><button class="ghost" id="mclose" aria-label="Close">Close</button></div><div class="mb" id="mb"></div></dialog>
-<dialog id="cmd" class="cmd" aria-label="Command bar"><input id="cmd-in" autocomplete="off" spellcheck="false" placeholder="Try “focus 25 physics”, “rate vectors red”, “cram chem 42”, “plan sunday”"><div id="cmd-list" role="listbox"></div><div class="cmd-foot">Use the arrow keys to move, <kbd>Enter</kbd> to run and <kbd>Esc</kbd> to close.</div></dialog>
+<dialog id="modal"><div class="mh"><h3 id="mt"></h3><button class="ghost round" id="mclose" aria-label="Close">✕</button></div><div class="mb" id="mb"></div></dialog>
+<dialog id="cmd" class="cmd" aria-label="Command bar"><div class="cmd-top"><span class="cmd-ico"></span><input id="cmd-in" autocomplete="off" spellcheck="false" placeholder="Search pages, topics and cards, or type a command"></div><div id="cmd-list" role="listbox"></div><div class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to run</span><span><kbd>Esc</kbd> to close</span><span class="grow"></span><span>Try “focus 25 physics”</span></div></dialog>
 <div class="toast" id="toast" role="status"></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
 
 <script src="data.js"></script>
 <script src="decks.js"></script>
 <script src="spanish.js"></script>
+<script src="numberflow.js"></script>
 <script src="core.js"></script>
+<script src="icons.js"></script>
 <script src="home.js"></script>
 <script src="study.js"></script>
 <script src="practice.js"></script>
