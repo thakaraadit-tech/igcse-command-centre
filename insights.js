@@ -16,7 +16,7 @@
     A.countUp?.('#insights-root');
   };
   function heat() {
-    const om = {}; A.openMistakes().forEach(m => { if (m.topic) { om[m.topic] = om[m.topic] || { n: 0, marks: 0 }; om[m.topic].n++; om[m.topic].marks += m.marks || 0; } });
+    const om = {}; A.openMistakes().forEach(m => { if (A.TOPIC[m.topic]) { om[m.topic] = om[m.topic] || { n: 0, marks: 0 }; om[m.topic].n++; om[m.topic].marks += m.marks || 0; } });
     const all = A.S.flatMap(s => s.topics), rc = { r: 0, a: 0, g: 0, '': 0 }; all.forEach(t => rc[A.rating(t.id)]++);
     const lost = Object.entries(om).sort((a, b) => b[1].marks - a[1].marks || b[1].n - a[1].n).slice(0, 8);
     const causes = {}; A.openMistakes().forEach(m => { const c = m.cause || 'Not sure'; causes[c] = (causes[c] || 0) + 1; });
@@ -29,18 +29,18 @@
       }).join('')}
       <p class="note">Each square is one syllabus topic. Select one to open it in the syllabus.</p></div>
       <div class="bento b2" style="margin-top:16px">
-        <div class="tile"><div class="th"><h3>Topics costing you the most marks</h3></div>${lost.length ? `<div class="hbars">${lost.map(([tid, v]) => `<a class="hb" href="#syllabus/${A.TOPIC[tid].sub}" data-hl="${tid}" style="--c:${A.SUB[A.TOPIC[tid].sub].color}"><span class="hb-l">${esc(A.TOPIC[tid].name)}</span><span class="hb-t"><i style="width:${(v.marks || v.n) / maxL * 100}%"></i></span><b>${v.marks ? v.marks + ' marks' : v.n + ' open'}</b></a>`).join('')}</div>` : '<p class="sub">Log mistakes with a topic and marks lost to see this.</p>'}</div>
-        <div class="tile"><div class="th"><h3>Why marks are going</h3></div>${Object.keys(causes).length ? `<div class="hbars">${Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([c, n], i) => `<div class="hb" style="--c:${['#ff2d55', '#ff9f0a', '#0a84ff', '#bf5af2', '#30c26b', '#22b8cf', '#8e8e93'][i % 7]}"><span class="hb-l">${esc(c)}</span><span class="hb-t"><i style="width:${n / maxC * 100}%"></i></span><b>${n}</b></div>`).join('')}</div>` : '<p class="sub">No open mistakes yet.</p>'}</div>
+        <div class="tile"><div class="th"><h3>Topics costing you the most marks</h3></div>${lost.length ? `<div class="hbars">${lost.map(([tid, v]) => `<a class="hb" href="#syllabus/${A.TOPIC[tid].sub}" data-hl="${tid}" style="--c:${A.SUB[A.TOPIC[tid].sub].color}"><span class="hb-l">${esc(A.TOPIC[tid].name)}</span><span class="hb-t"><i style="width:${(v.marks || v.n) / maxL * 100}%"></i></span><b>${v.marks ? v.marks + (v.marks === 1 ? ' mark' : ' marks') : v.n + ' open'}</b></a>`).join('')}</div>` : '<p class="sub">Log mistakes with a topic and marks lost to see this.</p>'}</div>
+        <div class="tile"><div class="th"><h3>Why marks are going</h3></div>${Object.keys(causes).length ? `<div class="hbars">${Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<div class="hb" style="--c:var(--blue)"><span class="hb-l">${esc(c)}</span><span class="hb-t"><i style="width:${n / maxC * 100}%"></i></span><b>${n}</b></div>`).join('')}</div>` : '<p class="sub">No open mistakes yet.</p>'}</div>
       </div>`;
   }
   function lineChart(points, color) {
     if (!points.length) return '';
-    const w = 520, h = 160, pad = 26, xs = i => pad + (points.length === 1 ? (w - 2 * pad) / 2 : i * (w - 2 * pad) / (points.length - 1)), ys = v => h - pad - v / 100 * (h - 2 * pad), id = 'lg' + Math.random().toString(36).slice(2, 7);
+    const w = 400, h = 150, pad = 26, xs = i => pad + (points.length === 1 ? (w - 2 * pad) / 2 : i * (w - 2 * pad) / (points.length - 1)), ys = v => h - pad - v / 100 * (h - 2 * pad);
     const line = points.map((p, i) => xs(i) + ',' + ys(p.v)).join(' ');
-    return `<svg viewBox="0 0 ${w} ${h}" class="chart" role="img" aria-label="Score trend"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    return `<svg viewBox="0 0 ${w} ${h}" class="chart" role="img" aria-label="Score trend">
       ${[0, 50, 100].map(v => `<line x1="${pad}" x2="${w - pad}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="0" y="${ys(v) + 4}" font-size="11" fill="var(--mute)">${v}</text>`).join('')}
-      ${points.length > 1 ? `<polygon points="${xs(0)},${ys(0)} ${line} ${xs(points.length - 1)},${ys(0)}" fill="url(#${id})"/>` : ''}<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>
-      ${points.map((p, i) => `<circle cx="${xs(i)}" cy="${ys(p.v)}" r="5" fill="var(--card)" stroke="${color}" stroke-width="3"><title>${esc(p.t)}</title></circle>`).join('')}</svg>`;
+      <polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>
+      ${points.map((p, i) => `<circle cx="${xs(i)}" cy="${ys(p.v)}" r="4" fill="var(--card)" stroke="${color}" stroke-width="2.5"><title>${esc(p.t)}</title></circle>`).join('')}</svg>`;
   }
   function stats() {
     const sess = Object.values(st.sessions), att = Object.values(st.attempts).filter(a => a.max > 0).sort((a, b) => a.at - b.at);
@@ -50,13 +50,13 @@
     const revToday = Object.values(st.cards).filter(c => c.last && A.ymd(new Date(c.last)) === td).length, goalCards = Math.max(10, Math.min(40, A.setting('newPerDay', 20)));
     const goalMin = Math.max(60, (A.daySlots ? A.daySlots(td) : 3) * 45);
     /* three activity rings, like a watch */
-    const R = [[today / goalMin, '#ff2d55', 'Study', hm(today) + ' of ' + hm(goalMin)], [items.length ? done / items.length : 0, '#30d158', 'Plan', done + ' of ' + items.length + ' blocks'], [revToday / goalCards, '#0a84ff', 'Cards', revToday + ' of ' + goalCards + ' reviewed']];
+    const R = [[today / goalMin, 'var(--blue)', 'Study', hm(today) + ' of ' + hm(goalMin)], [items.length ? done / items.length : 0, 'var(--ink)', 'Plan', done + ' of ' + items.length + ' blocks'], [revToday / goalCards, 'var(--faint)', 'Cards', revToday + ' of ' + goalCards + ' reviewed']];
     const rings = `<svg class="rings" viewBox="0 0 160 160" role="img" aria-label="Today’s rings">${R.map(([p, c], i) => { const r = 68 - i * 20, C = 2 * Math.PI * r, k = Math.min(1, p);
       return `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="16"/><circle class="arc" cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - k)).toFixed(1)}" style="--c0:${C.toFixed(1)}" transform="rotate(-90 80 80)"/>`; }).join('')}</svg>`;
     /* chunky stacked columns, last 14 days */
     const perDay = days.map(d => ({ d, by: A.S.map(s => ({ s, m: sum(sess.filter(x => x.day === d && x.sub === s.id), x => x.mins) })).filter(b => b.m) }));
     const maxDay = Math.max(60, ...perDay.map(p => sum(p.by, b => b.m)));
-    const cols = `<div class="cols tall">${perDay.map(p => { const t = sum(p.by, b => b.m); return `<div class="col ${p.d === td ? 'is-today' : ''}" data-tip="${esc(A.fmtDate(p.d))}|${t ? hm(t) + ': ' + p.by.map(b => b.s.name + ' ' + b.m + 'm').join(', ') : 'Nothing logged'}"><span class="colbar stack">${p.by.map(b => `<i style="height:${b.m / maxDay * 100}%;background:${b.s.color}"></i>`).join('')}</span><small>${p.d === td ? '<b>Today</b>' : esc(A.fmtDate(p.d, { weekday: 'narrow' }))}</small></div>`; }).join('')}</div>`;
+    const cols = `<div class="cols tall">${perDay.map(p => { const t = sum(p.by, b => b.m); return `<div class="col ${p.d === td ? 'is-today' : ''}" data-tip="${esc(A.fmtDate(p.d))}|${t ? hm(t) + ': ' + p.by.map(b => b.s.name + ' ' + b.m + 'm').join(', ') : 'Nothing logged'}"><span class="colbar stack">${p.by.map(b => `<i style="height:${b.m / maxDay * 100}%;background:${b.s.color}"></i>`).join('')}</span><small>${p.d === td ? '<b>Today</b>' : esc(A.fmtDate(p.d, { weekday: 'narrow' }))}</small></div>`; }).join('')}</div><div class="legend subj">${A.S.filter(s => perDay.some(p => p.by.some(b => b.s === s))).map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
     /* calendar dots */
     const weeks = 20, wd = A.parseD(td).getDay(), start = A.addDays(td, -(weeks - 1) * 7 - wd), mins = {}; sess.forEach(s => mins[s.day] = (mins[s.day] || 0) + s.mins);
     const dots = [...Array((weeks - 1) * 7 + wd + 1)].map((_, i) => { const d = A.addDays(start, i), m = mins[d] || 0, lv = m >= 120 ? 4 : m >= 60 ? 3 : m >= 20 ? 2 : m || st.days[d] ? 1 : 0; return `<i class="l${lv}${d === td ? ' now' : ''}" data-tip="${esc(A.fmtDate(d))}|${m ? hm(m) : st.days[d] ? 'Active' : 'Nothing logged'}"></i>`; }).join('');
@@ -81,7 +81,7 @@
     <p class="note">Estimates use fixed cut-offs (A* 80%, A 68%, B 56%, C 45%). Real boundaries move every series, so treat this as a rough guide and compare with <a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-upper-secondary/cambridge-igcse/grade-threshold-tables/" target="_blank" rel="noopener">Cambridge’s grade threshold tables</a>.</p>
     <div class="bento b2" style="margin-top:16px">${A.S.map(s => {
       const pts = att.filter(a => a.sub === s.id).map(a => ({ v: Math.round(a.score / a.max * 100), t: A.fmtDate(A.ymd(new Date(a.at))) + ', P' + (A.PAPER[a.paper]?.p || '') + ' ' + (a.series || '') + ', ' + Math.round(a.score / a.max * 100) + '%' }));
-      return pts.length ? `<div class="tile"><div class="th"><h3>${A.chip(s.id)} score trend</h3></div>${lineChart(pts, s.color)}</div>` : '';
+      return pts.length ? `<div class="tile"><div class="th"><h3><i class="dot" style="background:${s.color}"></i>${esc(s.name)}</h3><span class="sub">Score trend, %</span></div>${lineChart(pts, s.color)}</div>` : '';
     }).join('')}</div>`;
   }
   $('#insights-root').addEventListener('click', e => {
@@ -124,7 +124,7 @@
         ${sameDay.length ? `<p class="alert">Same day: ${sameDay.map(x => esc(A.SUB[x.sub].name + ' P' + x.p + (x.s ? ' (' + x.s + ')' : ''))).join(', ')}.</p>` : ''}
         ${s.alert ? `<p class="alert">${esc(s.alert)}</p>` : ''}
         <div class="cram-grid">
-          <div><h2>Topics to look over (${weak.length})</h2>${weak.length ? `<ul class="clist">${weak.slice(0, 18).map(t => `<li><i style="background:${RC[A.rating(t.id)]}"></i>${esc(t.name)} <span class="sub">${esc(t.group.replace(/^[\d-]+\s*/, ''))}</span></li>`).join('')}${weak.length > 18 ? `<li class="sub">and ${weak.length - 18} more</li>` : ''}</ul>` : '<p class="sub">Every topic is green. Rest well.</p>'}
+          <div><h2>Topics to look over (${weak.length})</h2>${weak.length ? `<ul class="clist">${weak.slice(0, 18).map(t => `<li><i style="background:${RC[A.rating(t.id)]}"></i><div>${esc(t.name)} <span class="sub">${esc(t.group.replace(/^[\d-]+\s*/, ''))}</span></div></li>`).join('')}${weak.length > 18 ? `<li class="sub">and ${weak.length - 18} more</li>` : ''}</ul>` : '<p class="sub">Every topic is green. Rest well.</p>'}
             <h2>Remember</h2><ul class="clist plain">${TIPS[p.sub].map(t => `<li>${esc(t)}</li>`).join('')}</ul>
             <h2>Bring</h2><p>${esc(KIT[p.sub])}</p></div>
           <div><h2>Open mistakes (${A.openMistakes(p.sub).length})</h2>${ms.length ? ms.map(m => `<div class="cm"><div><b>${esc(m.q.slice(0, 140))}</b>${m.marks ? ` <span class="sub">−${m.marks}</span>` : ''}</div><div class="sub">${esc((m.fix || 'No fix written yet').slice(0, 220))}</div></div>`).join('') : '<p class="sub">None logged for this subject.</p>'}</div>

@@ -190,11 +190,10 @@ const A = window.A = { render: {} };
 
   /* ---------- small UI pieces ---------- */
   A.subjButtons = (sel, cur, extra = s => '') => { $(sel).innerHTML = S.map(s => `<button data-s="${s.id}" class="${s.id === cur ? 'on' : ''}" style="--c:${s.color}" aria-pressed="${s.id === cur}"><i></i><span>${A.esc(s.name)}</span><b>${A.esc(extra(s))}</b></button>`).join(''); };
-  /* A progress ring. p is 0 to 1. Pass grad to stroke it with the violet-to-cyan gradient. */
-  let ringN = 0;
-  A.ring = (p, { size = 56, w = 7, color = 'var(--accent)', grad = false, track = 'var(--track)', label = '' } = {}) => {
-    const r = (size - w) / 2, c = 2 * Math.PI * r, id = 'rg' + (++ringN), off = c * (1 - Math.max(0, Math.min(1, p)));
-    return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${A.esc(label || Math.round(p * 100) + '%')}">${grad ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--g1)"/><stop offset="1" stop-color="var(--g2)"/></linearGradient></defs>` : ''}<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/><circle class="arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${grad ? 'var(--blue)' : color}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" style="--c0:${c.toFixed(2)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+  /* A progress ring. p is 0 to 1. */
+  A.ring = (p, { size = 56, w = 7, color = 'var(--accent)', track = 'var(--track)', label = '' } = {}) => {
+    const r = (size - w) / 2, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, p)));
+    return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${A.esc(label || Math.round(p * 100) + '%')}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/><circle class="arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" style="--c0:${c.toFixed(2)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
   };
   /* A rough grade from readiness, used only until a past paper is logged. */
   A.gradeLetter = sid => { const e = A.estimate(sid); return e.pct !== null ? A.gradeFor(e.pct) : '–'; };
@@ -202,7 +201,7 @@ const A = window.A = { render: {} };
   A.topicOptions = (sid, cur) => '<option value="">Choose a topic</option>' + (A.SUB[sid]?.topics || []).map(t => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>${A.esc(t.group + ' › ' + t.name)}</option>`).join('');
   A.links = sid => {
     const mine = A.setting('links', {})[sid] || [];
-    return [{ t: 'Official past papers ↗', u: window.OFFICIAL[sid] }, ...(A.setting('ppFolder', '') ? [{ t: 'My past papers folder ↗', u: A.setting('ppFolder', '') }] : []), ...mine.map(x => ({ t: x.t + ' ↗', u: x.u }))]
+    return [{ t: 'Official past papers\u00a0↗', u: window.OFFICIAL[sid] }, ...(A.setting('ppFolder', '') ? [{ t: 'My past papers folder\u00a0↗', u: A.setting('ppFolder', '') }] : []), ...mine.map(x => ({ t: x.t + '\u00a0↗', u: x.u }))]
       .filter(x => A.safeUrl(x.u)).map(x => `<a href="${A.esc(x.u)}" target="_blank" rel="noopener">${A.esc(x.t)}</a>`).join('');
   };
   A.speak = (text, lang = 'es-ES') => { try { if (!('speechSynthesis' in window)) return false; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; const v = speechSynthesis.getVoices().find(v => v.lang?.startsWith(lang.slice(0, 2))); if (v) u.voice = v; u.rate = lang.startsWith('es') ? 0.92 : 1; speechSynthesis.speak(u); return true; } catch { return false; } };

@@ -153,10 +153,10 @@
     const sel = (id, cur, opts) => `<select id="${id}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     $('#settings-root').innerHTML = `<h1>Settings</h1>
       <p class="sub">Everything you enter is saved in this browser on this device only. Nothing is sent anywhere. Download a backup now and then, and use it to move your progress to another device.</p>
-      <div class="grid2" style="margin-top:18px">
+      <div class="grid2">
         <div class="card"><h2>Backup</h2>
           <p class="sub">${last ? 'Last backup ' + esc(new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '.' : 'No backup yet.'} ${Math.round(used / 1024)} KB saved in this browser.</p>
-          <div class="row"><button class="primary" id="se-export">Download backup</button><label class="btnlink" for="se-import" style="cursor:pointer">Restore from a backup</label><input type="file" id="se-import" accept="application/json,.json" hidden></div>
+          <div class="row"><button class="primary" id="se-export">Download backup</button><button id="se-restore">Restore from a backup</button><input type="file" id="se-import" accept="application/json,.json" hidden></div>
           <h2 style="margin-top:22px">Look and sound</h2>
           <div class="two"><div><label for="se-theme">Theme</label>${sel('se-theme', A.setting('theme', 'auto'), [['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']])}</div>
           <div><label for="se-voice">Spoken alerts when a timer ends</label>${sel('se-voice', A.setting('voice', 1), [[1, 'On'], [0, 'Off']])}</div></div>
@@ -169,17 +169,17 @@
           <div><label for="se-s">Short break</label>${sel('se-s', A.setting('sLen', 5), [3, 5, 10].map(n => [n, n + ' min']))}</div></div>
           <div class="two"><div><label for="se-l">Long break</label>${sel('se-l', A.setting('lLen', 15), [10, 15, 20, 30].map(n => [n, n + ' min']))}</div>
           <div><label for="se-new">New flashcards per day</label>${sel('se-new', A.setting('newPerDay', 20), [5, 10, 15, 20, 30, 50].map(n => [n, n + ' cards']))}</div></div>
-          <p class="note">Changing study blocks replans every day from tomorrow. Use “Replan today” on the plan page to redo today too.</p>
+          <p class="note">Changing study blocks replans every day from tomorrow. Use “Rebuild today’s plan” on the plan page to redo today too.</p>
         </div>
       </div>
-      <div class="card" style="margin-top:24px"><h2>Your links</h2>
+      <div class="card" style="margin-top:16px"><h2>Your links</h2>
         <p class="sub">Add your own notes, past paper folders or revision sites. They appear on each subject’s syllabus page and in the paper room. They stay in this browser and are never part of the public site.</p>
         <label for="se-pp">Past papers folder (any subject)</label><div class="row" style="margin-top:0"><input id="se-pp" type="url" placeholder="https://…" value="${esc(A.setting('ppFolder', ''))}"><button id="se-pp-save">Save</button></div>
         <div class="two" style="margin-top:10px"><div><label for="se-ls">Subject</label><select id="se-ls">${A.subjOptions('imath')}</select></div><div><label for="se-lt">Name</label><input id="se-lt" placeholder="e.g. My vectors notes"></div></div>
         <label for="se-lu">Address</label><div class="row" style="margin-top:0"><input id="se-lu" type="url" placeholder="https://…"><button class="primary" id="se-ladd">Add link</button></div>
-        <div id="se-links" style="margin-top:12px">${A.S.filter(s => (links[s.id] || []).length).map(s => (links[s.id]).map((l, i) => `<div class="stat" style="display:flex;gap:10px;align-items:center">${A.chip(s.id)}<a href="${esc(A.safeUrl(l.u))}" target="_blank" rel="noopener" style="flex:1">${esc(l.t)}</a><button class="small ghost" data-dl="${s.id}:${i}">Remove</button></div>`).join('')).join('') || '<p class="sub">No links yet.</p>'}</div>
+        <div id="se-links" style="margin-top:12px">${A.S.filter(s => (links[s.id] || []).length).map(s => (links[s.id]).map((l, i) => `<div class="stat" style="display:flex;gap:10px;align-items:center">${A.chip(s.id)}<a class="lnk" href="${esc(A.safeUrl(l.u))}" target="_blank" rel="noopener" style="flex:1">${esc(l.t)}</a><button class="small ghost" data-dl="${s.id}:${i}">Remove</button></div>`).join('')).join('') || '<p class="sub">No links yet.</p>'}</div>
       </div>
-      <div class="card danger" style="margin-top:24px"><h2>Start over</h2><p class="sub">Deletes every rating, mistake, paper score, card review and session on this device. Download a backup first if you might want it back.</p><button class="red" id="se-reset">Delete all my progress</button></div>
+      <div class="card danger" style="margin-top:16px"><h2>Start over</h2><p class="sub">Deletes every rating, mistake, paper score, card review and session on this device. Download a backup first if you might want it back.</p><button class="red" id="se-reset">Delete all my progress</button></div>
       <p class="note" style="margin-top:20px">Topics follow the current Cambridge IGCSE syllabuses for the March 2027 series. Check details against your syllabus and your school.</p>`;
   };
   const sr = $('#settings-root');
@@ -193,6 +193,7 @@
   sr.addEventListener('click', e => {
     const id = e.target.id;
     if (id === 'se-export') exportData();
+    if (id === 'se-restore') $('#se-import').click();
     if (id === 'se-pp-save') { const u = $('#se-pp').value.trim(); if (u && !A.safeUrl(u)) { A.toast('Use a full address starting with https://'); return; } A.setSetting('ppFolder', u); A.toast('Saved'); }
     if (id === 'se-ladd') {
       const u = $('#se-lu').value.trim(), t = $('#se-lt').value.trim(), s = $('#se-ls').value;
@@ -215,7 +216,7 @@
     const t = A.timer.get();
     if (t) {
       const r = A.timer.remaining(t), txt = (r < 0 ? '+' : '') + A.mmss(Math.abs(r));
-      pill.hidden = false; pill.textContent = `${t.pausedAt ? 'Paused: ' : ''}${t.label} ${txt}`; pill.classList.toggle('over', r < 0);
+      pill.hidden = false; pill.textContent = `${t.pausedAt ? 'Paused: ' : ''}${t.mode && t.mode !== 'focus' ? 'Break' : A.SUB[t.sub]?.name || 'Writing'} ${txt}`; pill.classList.toggle('over', r < 0);
       document.title = `${txt} left, ${t.label}`;
       if (r <= 0 && !t.alerted && !t.pausedAt) { t.alerted = true; A.timer.set(t); A.timerDone(t); }
     } else { pill.hidden = true; document.title = baseTitle; }

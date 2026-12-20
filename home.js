@@ -125,7 +125,7 @@
     const pl = n => n + (n === 1 ? ' block' : ' blocks');
     const intro = `<p class="sub intro">${!items.length ? 'Nothing planned today, so it’s a good day for cards or a past paper.' : !left ? 'Today’s plan is done. Anything more is a bonus.' : `${pl(left)} left on today’s plan${due ? `, and ${due} ${due === 1 ? 'card' : 'cards'} to review` : ''}.`}</p>`;
     $('#home-root').innerHTML = `<div class="phead"><div><p class="eyebrow">${esc(A.fmtDate(td, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${hello}</h1>${intro}</div>
-      <div class="row"><button class="primary glowy" data-quickfocus>${A.icon('play', 'currentColor', 16)} Start a focus session</button></div></div>
+      <div class="row"><button class="primary" data-quickfocus>${A.icon('play', 'currentColor', 16)} Start a focus session</button></div></div>
       <div class="bento">${hero}${afterT}${planT}${readyT}${quick}${streakT}${seasonT}</div>`;
 
     /* live clock */

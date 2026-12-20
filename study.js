@@ -9,6 +9,7 @@
   A.render.syllabus = arg => {
     if (arg && A.SUB[arg]) { if (arg !== syl.sub) syl.open.clear(); syl.sub = arg; }
     A.subjButtons('#s-subjects', syl.sub, s => Math.round(A.readiness(s.id) * 100) + '%');
+    const bar = $('#s-subjects'), cur = bar.querySelector('.on'); if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - bar.offsetLeft - 16;
     const s = A.SUB[syl.sub], c = A.ragCounts(s.id), n = s.topics.length, np = A.nextPaper(s.id), r = A.readiness(s.id);
     const prose = s.id === 'lit' ? `<div class="prose"><label for="s-prose">Your prose set text</label><select id="s-prose">${'<option value="">Choose your prose text</option>' + s.proseOptions.map(o => `<option ${A.setting('prose') === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : '';
     const mc = {}; A.openMistakes(s.id).forEach(m => mc[m.topic] = (mc[m.topic] || 0) + 1);
@@ -21,7 +22,7 @@
         <div class="legend"><span><i style="background:var(--g)"></i>${c.g} green</span><span><i style="background:var(--a)"></i>${c.a} amber</span><span><i style="background:var(--r)"></i>${c.r} red</span><span><i class="empty-sq"></i>${c.none} unrated</span></div></div></div>
       <div class="tile heat-tile"><div class="th"><h3>Heatmap</h3><span class="sub">One square per topic</span></div>
         <div class="heat">${allGroups.map(g => `<div class="hg">${s.topics.filter(t => t.group === g).map(t => `<a href="#" class="hc ${A.rating(t.id) || 'u'} ${mc[t.id] ? 'm' : ''}" data-jump="${t.id}" data-tip="${esc(t.name)}|${esc(g.replace(/^[\d-]+\s*/, ''))}, ${RL[A.rating(t.id)].toLowerCase()}${mc[t.id] ? ', ' + mc[t.id] + ' open mistakes' : ''}" aria-label="${esc(t.name + ', ' + RL[A.rating(t.id)])}"></a>`).join('')}</div>`).join('')}</div>
-        <div class="links">${A.links(s.id)}<a href="#cards/${s.id}">${A.icon('cards', A.ICON_HUE.cards, 16)} Flashcards</a></div></div>
+        <div class="links">${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a></div></div>
       </div>
       ${s.alert ? `<div class="alert">${esc(s.alert)}</div>` : ''}${prose}`;
     const q = syl.q.toLowerCase();
@@ -119,7 +120,7 @@
       const cards = list.filter(m => colOf(m) === k);
       return `<section class="kcol" data-col="${k}" style="--k:${col}" aria-label="${name}"><header><i></i><h3>${name}</h3><span class="cnt">${cards.length}</span></header><p class="sub">${hint}</p>
         <div class="kcards">${cards.map(m => `<article class="mist" draggable="true" data-id="${esc(m.id)}" style="--c:${A.SUB[m.sub]?.color || 'var(--mute)'}">
-          <div class="meta">${A.SUB[m.sub] ? A.chip(m.sub) : ''}${m.marks ? `<span class="pill-s">${esc(m.marks)} marks lost</span>` : ''}</div>
+          <div class="meta">${A.SUB[m.sub] ? A.chip(m.sub) : ''}${m.marks ? `<span class="pill-s">${esc(m.marks)} ${m.marks === 1 ? 'mark' : 'marks'} lost</span>` : ''}</div>
           <div class="mt">${esc(A.TOPIC[m.topic]?.name || 'No topic')}${m.src ? `<span class="sub">, ${esc(m.src)}</span>` : ''}</div>
           <div class="q">${esc(m.q)}</div>
           ${m.mine || m.fix ? `<details class="more"><summary>Your answer and the fix</summary>${m.mine ? `<div class="mine">${esc(m.mine)}</div>` : ''}${m.fix ? `<div class="fix">${esc(m.fix)}</div>` : ''}</details>` : ''}
@@ -171,7 +172,7 @@
     const show = () => {
       if (i >= q.length) { $('#mb').innerHTML = `<div class="big">${right}/${q.length}</div><p>right this round. Mistakes you get right twice are cleared.</p><div class="row"><button class="primary" id="rdone">Done</button></div>`; $('#rdone').onclick = () => { A.closeModal(); A.route(); }; return; }
       const m = q[i];
-      $('#mb').innerHTML = `<div class="qnum">${i + 1} of ${q.length}, ${esc(A.SUB[m.sub]?.name || '')}, ${esc(A.TOPIC[m.topic]?.name || '')}${m.src ? ', ' + esc(m.src) : ''}</div><div class="qtext">${esc(m.q)}</div>
+      $('#mb').innerHTML = `<div class="qnum">${esc([`${i + 1} of ${q.length}`, A.SUB[m.sub]?.name, A.TOPIC[m.topic]?.name, m.src].filter(Boolean).join(', '))}</div><div class="qtext">${esc(m.q)}</div>
         <label for="ra">Try it again before you look</label><textarea id="ra" style="min-height:80px"></textarea>
         <div class="row"><button class="primary" id="rshow">Show the answer</button><button id="rskip">Skip</button></div><div id="rres"></div>`;
       $('#rskip').onclick = () => { i++; show(); };
