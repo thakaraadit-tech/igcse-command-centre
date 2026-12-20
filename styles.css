@@ -12,9 +12,9 @@
  --ink:light-dark(#1d1d1f,#f5f5f7);
  --mute:light-dark(#6e6e73,#a1a1a6);
  --faint:light-dark(#86868b,#6e6e73);
- --line:light-dark(#e8e8ed,#2c2c2e);
+ --line:light-dark(#e8e8ed,#38383a);
  --edge:light-dark(#d2d2d7,#424245);
- --track:light-dark(#e8e8ed,#2c2c2e);
+ --track:light-dark(#e8e8ed,#3a3a3c);
  --blue:#0071e3;
  --link:light-dark(#0066cc,#2997ff);
  --accent:var(--blue);
@@ -88,7 +88,7 @@ label{display:block;font-size:14px;letter-spacing:var(--t-xs);font-weight:500;co
 .seg{display:inline-flex;gap:2px;padding:2px;border-radius:980px;background:var(--seg)}
 .seg button{background:transparent;min-height:30px;padding:4px 14px;font-size:14px;letter-spacing:var(--t-xs);border-radius:980px;color:var(--ink)}
 .seg button:hover{background:transparent;opacity:.7}
-.seg button.on{background:light-dark(#fff,#636366);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button.on{font-weight:500}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .row input:not([type=file]){flex:1 1 200px;width:auto}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}
@@ -434,7 +434,7 @@ details.chapter[open] .chev{transform:rotate(90deg)}
 .rag button i{width:7px;height:7px;border-radius:50%}
 .rag button.r i{background:var(--r)}.rag button.a i{background:var(--a)}.rag button.g i{background:var(--g)}
 .rag button:hover{background:transparent;color:var(--ink)}
-.rag button.on{background:light-dark(#fff,#636366);color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.rag button.on{color:var(--ink);font-weight:500}
 .tact{display:inline-flex;gap:2px}
 .flash-hl{animation:hl 2s ease-out}
 
@@ -628,6 +628,7 @@ number-flow{font-variant-numeric:tabular-nums}
 .nft-x:empty,.nft-y:empty{display:none}
 
 @keyframes fade{from{opacity:0}}
+@keyframes drop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @keyframes growx{from{transform:scaleX(0)}}
 @keyframes growy{from{transform:scaleY(0)}}
@@ -918,12 +919,12 @@ section.view.on{display:flow-root}
 /* ---------- menus ---------- */
 .gnav :is(a,button){display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 14px;border-radius:980px;background:none;font-size:14px;font-weight:500;letter-spacing:var(--t-xs);color:var(--mute);opacity:1;white-space:nowrap;transition:color .15s,background-color .15s}
 .gnav :is(a,button):is(:hover,[aria-expanded=true]){color:var(--ink);background:none}
-.gnav :is(a,button).on{color:var(--ink);font-weight:500;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.gnav :is(a,button).on{color:var(--ink);font-weight:500}
 .gnav button i{flex:none;width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg);transition:transform .2s var(--out)}
 .gnav button[aria-expanded=true] i{transform:translateY(1px) rotate(225deg)}
 .gear{display:grid;place-items:center;flex:none;margin-left:-6px;text-decoration:none}
 .gear.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
-.pmenu{position:absolute;top:calc(100% + 8px);width:480px;max-width:calc(100vw - 24px);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:10px;border-radius:20px;background:light-dark(#fff,#2c2c2e);box-shadow:var(--shadow-lg);animation:fade .15s var(--out)}
+.pmenu{position:absolute;top:calc(100% + 8px);width:480px;max-width:calc(100vw - 24px);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:10px;border-radius:20px;background:light-dark(#fff,#2c2c2e);box-shadow:var(--shadow-lg);transform-origin:50% 0;animation:drop .22s var(--out)}
 .pmenu a{display:block;padding:12px 14px;border-radius:12px;text-decoration:none;transition:background-color .15s}
 .pmenu a:is(:hover,:focus-visible,.on){background:light-dark(#f5f5f7,#3a3a3c)}
 .pmenu b{display:block;font-size:17px;line-height:1.3;letter-spacing:var(--t-s)}
@@ -1070,3 +1071,33 @@ div.qmk button{width:40px;padding:0;font-variant-numeric:tabular-nums}
  .qrun .row>*{width:100%}
  .qsum .topic{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ---------- the highlight behind a chosen item is its own layer, so it can slide (motion.js) ---------- */
+:is(.seg,.rag,.gnav,.qnav,.gp-list){isolation:isolate}
+:is(.seg,.rag,.gnav,.qnav,.gp-list) .on{position:relative;background:none}
+:is(.seg,.rag,.gnav,.qnav,.gp-list) .on::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:light-dark(#fff,#636366);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#tabs .on::before{background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:none}
+:is(.qnav,.gp-list) .on::before{background:var(--card2);box-shadow:none}
+
+/* ---------- type: a clearer step from title to section to row ---------- */
+.rd-p[data-to="0"]{color:var(--mute)}
+.qrun h2{font-size:32px;line-height:1.12;letter-spacing:var(--t-l)}
+@media(min-width:1100px){
+ h1{font-size:56px}
+ .phead,.view>.wrap>h1:first-child{margin-top:44px}
+ .phead{margin-bottom:28px}
+ :is(.phead,.view>.wrap) h1+.sub,.phead .sub,.sub.intro,.view>.wrap>h1:first-child+.sub{font-size:19px;letter-spacing:-.014em;margin-top:8px}
+ .sh h2{font-size:32px;letter-spacing:var(--t-l)}
+ .sh{margin-bottom:22px}
+ .sh .sub,.sh .lnk{font-size:17px;letter-spacing:var(--t-s)}
+ #v-syllabus #s-subjects{isolation:isolate}
+ #s-subjects button.on{position:relative;background:none}
+ #s-subjects button.on::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--card)}
+}
+@media(min-width:1100px) and (max-height:760px){
+ h1{font-size:48px}
+ .phead,.view>.wrap>h1:first-child{margin-top:28px}
+ .phead{margin-bottom:20px}
+ :is(.phead,.view>.wrap) h1+.sub,.phead .sub,.sub.intro,.view>.wrap>h1:first-child+.sub{font-size:17px;margin-top:6px}
+}
+@media(max-width:600px){.qrun h2{font-size:28px}}
