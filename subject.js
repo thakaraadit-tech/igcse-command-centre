@@ -25,7 +25,7 @@
   const root = $('#subject-root'); let cur = '';
   A.render.subject = arg => {
     if (arg && A.SUB[arg]) cur = arg; if (!cur) cur = (A.PAPERS.find(p => p.date >= A.today()) || A.PAPERS[0]).sub;
-    const s = A.SUB[cur], td = A.today(), np = A.nextPaper(s.id), pr = A.predict(s.id), rd = Math.round(A.readiness(s.id) * 100), sh = A.topicShare(s.id), gains = A.gains(s.id), dl = np ? A.daysBetween(td, np.date) : 0;
+    const s = A.SUB[cur], td = A.today(), np = A.nextPaper(s.id), pr = A.predict(s.id), rd = Math.round(A.readiness(s.id) * 100), sh = A.topicShare(s.id), dl = np ? A.daysBetween(td, np.date) : 0;
     const qs = A.questions().filter(q => q.sub === s.id), done = qs.filter(q => st.qs[q.id]), open = A.openMistakes(s.id).length, due = A.dueCards(s.id).length, mins = Object.values(st.sessions).filter(x => x.sub === s.id).reduce((a, x) => a + x.mins, 0);
     /* every mark in the subject, in syllabus order */
     const groups = [...new Set(s.topics.map(t => t.group))].map(g => { const ts = s.topics.filter(t => t.group === g && sh[t.id]); return { g, ts, w: ts.reduce((a, t) => a + sh[t.id], 0) }; }).filter(g => g.w > 0);
@@ -38,14 +38,25 @@
           <div><b>${rd}<small>%</small></b><span>ready, from your topic ratings</span></div></div>
         <h2 class="mm-h">Every mark, by topic</h2>${map}
         <div class="legend"><span><i style="background:var(--g)"></i>Green</span><span><i style="background:var(--a)"></i>Amber</span><span><i style="background:var(--r)"></i>Red</span><span><i class="un"></i>Unrated</span></div></article>
-      <div class="sub2"><article class="tile"><div class="th"><h2>Biggest gains</h2><span class="sub">Out of every 100 marks</span></div>${gains.length ? `<ol class="gains">${gains.slice(0, 6).map(g => A.gainRow(g)).join('')}</ol>` : '<p>Every paper that tests these topics is done.</p>'}</article>
-        <div class="sub2-r"><article class="tile"><div class="th"><h2>Papers</h2><a class="lnk" href="#papers/${s.id}">All papers</a></div><ul class="subp">${A.PAPERS.filter(p => p.sub === s.id).map(p => `<li class="${p.date < td ? 'past' : ''}"><div><b>${esc(p.name.replace(/\s*\(.*/, ''))}</b><small>${s.code}/${p.p}, ${esc(A.fmtDate(p.date))}, ${p.dur} min</small></div><span>${best(p.key)}</span><button class="small" data-sheet="${p.key}" aria-label="Sit ${esc(p.name)}">Sit one</button></li>`).join('')}</ul></article>
-      <div class="tile nums"><a href="#questions/${s.id}"><b>${done.length}<small> of ${qs.length}</small></b><span>exam questions marked</span></a><a href="#mistakes"><b>${open}</b><span>open ${open === 1 ? 'mistake' : 'mistakes'}</span></a><a href="#cards/${s.id}"><b>${due}</b><span>${due === 1 ? 'flashcard' : 'flashcards'} due</span></a><a href="#focus"><b>${hm(mins)}</b><span>studied</span></a></div></div></div>
-      <p class="note">Marks per topic come from the papers Cambridge puts online for ${s.code}, so treat them as a guide. Your own paper can weigh topics differently. Gains assume the topic goes from where you are now to full marks.</p>`;
+      <div class="sub2"><article class="tile"><div class="th"><h2>Papers</h2><a class="lnk" href="#papers/${s.id}">All papers</a></div><ul class="subp">${A.PAPERS.filter(p => p.sub === s.id).map(p => `<li class="${p.date < td ? 'past' : ''}"><div><b>${esc(p.name.replace(/\s*\(.*/, ''))}</b><small>${s.code}/${p.p}, ${esc(A.fmtDate(p.date))}, ${p.dur} min</small></div><span>${best(p.key)}</span><button class="small" data-sheet="${p.key}" aria-label="Sit ${esc(p.name)}">Sit one</button></li>`).join('')}</ul></article>
+        <div class="sub2-r one"><div class="tile nums"><a href="#questions/${s.id}"><b>${done.length}<small> of ${qs.length}</small></b><span>exam questions marked</span></a><a href="#mistakes"><b>${open}</b><span>open ${open === 1 ? 'mistake' : 'mistakes'}</span></a><a href="#cards/${s.id}"><b>${due}</b><span>${due === 1 ? 'flashcard' : 'flashcards'} due</span></a><a href="#focus"><b>${hm(mins)}</b><span>studied</span></a></div></div></div>
+      <p class="note">Marks per topic come from the papers Cambridge puts online for ${s.code}, so treat them as a guide. Your own paper can weigh topics differently.</p>`;
     A.subjButtons('#sb-subs', s.id, x => Math.round(A.readiness(x.id) * 100) + '%');
     const bar = $('#sb-subs'), on = bar.querySelector('.on'); if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 16;
   };
   root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) A.go('subject', b.dataset.s); if (b.dataset.sheet) A.paperSheet(b.dataset.sheet); });
+
+  /* ---------- biggest gains: where the most marks are waiting ---------- */
+  const gr = $('#gains-root'); let gsub = '';
+  A.render.gains = arg => {
+    gsub = A.SUB[arg] ? arg : '';
+    const list = gsub ? A.gains(gsub) : A.S.flatMap(s => A.gains(s.id)).sort((a, b) => b.gain - a.gain), top = list.slice(0, 20);
+    gr.innerHTML = `<div class="phead"><div><h1>Biggest gains</h1><p class="sub">The topics where the most marks are still waiting, biggest first.</p></div>
+      <div class="row"><select id="gn-sub" aria-label="Subject">${A.subjOptions(gsub, 'All subjects')}</select></div></div>
+      <article class="tile">${top.length ? `<ol class="gains">${top.map(g => A.gainRow(g, !gsub)).join('')}</ol>` : '<p>Every paper that tests these topics is done.</p>'}</article>
+      <p class="note">Gains are out of every 100 marks in that subject, and assume the topic goes from where you are now to full marks. Marks per topic come from the papers Cambridge puts online, so treat them as a guide.</p>`;
+  };
+  gr.addEventListener('change', e => { if (e.target.id === 'gn-sub') A.go('gains', e.target.value); });
 
   /* ---------- the run-up: every day from today to the last paper ---------- */
   A.runUp = () => {

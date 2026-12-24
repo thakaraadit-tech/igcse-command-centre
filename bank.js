@@ -14,8 +14,10 @@
     return qs.map(([n, p, m, mp, t, label, ans]) => ({ id: `${k}/${n}`, set: k, key, ser, sub, n, m, p, mp, label, ans, old: x.old, when: x.name, pn: ser === 'j24' ? x.code.split('/')[1] : A.PAPER[key].p, topics: t.split(' ').map(y => `${pre}-${y}`),
       qp: l.qp ? `${IMG}${l.qp}#page=${p}` : '', ms: l.ms ? `${IMG}${l.ms}#page=${mp}` : '', more: [['Insert', l.in], ['Files', l.files], ['Audio', l.audio]].filter(y => y[1]).map(([t2, f]) => [t2, IMG + f]) }));
   });
-  A.questions = () => [...built, ...Object.entries(st.bank).filter(([, q]) => A.PAPER[q.key]).map(([id, q]) => ({ ...q, id, set: '', ser: '', more: [], own: true, sub: A.PAPER[q.key].sub, qp: A.safeUrl(q.url) }))];
-  A.question = id => A.questions().find(q => q.id === id);
+  /* questions on a prose book you aren't studying stay out of the lists */
+  const KING = 'I’m the King of the Castle', yours = q => q.sub !== 'lit' || !q.label.startsWith(KING) || A.novel() === KING, every = () => [...built, ...Object.entries(st.bank).filter(([, q]) => A.PAPER[q.key]).map(([id, q]) => ({ ...q, id, set: '', ser: '', more: [], own: true, sub: A.PAPER[q.key].sub, qp: A.safeUrl(q.url) }))];
+  A.questions = () => every().filter(q => q.own || yours(q));
+  A.question = id => every().find(q => q.id === id);
   A.topicQuestions = t => A.questions().filter(q => q.topics.some(x => under(x, t)));
   const res = q => st.qs[q.id], pct = q => { const r = res(q); return r ? r.got / r.max : null; };
   const redo = q => { const p = pct(q); return p !== null && p < .7; };

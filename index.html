@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IGCSE command centre</title>
 <meta name="claude:search" content="A quiet, Apple-style study app for IGCSE board exams: a countdown to the next paper, a daily checklist, a syllabus tracker with a heatmap, a mistake board, timed past papers, flashcards, a focus timer, stats and a command bar. Light and dark themes.">
-<meta name="description" content="A study command centre for Cambridge IGCSE board exams: countdowns, a daily plan that replans itself, syllabus tracker, mistake bank, timed past papers, flashcards, focus timer, Spanish speaking practice, heatmap, stats and exam-eve cram sheets.">
+<meta name="description" content="A study command centre for Cambridge IGCSE board exams: countdowns, a daily plan that replans itself, syllabus tracker, mistake bank, timed past papers, flashcards, focus timer, Spanish speaking practice, heatmap and stats.">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&display=swap">
+<link rel="preload" href="chapter-lock-plan.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script>try{const t=JSON.parse(localStorage.getItem('igcse-cc:settings')||'{}').theme?.v;if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch{}</script>
 </head>
@@ -46,17 +47,15 @@
 </div></section>
 <section class="view" id="v-mistakes"><div class="wrap" id="mistakes-root"></div></section>
 <section class="view" id="v-papers"><div class="wrap" id="papers-root"></div></section>
+<section class="view" id="v-chapters"><div class="wrap" id="chapters-root"></div></section>
 <section class="view" id="v-questions"><div class="wrap" id="questions-root"></div></section>
 <section class="view" id="v-subject"><div class="wrap" id="subject-root"></div></section>
 <section class="view" id="v-topic"><div class="wrap" id="topic-root"></div></section>
-<section class="view" id="v-session"><div class="wrap" id="session-root"></div></section>
-<section class="view" id="v-exam"><div class="wrap" id="exam-root"></div></section>
+<section class="view" id="v-gains"><div class="wrap" id="gains-root"></div></section>
 <section class="view" id="v-cards"><div class="wrap" id="cards-root"></div></section>
 <section class="view" id="v-focus"><div class="wrap" id="focus-root"></div></section>
 <section class="view" id="v-speak"><div class="wrap" id="speak-root"></div></section>
-<section class="view" id="v-write"><div class="wrap" id="write-root"></div></section>
 <section class="view" id="v-insights"><div class="wrap" id="insights-root"></div></section>
-<section class="view" id="v-cram"><div class="wrap" id="cram-root"></div></section>
 <section class="view" id="v-settings"><div class="wrap" id="settings-root"></div></section>
 </main>
 
@@ -73,6 +72,7 @@
 <script src="numberflow.js"></script>
 <script src="core.js"></script>
 <script src="icons.js"></script>
+<script src="lock.js"></script>
 <script src="home.js"></script>
 <script src="study.js"></script>
 <script src="practice.js"></script>
@@ -80,9 +80,8 @@
 <script src="grades.js"></script>
 <script src="bank.js"></script>
 <script src="subject.js"></script>
+<script src="chapters.js"></script>
 <script src="topic.js"></script>
-<script src="session.js"></script>
-<script src="exam.js"></script>
 <script src="insights.js"></script>
 <script src="motion.js"></script>
 <script src="main.js"></script>

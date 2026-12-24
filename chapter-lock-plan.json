@@ -1,0 +1,1505 @@
+{
+ "plan": "Chapter lock plan",
+ "version": "2026-12-24",
+ "timezone": "Asia/Kolkata",
+ "rules": {
+  "chapterBlock": [
+   "15 min syllabus check",
+   "20 min fill gaps only",
+   "40 min topical past-paper questions (2020-2025), no notes",
+   "15 min mark strictly, log every lost mark"
+  ],
+  "general": [
+   "Phone in another room for every block",
+   "Finished early: pull the plan forward",
+   "Missed block: goes to 15 Jan buffers",
+   "Lights out 10:30"
+  ]
+ },
+ "phases": [
+  {
+   "until": "2027-01-15",
+   "name": "Lock every chapter (one 90-min block each)"
+  },
+  {
+   "from": "2027-01-16",
+   "name": "Past papers only"
+  }
+ ],
+ "basketball": {
+  "targetsBy": "2027-01-09",
+  "targets": {
+   "freeThrows": "7/10",
+   "midRange": "6/10",
+   "threes": "4-5/10",
+   "leftHandFinish": "7/10"
+  },
+  "baseline": {
+   "freeThrows": "3-4/10",
+   "midRange": "3/10",
+   "threes": "1-2/10",
+   "leftHandFinish": "2/10"
+  },
+  "streakLadder": [
+   {
+    "drill": "Free throws in a row",
+    "start": 3,
+    "then": 5,
+    "goal": 7
+   },
+   {
+    "drill": "Mid-range per spot in a row",
+    "start": 2,
+    "then": 3,
+    "goal": 3
+   },
+   {
+    "drill": "Left-hand layups in a row",
+    "start": 5,
+    "then": 8,
+    "goal": 10
+   },
+   {
+    "drill": "Threes",
+    "rule": "No streaks yet; make 5 of 15 per spot"
+   }
+  ],
+  "streakRule": "Move up after hitting it 2 sessions running; 10-min cap on every streak",
+  "sessions": {
+   "A7": {
+    "name": "Session A · light",
+    "minutes": 60,
+    "drills": [
+     {
+      "drill": "Form shooting",
+      "target": "20 makes · 10 min"
+     },
+     {
+      "drill": "Free throws with your routine",
+      "target": "make 30 · 15 min"
+     },
+     {
+      "drill": "Left-only layups both sides",
+      "target": "streak · 15 min"
+     },
+     {
+      "drill": "Free-throw streak",
+      "target": "at your level · 10 min cap"
+     }
+    ],
+    "log": "No sprints."
+   },
+   "B": {
+    "name": "Session B · full + weekly test",
+    "minutes": 75,
+    "drills": [
+     {
+      "drill": "Warm-up + form shooting",
+      "target": "10 min"
+     },
+     {
+      "drill": "Threes from 5 spots",
+      "target": "make 5 of 15 each · 15 min"
+     },
+     {
+      "drill": "Shot creation vs a shoe as defender: jab series, hesi pull-up, step-back right and left",
+      "target": "10 reps each · 15 min"
+     },
+     {
+      "drill": "Weekly test: 20 free throws · 20 mid (5 spots × 4) · 20 threes · 10 left layups",
+      "target": "score each /10 · 15 min"
+     },
+     {
+      "drill": "Full-court sprint + layup, alternate hands",
+      "target": "week 1: 10 · week 2: 14"
+     },
+     {
+      "drill": "Free throws while tired",
+      "target": "make 10 · 10 min"
+     }
+    ],
+    "log": "Send the test scores to Claude every Sunday."
+   },
+   "C": {
+    "name": "Session C · volume",
+    "minutes": 45,
+    "drills": [
+     {
+      "drill": "Form shooting",
+      "target": "5 min"
+     },
+     {
+      "drill": "Free throws",
+      "target": "make 50 · 12 min"
+     },
+     {
+      "drill": "Mid-range pull-ups off one dribble, alternate left and right",
+      "target": "30 shots · 12 min"
+     },
+     {
+      "drill": "Threes from 2 spots",
+      "target": "20 shots · 10 min"
+     },
+     {
+      "drill": "Free-throw streak",
+      "target": "at your level · 6 min"
+     }
+    ],
+    "log": "Log free throws made / taken."
+   },
+   "D": {
+    "name": "Session D · free throws + mid",
+    "minutes": 30,
+    "drills": [
+     {
+      "drill": "Free throws, standing, low leg load",
+      "target": "make 40 · 15 min"
+     },
+     {
+      "drill": "Close and short mid-range form shots",
+      "target": "10 min"
+     },
+     {
+      "drill": "Free-throw streak",
+      "target": "at your level · 5 min"
+     }
+    ],
+    "log": "No jumping drills."
+   },
+   "E": {
+    "name": "Session E · left-hand handles at home",
+    "minutes": 15,
+    "drills": [
+     {
+      "drill": "Left-hand pound dribbles at hip, knee, ankle height",
+      "target": "1 min each"
+     },
+     {
+      "drill": "Left-hand crossovers in front",
+      "target": "2 min"
+     },
+     {
+      "drill": "Left between the legs",
+      "target": "2 min"
+     },
+     {
+      "drill": "Figure 8 through the legs",
+      "target": "2 min"
+     },
+     {
+      "drill": "Eyes up the whole time",
+      "target": "—"
+     }
+    ],
+    "log": null
+   }
+  },
+  "endsAfter": "2027-01-09"
+ },
+ "days": [
+  {
+   "date": "2026-12-24",
+   "weekday": "Thu",
+   "label": "Rest day",
+   "off": true,
+   "note": "Rest day: Nothing today. Plan starts tomorrow, 7:45.",
+   "blocks": []
+  },
+  {
+   "date": "2026-12-25",
+   "weekday": "Fri",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2026-12-25-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 1 States of matter",
+     "detail": "Solids, liquids, gases, changes of state, diffusion",
+     "rating": "G"
+    },
+    {
+     "id": "2026-12-25-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 2 Atoms, elements and compounds",
+     "detail": "Atomic structure, isotopes, bonding, giant structures",
+     "rating": "G"
+    },
+    {
+     "id": "2026-12-25-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 3 Stoichiometry",
+     "detail": "Formulae, equations, moles, concentration, gas volumes, yield, purity",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-25-4",
+     "start": "1:15",
+     "end": "1:30",
+     "type": "basketball",
+     "session": "E"
+    },
+    {
+     "id": "2026-12-25-5",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 4 Electrochemistry",
+     "detail": "Electrolysis products, half-equations, electroplating, fuel cells",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-25-6",
+     "start": "3:15",
+     "end": "4:45",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 5 Chemical energetics",
+     "detail": "Exo/endothermic, energy profiles, bond energies",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-25-8",
+     "start": "6:50",
+     "end": "7:35",
+     "type": "basketball",
+     "session": "C"
+    },
+    {
+     "id": "2026-12-25-10",
+     "start": "8:00",
+     "end": "9:30",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 6 Chemical reactions",
+     "detail": "Rates, equilibrium, redox",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-25-11",
+     "start": "9:35",
+     "end": "10:00",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "Everyday activities vocab",
+     "detail": "35 min"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "weekday": "Sat",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2026-12-26-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 7 Acids, bases and salts",
+     "detail": "pH, oxides, salt preparation, solubility rules",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-26-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 8 The Periodic Table",
+     "detail": "Groups I and VII, transition elements, noble gases",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-26-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 9 Metals",
+     "detail": "Properties, alloys, reactivity series, extraction, corrosion",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-26-4",
+     "start": "1:15",
+     "end": "1:30",
+     "type": "basketball",
+     "session": "E"
+    },
+    {
+     "id": "2026-12-26-5",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 10 Chemistry of the environment",
+     "detail": "Water, fertilisers, air pollution, climate change",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-26-6",
+     "start": "3:10",
+     "end": "3:40",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "Personal and social life vocab",
+     "detail": "35 min"
+    },
+    {
+     "id": "2026-12-26-7",
+     "start": "3:45",
+     "end": "4:15",
+     "type": "basketball",
+     "session": "D"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-27",
+   "weekday": "Sun",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2026-12-27-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 11 Organic chemistry",
+     "detail": "Homologous series to polymers; draw every structure neatly",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-27-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Chemistry",
+     "title": "Ch 12 Experimental techniques and analysis",
+     "detail": "Apparatus, purification, chromatography, ion and gas tests",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-27-5",
+     "start": "4:05",
+     "end": "4:35",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "World around us vocab",
+     "detail": "35 min"
+    },
+    {
+     "id": "2026-12-27-6",
+     "start": "4:45",
+     "end": "6:00",
+     "type": "basketball",
+     "session": "B"
+    },
+    {
+     "id": "2026-12-27-7",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "1A Motion",
+     "detail": "Measurement, speed, velocity, acceleration, motion graphs",
+     "rating": "G"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "weekday": "Mon",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2026-12-28-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "1B Mass, weight, density, forces",
+     "detail": "Density, forces, moments, springs, circular motion",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-28-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "1C Momentum, energy, pressure",
+     "detail": "Momentum, energy stores, work, power, efficiency, pressure",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-28-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "2 Thermal physics",
+     "detail": "Particle model, thermal properties, conduction, convection, radiation",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-28-4",
+     "start": "1:15",
+     "end": "1:30",
+     "type": "basketball",
+     "session": "E"
+    },
+    {
+     "id": "2026-12-28-5",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "3A Waves and light",
+     "detail": "Wave properties, reflection, refraction, lenses, TIR",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-28-6",
+     "start": "3:15",
+     "end": "4:45",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "3B EM spectrum and sound",
+     "detail": "EM spectrum uses and dangers, sound, ultrasound",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-28-8",
+     "start": "6:50",
+     "end": "7:35",
+     "type": "basketball",
+     "session": "C"
+    },
+    {
+     "id": "2026-12-28-10",
+     "start": "8:00",
+     "end": "9:30",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "4A Electricity",
+     "detail": "Charge, current, voltage, resistance, circuits, potential dividers, safety",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-28-11",
+     "start": "9:35",
+     "end": "10:00",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "World of work vocab",
+     "detail": "35 min"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "weekday": "Tue",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2026-12-29-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "4B Magnetism and electromagnetic effects",
+     "detail": "Induction, motors, generators, transformers",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-29-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "5 Nuclear physics",
+     "detail": "Atomic model, radioactivity, half-life, safety",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-29-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "Physics",
+     "title": "6 Space physics",
+     "detail": "Solar system, stars, the universe",
+     "rating": "A"
+    },
+    {
+     "id": "2026-12-29-4",
+     "start": "1:15",
+     "end": "1:30",
+     "type": "basketball",
+     "session": "E"
+    },
+    {
+     "id": "2026-12-29-5",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 1 Types and components of computer systems",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-29-6",
+     "start": "3:15",
+     "end": "4:45",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 2 Input and output devices",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-29-8",
+     "start": "6:50",
+     "end": "7:35",
+     "type": "basketball",
+     "session": "C"
+    },
+    {
+     "id": "2026-12-29-10",
+     "start": "8:00",
+     "end": "9:30",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 3 Storage devices and media",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-29-11",
+     "start": "9:35",
+     "end": "10:00",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "International world vocab",
+     "detail": "35 min"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "weekday": "Wed",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2026-12-30-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 4 Networks and their effects",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-30-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 5 The effects of using IT",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-30-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 6 ICT applications",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-30-4",
+     "start": "1:15",
+     "end": "1:30",
+     "type": "basketball",
+     "session": "E"
+    },
+    {
+     "id": "2026-12-30-5",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 7 The systems life cycle",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-30-6",
+     "start": "3:15",
+     "end": "4:45",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 8 Safety and security",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-30-7",
+     "start": "4:45",
+     "end": "5:10",
+     "type": "basketball",
+     "session": "D"
+    },
+    {
+     "id": "2026-12-30-10",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 9 Audience",
+     "rating": "R"
+    },
+    {
+     "id": "2026-12-30-11",
+     "start": "9:20",
+     "end": "9:50",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "Reading Q5: one exercise",
+     "detail": "35 min"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "weekday": "Thu",
+   "label": "Day off",
+   "off": true,
+   "note": "Night off: No study, no basketball. See you in 2027.",
+   "blocks": []
+  },
+  {
+   "date": "2027-01-01",
+   "weekday": "Fri",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-01-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Ch 10 Communication",
+     "detail": "Theory answers: points, keywords, no repetition",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-01-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Practical ch 11–13",
+     "detail": "File management, images, layout",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-01-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Practical ch 14–16",
+     "detail": "Styles, proofing, graphs and charts",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-01-4",
+     "start": "1:15",
+     "end": "1:30",
+     "type": "basketball",
+     "session": "E"
+    },
+    {
+     "id": "2027-01-01-5",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Practical ch 17–18",
+     "detail": "Document production, databases",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-01-6",
+     "start": "3:15",
+     "end": "4:45",
+     "type": "chapter",
+     "subject": "ICT",
+     "title": "Practical ch 19–21",
+     "detail": "Presentations, spreadsheets, website authoring",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-01-8",
+     "start": "6:50",
+     "end": "7:35",
+     "type": "basketball",
+     "session": "C"
+    },
+    {
+     "id": "2027-01-01-10",
+     "start": "8:00",
+     "end": "9:30",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 1 Number",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-01-11",
+     "start": "9:35",
+     "end": "10:00",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "Listening Q35–37: one exercise",
+     "detail": "35 min"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-02",
+   "weekday": "Sat",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-02-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 2 Operations with numbers",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-02-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 3 Using number",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-02-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 4 Angles and bearings",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-02-4",
+     "start": "1:15",
+     "end": "1:30",
+     "type": "basketball",
+     "session": "E"
+    },
+    {
+     "id": "2027-01-02-5",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 5 Triangles, quadrilaterals and polygons",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-02-6",
+     "start": "3:10",
+     "end": "3:40",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "Writing: one Q2",
+     "detail": "35 min"
+    },
+    {
+     "id": "2027-01-02-7",
+     "start": "3:45",
+     "end": "4:15",
+     "type": "basketball",
+     "session": "D"
+    },
+    {
+     "id": "2027-01-02-10",
+     "start": "8:15",
+     "end": "9:45",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 6 Indices, standard forms and surds",
+     "rating": "G"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-03",
+   "weekday": "Sun",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-03-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 7 Introduction to algebra",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-03-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 8 Simultaneous linear equations",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-03-5",
+     "start": "4:05",
+     "end": "4:35",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "Everyday activities vocab",
+     "detail": "35 min"
+    },
+    {
+     "id": "2027-01-03-6",
+     "start": "4:45",
+     "end": "6:00",
+     "type": "basketball",
+     "session": "B"
+    },
+    {
+     "id": "2027-01-03-7",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 9 Symmetry, congruency and similarity",
+     "rating": "R"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-04",
+   "weekday": "Mon",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-04-1",
+     "start": "3:40",
+     "end": "5:10",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 10 Pythagoras' theorem",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-04-4",
+     "start": "7:15",
+     "end": "8:45",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 11 Coordinate geometry",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-04-5",
+     "start": "8:55",
+     "end": "10:25",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 12 Mensuration",
+     "rating": "G"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-05",
+   "weekday": "Tue",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-05-1",
+     "start": "3:40",
+     "end": "5:10",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 13 Quadratic expressions",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-05-4",
+     "start": "7:15",
+     "end": "8:45",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 14 Functions 1",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-05-5",
+     "start": "8:55",
+     "end": "10:25",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 15 Trigonometry",
+     "rating": "G"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-06",
+   "weekday": "Wed",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-06-1",
+     "start": "3:40",
+     "end": "5:10",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 16 Circle properties",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-06-4",
+     "start": "7:15",
+     "end": "8:45",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 17 Vectors and transformations",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-06-5",
+     "start": "8:55",
+     "end": "10:25",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 18 Sets",
+     "rating": "A"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-07",
+   "weekday": "Thu",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-07-1",
+     "start": "3:40",
+     "end": "5:10",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 19 Descriptive statistics",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-07-2",
+     "start": "5:15",
+     "end": "6:30",
+     "type": "basketball",
+     "session": "A7"
+    },
+    {
+     "id": "2027-01-07-4",
+     "start": "7:15",
+     "end": "8:45",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 20 Cumulative frequency graphs and linear regression",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-07-5",
+     "start": "8:55",
+     "end": "10:25",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 21 Probability",
+     "rating": "A"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-08",
+   "weekday": "Fri",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-08-1",
+     "start": "3:40",
+     "end": "5:10",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 22 Sequences",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-08-4",
+     "start": "7:15",
+     "end": "8:45",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 23 Functions 2",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-08-5",
+     "start": "8:55",
+     "end": "10:25",
+     "type": "chapter",
+     "subject": "Int Maths",
+     "title": "Ch 24 Modelling",
+     "rating": "G"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-09",
+   "weekday": "Sat",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-09-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Poems 1–3",
+     "detail": "Your Songs of Ourselves order. Per poem: 3 key ideas, 3 quotes with technique + effect",
+     "rating": "R"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-10",
+   "weekday": "Sun",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-10-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Poems 4–6",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-10-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Poems 7–9",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-10-5",
+     "start": "4:05",
+     "end": "4:35",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "Personal and social life vocab",
+     "detail": "35 min"
+    },
+    {
+     "id": "2027-01-10-6",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Poems 10–12",
+     "rating": "R"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-11",
+   "weekday": "Mon",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-11-1",
+     "start": "3:40",
+     "end": "5:10",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Poems 13–15",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-11-4",
+     "start": "7:15",
+     "end": "8:45",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Things Fall Apart: characters",
+     "detail": "Okonkwo + main characters, 6–7 points each with quotes",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-11-5",
+     "start": "8:55",
+     "end": "10:25",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Things Fall Apart: themes",
+     "detail": "Masculinity, tradition vs change, colonialism, religion, fate",
+     "rating": "R"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-12",
+   "weekday": "Tue",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-12-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "FLE",
+     "title": "P1 Q1 comprehension + summary",
+     "detail": "Own words, concise points"
+    },
+    {
+     "id": "2027-01-12-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "FLE",
+     "title": "P1 Q2 writer's effects + Q3 extended response",
+     "detail": "Writer's attitude: short, precise, one quote per point"
+    },
+    {
+     "id": "2027-01-12-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "FLE",
+     "title": "P2 directed writing + composition",
+     "detail": "Dovetail both texts; one descriptive and one narrative plan"
+    },
+    {
+     "id": "2027-01-12-4",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 1 Functions",
+     "detail": "Pemberton coursebook",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-12-5",
+     "start": "3:15",
+     "end": "4:45",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 2 Simultaneous equations and quadratics",
+     "detail": "Pemberton coursebook",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-12-8",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 3 Factors and polynomials",
+     "detail": "Pemberton coursebook",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-12-9",
+     "start": "9:20",
+     "end": "9:50",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "World around us vocab",
+     "detail": "35 min"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-13",
+   "weekday": "Wed",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-13-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 4 Equations, inequalities and graphs",
+     "detail": "Pemberton coursebook",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-13-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 5 Logarithmic and exponential functions",
+     "detail": "Pemberton coursebook",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-13-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 6 Straight-line graphs",
+     "detail": "Pemberton coursebook",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-13-4",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 7 Coordinate geometry of the circle",
+     "detail": "Pemberton coursebook",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-13-5",
+     "start": "3:15",
+     "end": "4:45",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 8 Circular measure",
+     "detail": "Pemberton coursebook",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-13-8",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 9 Trigonometry",
+     "detail": "Pemberton coursebook",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-13-9",
+     "start": "9:20",
+     "end": "9:50",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "World of work vocab",
+     "detail": "35 min"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-14",
+   "weekday": "Thu",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-14-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 10 Permutations and combinations",
+     "detail": "Pemberton coursebook",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-14-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 11 Series",
+     "detail": "Pemberton coursebook",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-14-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 12 Differentiation 1",
+     "detail": "Pemberton coursebook",
+     "rating": "G"
+    },
+    {
+     "id": "2027-01-14-4",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 13 Vectors",
+     "detail": "Pemberton coursebook",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-14-5",
+     "start": "3:15",
+     "end": "4:45",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 14 Differentiation 2",
+     "detail": "Pemberton coursebook",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-14-8",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 15 Integration",
+     "detail": "Pemberton coursebook",
+     "rating": "A"
+    },
+    {
+     "id": "2027-01-14-9",
+     "start": "9:20",
+     "end": "9:50",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "International world vocab",
+     "detail": "35 min"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-15",
+   "weekday": "Fri",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-15-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Add Maths",
+     "title": "Ch 16 Kinematics",
+     "detail": "Pemberton coursebook",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-15-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Midsummer Acts 1–2",
+     "detail": "Key scenes, stagecraft, audience response",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-15-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Midsummer Act 3",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-15-4",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Midsummer Acts 4–5",
+     "detail": "Plus the play-within-a-play and the ending",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-15-5",
+     "start": "3:15",
+     "end": "4:45",
+     "type": "buffer",
+     "subject": "Buffer",
+     "title": "Catch-up",
+     "detail": "Finish any chapter that slipped"
+    },
+    {
+     "id": "2027-01-15-8",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "buffer",
+     "subject": "Buffer",
+     "title": "Catch-up",
+     "detail": "Finish any chapter that slipped"
+    },
+    {
+     "id": "2027-01-15-9",
+     "start": "9:20",
+     "end": "9:50",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "Reading Q5: one exercise",
+     "detail": "35 min"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-16",
+   "weekday": "Sat",
+   "label": "Past papers start",
+   "off": true,
+   "note": "Past papers from here: Every chapter is locked. From today: full timed papers, mark, log errors, fix them.",
+   "blocks": []
+  }
+ ]
+}

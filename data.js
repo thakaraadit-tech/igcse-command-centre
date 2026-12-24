@@ -169,7 +169,7 @@ window.OFFICIAL = {
 
 /* What each paper tests, from the Cambridge syllabuses.
    t: topic id prefixes, most useful first. not: ids to leave out. cards: built-in card numbers (leave out for all, [] for none).
-   note, tips and kit print on that paper's cram sheet. */
+   note, tips and kit are reminders for that paper. */
 (function(){
 const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const DOC = 'Save often, with the exact file names the paper asks for.', SHOT = 'Print or screenshot evidence exactly where the paper says.';

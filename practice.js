@@ -1,4 +1,4 @@
-/* Timer engine, paper room, flashcards, focus timer and writing room. */
+/* Timer engine, paper room, flashcards and focus timer. */
 (() => {
   const { $, $$, esc } = A, st = A.state;
 
@@ -25,12 +25,12 @@
   const attemptsFor = key => Object.entries(st.attempts).filter(([, a]) => a.paper === key).map(([id, a]) => ({ id, ...a })).sort((a, b) => b.at - a.at);
   A.render.papers = arg => {
     if (arg && A.SUB[arg]) pr.sub = arg;
-    const t = T.get(), live = t && t.type === 'paper' && !t.exam ? t : null;
+    const t = T.get(), live = t && t.type === 'paper' ? t : null;
     const subs = A.S.filter(s => !pr.sub || s.id === pr.sub);
     const allAt = Object.values(st.attempts).filter(a => a.max > 0), avg = allAt.length ? Math.round(allAt.reduce((x, a) => x + a.score / a.max, 0) / allAt.length * 100) : null, top = allAt.filter(a => A.attemptGrade(a)?.g === 'A').length;
     $('#papers-root').innerHTML = `<div class="phead"><div><h1>Papers</h1><p class="sub">Sit a past paper under real exam timing, then log your score and the marks you dropped. Open the paper itself in another tab.</p></div>
-      <div class="row"><a class="btn" href="#exam">Exam mode</a><select id="pr-sub" aria-label="Subject">${A.subjOptions(pr.sub, 'All subjects')}</select></div></div>
-      ${live ? examPanel(live) : ''}${t?.exam ? '<div class="tile note-tile"><div class="row" style="margin:0"><b class="grow">You’re in the middle of a paper.</b><a class="btn primary" href="#exam">Back to it</a></div></div>' : ''}
+      <div class="row"><select id="pr-sub" aria-label="Subject">${A.subjOptions(pr.sub, 'All subjects')}</select></div></div>
+      ${live ? examPanel(live) : ''}
       ${board(allAt, avg, top)}
       ${subs.map(s => `<section class="psub"><div class="sec-h" style="--c:${s.color}"><i></i><h2>${esc(s.name)}</h2><span class="sub">${esc(s.code)}</span><span class="grow"></span><a class="lnk" href="#insights/grades-${s.id}">Grade planner</a>${pr.sub ? '' : `<a class="lnk" href="${esc(window.OFFICIAL[s.id])}" target="_blank" rel="noopener">Official past papers ↗</a>`}</div>
         <div class="pgrid">${s.papers.map(p => paperCard({ ...p, sub: s.id, key: s.id + '-' + p.p })).join('')}</div></section>`).join('')}
@@ -59,7 +59,7 @@
       <div class="pc-top"><div><div class="sub">${esc(A.SUB[p.sub].code + '/' + p.p)}</div><div class="pt">${esc(p.name)}</div></div>
         ${best === null ? '' : `<div class="pc-best" data-tip="Best of ${at.length}|${at.length} ${at.length === 1 ? 'attempt' : 'attempts'}"><b>${best}%</b><small>best</small></div>`}</div>
       <div class="kv"><span class="when">${esc(A.fmtDate(p.date))}${dl >= 0 ? `, ${dl === 0 ? 'today' : dl === 1 ? 'tomorrow' : `in ${dl} days`}` : ''}</span><span>${p.dur} min, ${p.marks} marks</span></div>
-      <div class="row"><button data-start="${p.key}" aria-label="Choose a past paper for ${esc(A.paperName(p))}">Start</button><button class="lnk" data-log="${p.key}">Log a score</button><a class="lnk" href="#cram/${p.key}">Cram sheet</a></div></article>`;
+      <div class="row"><button data-start="${p.key}" aria-label="Choose a past paper for ${esc(A.paperName(p))}">Start</button><button class="lnk" data-log="${p.key}">Log a score</button></div></article>`;
   }
   function examPanel(t) {
     const rem = T.remaining(t), over = rem < 0, pct = Math.min(1, T.elapsed(t) / t.dur);
@@ -81,9 +81,9 @@
       A.openModal('Start ' + A.paperName(p), `<p>${esc(p.name)}, ${p.dur} minutes, ${p.marks} marks</p>
         <label for="ps-series">Which past paper are you sitting?</label><input id="ps-series" placeholder="e.g. Oct/Nov 2023 variant 2" value="${esc(x?.name || '')}">
         <label for="ps-dur">Time allowed (minutes)</label><input id="ps-dur" type="number" min="5" max="300" value="${p.dur}">
-        <p class="note">${x?.old ? 'This sitting used an older format, so set the time printed on its front page. ' : ''}Have the paper open before you start. The timer keeps running if you switch tabs or reload.${ser && A.canSit(key, ser) ? ' You’ll go through it question by question, then mark it.' : ''}${A.setting('exam', null)?.phase === 'mark' ? ' <b>You haven’t finished marking your last paper. Starting this one drops it.</b>' : ''}</p>
+        <p class="note">${x?.old ? 'This sitting used an older format, so set the time printed on its front page. ' : ''}Have the paper open before you start. The timer keeps running if you switch tabs or reload.</p>
         <div class="row"><button class="primary" id="ps-go">Start the clock</button></div>`);
-      $('#ps-go').onclick = () => { T.start({ type: 'paper', paper: key, sub: p.sub, label: A.paperName(p) + ' ' + p.name, series: $('#ps-series').value.trim(), ...(ser && $('#ps-series').value.trim() === x.name ? { ser } : {}), dur: (+$('#ps-dur').value || p.dur) * 60 }); const ex = T.get(); A.closeModal(); A.markActive(); if (ex.ser && A.canSit(key, ex.ser)) { T.set({ ...ex, exam: 1 }); A.examBegin(`${key}-${ex.ser}`, ex.dur); } else { A.go('papers'); scrollTo(0, 0); } };
+      $('#ps-go').onclick = () => { T.start({ type: 'paper', paper: key, sub: p.sub, label: A.paperName(p) + ' ' + p.name, series: $('#ps-series').value.trim(), ...(ser && $('#ps-series').value.trim() === x.name ? { ser } : {}), dur: (+$('#ps-dur').value || p.dur) * 60 }); A.closeModal(); A.markActive(); A.go('papers'); scrollTo(0, 0); };
     });
   };
   A.logScore = (key, fromTimer, pre = {}) => {
@@ -158,7 +158,7 @@
     }
     return { ease, ivl, reps, lapses, due, last: Date.now() };
   };
-  /* one answer on one card, from a review or a study session */
+  /* one answer on one card, from a review */
   A.gradeCard = (c, g) => {
     if (isNew(c)) { const ns = { ...A.setting('newSeen', {}) }; ns[A.today()] = (ns[A.today()] || 0) + 1; Object.keys(ns).forEach(d => d < A.addDays(A.today(), -7) && delete ns[d]); A.setSetting('newSeen', ns); }
     A.put('cards', c.id, { ...(st.cards[c.id] || {}), ...nextState(c, g) }); A.markActive();
@@ -300,7 +300,6 @@
       } else { fo.mode = 'focus'; if (A.setting('voice', 1) == 1) A.speak('Break over. Back to it.', 'en-GB'); }
       T.stop(); if (A.view === 'focus') A.render.focus();
     } else if (t.type === 'paper') { if (A.setting('voice', 1) == 1) A.speak('Time is up. Pens down.', 'en-GB'); if (A.view === 'papers') A.render.papers(); }
-    else if (t.type === 'write') { if (A.setting('voice', 1) == 1) A.speak('Time is up.', 'en-GB'); }
   };
   $('#focus-root').addEventListener('click', e => {
     const m = e.target.closest('#f-mode [data-m]'); if (m) { fo.mode = m.dataset.m; A.render.focus(); }
@@ -320,70 +319,4 @@
   });
   $('#focus-root').addEventListener('change', e => { if (e.target.id === 'f-sub') fo.sub = e.target.value; if (e.target.id === 'f-what') fo.what = e.target.value; });
 
-  /* ---------- writing room (timed writing, self-assessed) ---------- */
-  const WT = {
-    fle_comp: { name: 'English composition (Paper 2 Section B)', sub: 'fle', mins: 45, words: [350, 450], prompts: ['Write a description of a market as it closes for the day.', 'Write a story that begins with the sound of a door closing somewhere in an empty house.', 'Describe a place you knew well as a child, now and as you remember it.', 'Write a story called “The Last Train”.', 'Describe a crowded place just before a storm.'],
-      checks: ['Clear structure with a deliberate opening and ending', 'Ideas developed, not just listed', 'Precise vocabulary chosen for effect', 'Varied sentence structures and openings', 'Paragraphs used well', 'Accurate spelling, punctuation and grammar'] },
-    fle_dw: { name: 'English directed writing (Paper 2 Section A)', sub: 'fle', mins: 45, words: [250, 350], prompts: ['Write a speech for your school assembly arguing for or against banning phones during the school day, using ideas from two texts you have read on the topic.', 'Write a letter to your local council about whether a park should be turned into a car park, evaluating views from two articles.', 'Write an article for a school magazine about whether homework should be abolished, using and evaluating ideas from two texts.'],
-      checks: ['Uses ideas from both texts', 'Evaluates the ideas, not just repeats them', 'Right form, audience and register', 'Clear line of argument', 'Opening and conclusion fit the form', 'Accurate spelling, punctuation and grammar'] },
-    lit_poem: { name: 'Literature poetry essay (Paper 1)', sub: 'lit', mins: 45, words: [500, 800], prompts: ['How does the poet vividly convey feelings about a place in one poem you have studied?', 'Explore the ways in which a poet you have studied presents memory.', 'In what ways does a poem you have studied make loss so moving?'],
-      checks: ['Answers the exact question in every paragraph', 'Short, well-chosen quotations', 'Analyses language, form and structure, not just content', 'Explores effects on the reader', 'Shows personal, sensitive response', 'Clear conclusion'] },
-    lit_drama: { name: 'Literature drama essay (Midsummer, Paper 3)', sub: 'lit', mins: 45, words: [500, 800], prompts: ['How does Shakespeare make the quarrel between the lovers in the woods so entertaining?', 'Explore how Shakespeare presents Bottom.', 'To what extent does Shakespeare present love as foolish in A Midsummer Night’s Dream?', 'How does Shakespeare make the play’s ending so satisfying?'],
-      checks: ['Answers the question throughout', 'Precise references and quotations', 'Comments on dramatic methods (staging, dramatic irony, verse and prose)', 'Explores Shakespeare’s purposes and audience response', 'Well-structured argument', 'Clear conclusion'] },
-    spa_w: { name: 'Spanish writing (Paper 4 longer task)', sub: 'spa', mins: 30, words: [130, 140], prompts: ['Escribe un correo a un amigo sobre tus últimas vacaciones. Menciona adónde fuiste, qué hiciste, qué te gustó y adónde irás el año que viene.', 'Escribe un artículo sobre tu instituto: describe un día típico, una actividad que hiciste recientemente, tu opinión y tus planes para el futuro.', 'Escribe sobre el medio ambiente en tu ciudad: los problemas, lo que hiciste para ayudar y lo que se debería hacer.'],
-      checks: ['Covered every bullet point of the task', 'Past, present and future tenses', 'Opinions with reasons', 'Connectives to link ideas', 'Within the word count', 'Checked accents and agreements'] }
-  };
-  const wr = { type: 'fle_comp', prompt: '' };
-  const DKEY = 'igcse-cc:draft';
-  const words = s => (s.trim().match(/\S+/g) || []).length;
-  A.render.write = () => {
-    const live = T.get()?.type === 'write' ? T.get() : null;
-    const draft = (() => { try { return JSON.parse(localStorage.getItem(DKEY) || 'null'); } catch { return null; } })();
-    if (draft) { wr.type = draft.type; wr.prompt = draft.prompt; }
-    const w = WT[wr.type];
-    const essays = Object.entries(st.essays).map(([id, e]) => ({ id, ...e })).sort((a, b) => b.at - a.at);
-    $('#write-root').innerHTML = `<h1>Writing room</h1><p class="sub">Timed writing with a word counter and a self-check against what examiners reward. Your drafts save as you type.</p>
-      <div class="card wstage tint" data-hue="${A.SUB[w.sub].id}"><div class="two"><div><label for="w-type">Type</label><select id="w-type" ${draft ? 'disabled' : ''}>${Object.entries(WT).map(([k, v]) => `<option value="${k}" ${k === wr.type ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div>
-        <div><label for="w-prompt">Question</label><select id="w-prompt" ${draft ? 'disabled' : ''}>${w.prompts.map(p => `<option ${p === wr.prompt ? 'selected' : ''}>${esc(p)}</option>`).join('')}<option value="__own" ${wr.prompt && !w.prompts.includes(wr.prompt) ? 'selected' : ''}>My own question…</option></select></div></div>
-        <input id="w-own" placeholder="Type or paste your question" value="${esc(wr.prompt && !w.prompts.includes(wr.prompt) ? wr.prompt : '')}" ${wr.prompt && !w.prompts.includes(wr.prompt) ? '' : 'hidden'} style="margin-top:12px">
-        <div class="qtext" id="w-q">${esc(wr.prompt || w.prompts[0])}</div>
-        <div class="wbar"><span class="wfig"><span id="w-count">${draft ? words(draft.text) : 0}</span>words, aim for ${w.words[0]}–${w.words[1]}</span><span class="wfig"><b id="w-time">${live ? A.mmss(T.remaining(live)) : w.mins + ':00'}</b>left</span><span style="flex:1"></span>
-          ${draft ? '' : `<button class="primary" id="w-start">Start ${w.mins} min</button>`}</div><div class="wprog" aria-hidden="true"><i id="w-prog" style="width:${draft ? Math.min(100, words(draft.text) / w.words[0] * 100) : 0}%"></i></div></div>
-      <div class="card wpaper">
-        <textarea id="w-text" class="essay" placeholder="${draft ? '' : 'Press Start, then write here.'}" ${draft ? '' : 'disabled'} spellcheck="${wr.type === 'spa_w' ? 'false' : 'true'}" lang="${wr.type === 'spa_w' ? 'es' : 'en'}">${esc(draft?.text || '')}</textarea>
-        ${draft ? '<div class="row"><button class="primary" id="w-finish">Finish and check it</button><button class="ghost" id="w-discard">Discard draft</button></div>' : ''}</div>
-      <div class="card"><h2>Past pieces</h2>${essays.length ? essays.map(e => `<details class="essayrow"><summary>${A.chip(WT[e.type]?.sub || 'fle')} <b>${esc(A.fmtDate(A.ymd(new Date(e.at))))}</b>, ${esc(WT[e.type]?.name || '')}, ${e.words} words, self-check ${e.score}/${e.of}${e.level ? ', level ' + esc(e.level) : ''}</summary><p class="sub">${esc(e.prompt)}</p><div class="ans">${esc(e.text)}</div><div class="row"><button class="small" data-delessay="${esc(e.id)}">Delete</button></div></details>`).join('') : '<p class="sub">Nothing saved yet.</p>'}</div>`;
-  };
-  A.tickWrite = () => { const t = T.get(); if (t?.type === 'write' && $('#w-time')) { const r = T.remaining(t); $('#w-time').textContent = (r < 0 ? '+' : '') + A.mmss(Math.abs(r)); $('#w-time').classList.toggle('over', r < 0); } };
-  $('#write-root').addEventListener('change', e => {
-    if (e.target.id === 'w-type') { wr.type = e.target.value; wr.prompt = ''; A.render.write(); }
-    if (e.target.id === 'w-prompt') { if (e.target.value === '__own') { $('#w-own').hidden = false; $('#w-own').focus(); } else { wr.prompt = e.target.value; $('#w-own').hidden = true; $('#w-q').textContent = wr.prompt; } }
-  });
-  $('#write-root').addEventListener('input', e => {
-    if (e.target.id === 'w-own') { wr.prompt = e.target.value; $('#w-q').textContent = wr.prompt; }
-    if (e.target.id === 'w-text') { const n = words(e.target.value); $('#w-count').textContent = n; $('#w-prog').style.width = Math.min(100, n / WT[wr.type].words[0] * 100) + '%'; const d = JSON.parse(localStorage.getItem(DKEY) || 'null'); if (d) { d.text = e.target.value; localStorage.setItem(DKEY, JSON.stringify(d)); } }
-  });
-  $('#write-root').addEventListener('click', e => {
-    if (e.target.id === 'w-start') {
-      const w = WT[wr.type]; const prompt = wr.prompt || w.prompts[0]; if (!prompt.trim()) { A.toast('Add a question first'); return; }
-      A.confirmReplaceTimer(() => { localStorage.setItem(DKEY, JSON.stringify({ type: wr.type, prompt, text: '', at: Date.now() })); wr.prompt = prompt; T.start({ type: 'write', label: w.name.split('(')[0].trim(), dur: w.mins * 60 }); A.render.write(); $('#w-text').focus(); });
-    }
-    if (e.target.id === 'w-discard') { A.openModal('Discard this draft?', '<p>The text you wrote is deleted.</p><div class="row"><button class="red" id="wd-yes">Discard</button><button id="wd-no">Keep writing</button></div>'); $('#wd-yes').onclick = () => { localStorage.removeItem(DKEY); if (T.get()?.type === 'write') T.stop(); A.closeModal(); A.render.write(); }; $('#wd-no').onclick = A.closeModal; }
-    if (e.target.id === 'w-finish') {
-      const d = JSON.parse(localStorage.getItem(DKEY)), w = WT[d.type], t = T.get(), mins = t?.type === 'write' ? Math.round(T.elapsed(t) / 60) : null;
-      const n = words(d.text), sp = d.type === 'spa_w' ? A.analyseSpanish(d.text) : null;
-      A.openModal('Check your writing', `<p><b>${n} words</b> (target ${w.words[0]}–${w.words[1]})${mins !== null ? ` in ${mins} minutes` : ''}. ${n < w.words[0] ? 'That’s short of the target.' : n > w.words[1] * 1.15 ? 'That’s well over the target, which can cost accuracy marks.' : 'Good length.'}</p>
-        ${sp ? `<div class="ans">Tenses spotted: ${esc(sp.tenses.join(', ') || 'none')}\nConnectives: ${esc(sp.conn.join(', ') || 'none')}\nOpinion phrases: ${esc(sp.ops.join(', ') || 'none')}</div>` : ''}
-        <p class="sub" style="margin-top:12px">Reread your piece, then tick what it really does:</p>
-        ${w.checks.map((c, i) => `<label class="chk"><input type="checkbox" data-ck="${i}"> ${esc(c)}</label>`).join('')}
-        <label for="wf-level">Your honest overall level (1 lowest, 6 highest)</label><select id="wf-level"><option value="">Not sure</option>${[1, 2, 3, 4, 5, 6].map(l => `<option>${l}</option>`).join('')}</select>
-        <div class="row"><button class="primary" id="wf-save">Save it</button></div>`);
-      $('#wf-save').onclick = () => {
-        const score = $$('#mb [data-ck]').filter(x => x.checked).length;
-        A.put('essays', A.uid(), { type: d.type, prompt: d.prompt, text: d.text, words: n, mins, score, of: w.checks.length, level: $('#wf-level').value, at: Date.now() });
-        localStorage.removeItem(DKEY); if (T.get()?.type === 'write') T.stop(); A.markActive(); A.closeModal(); A.render.write(); A.toast('Saved');
-      };
-    }
-    const de = e.target.closest('[data-delessay]'); if (de) { A.del('essays', de.dataset.delessay); A.render.write(); }
-  });
 })();

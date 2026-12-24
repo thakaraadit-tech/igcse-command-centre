@@ -11,7 +11,7 @@
     A.subjButtons('#s-subjects', syl.sub, s => Math.round(A.readiness(s.id) * 100) + '%');
     const bar = $('#s-subjects'), cur = bar.querySelector('.on'); if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - bar.offsetLeft - 16;
     const s = A.SUB[syl.sub], c = A.ragCounts(s.id), n = s.topics.length, np = A.nextPaper(s.id), r = A.readiness(s.id);
-    const prose = s.id === 'lit' ? `<div class="prose"><label for="s-prose">Your prose set text</label><select id="s-prose">${'<option value="">Choose your prose text</option>' + s.proseOptions.map(o => `<option ${A.setting('prose') === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : '';
+    const prose = s.id === 'lit' ? `<div class="prose"><label for="s-prose">Your prose set text</label><select id="s-prose">${s.proseOptions.map(o => `<option ${A.novel() === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : '';
     const mc = {}; A.openMistakes(s.id).forEach(m => mc[m.topic] = (mc[m.topic] || 0) + 1);
     const allGroups = [...new Set(s.topics.map(t => t.group))];
     $('#s-head').innerHTML = `<div class="tile subj tint" style="--c:${s.color}" data-hue="${s.id}">
@@ -23,11 +23,11 @@
       <div class="subj-map"><p class="sub">One square per topic</p>
         <div class="heat">${allGroups.map(g => `<div class="hg">${s.topics.filter(t => t.group === g).map(t => `<a href="#" class="hc ${A.rating(t.id) || 'u'} ${mc[t.id] ? 'm' : ''}" data-jump="${t.id}" data-tip="${esc(t.name)}|${esc(g.replace(/^[\d-]+\s*/, ''))}, ${RL[A.rating(t.id)].toLowerCase()}${mc[t.id] ? ', ' + mc[t.id] + ' open mistakes' : ''}" aria-label="${esc(t.name + ', ' + RL[A.rating(t.id)])}"></a>`).join('')}</div>`).join('')}</div>
         <div class="links"><a href="#subject/${s.id}">${esc(s.name)} overview</a><a href="#insights/grades-${s.id}">Grade planner</a>${A.links(s.id)}<a href="#cards/${s.id}">Flashcards</a></div></div></div>
-      ${s.alert ? `<div class="alert">${esc(s.alert)}</div>` : ''}${prose}`;
+      ${s.alert ? `<div class="alert">${esc(s.alert)}</div>` : ''}${prose}${A.lockList?.(s.id) || ''}`;
     const q = syl.q.toLowerCase();
     const list = s.topics.filter(t => (syl.f === 'all' || (A.rating(t.id) || 'none') === syl.f) && (!q || (t.name + ' ' + t.group).toLowerCase().includes(q)));
     const groups = [...new Set(list.map(t => t.group))];
-    const proseName = s.id === 'lit' && A.setting('prose') ? ' (' + A.setting('prose') + ')' : '';
+    const proseName = s.id === 'lit' ? ' (' + A.novel() + ')' : '';
     const filtering = syl.f !== 'all' || !!q;
     $('#s-expand').textContent = syl.open.size >= allGroups.length ? 'Close all chapters' : 'Open all chapters';
     $('#s-list').innerHTML = groups.length ? groups.map(g => {
@@ -45,7 +45,7 @@
   };
   function topicRow(t, nm) {
     const nq = A.topicQuestions(t.id).length, r = A.rating(t.id), link = A.safeUrl(st.ratings[t.id]?.link);
-    return `<div class="topic" data-t="${t.id}"><div class="tn"><a href="#topic/${t.id}">${esc(t.name)}</a>${nm ? ` <a class="pill-s warn" href="#mistakes" data-mt="${t.id}">${nm} open ${nm === 1 ? 'mistake' : 'mistakes'}</a>` : ''}${nq ? ` <a class="lnk" href="#questions/${t.id}">${nq} ${nq === 1 ? 'question' : 'questions'}</a>` : ''}</div>
+    return `<div class="topic" data-t="${t.id}"><div class="tn"><a href="#topic/${t.id}">${esc(t.name)}</a>${A.topicLocked?.(t.id) ? ' <span class="pill-s ok">Locked</span>' : ''}${nm ? ` <a class="pill-s warn" href="#mistakes" data-mt="${t.id}">${nm} open ${nm === 1 ? 'mistake' : 'mistakes'}</a>` : ''}${nq ? ` <a class="lnk" href="#questions/${t.id}">${nq} ${nq === 1 ? 'question' : 'questions'}</a>` : ''}</div>
       <div class="rag" role="group" aria-label="Rating for ${esc(t.name)}">${['r', 'a', 'g'].map(x => `<button class="${x} ${r === x ? 'on' : ''}" data-r="${x}" aria-pressed="${r === x}" data-tip="${RL[x]}|${{ r: 'Don’t know it yet', a: 'Getting there', g: 'Confident' }[x]}"><i></i><span>${RL[x]}</span></button>`).join('')}</div>
       <div class="tact">${link ? `<a class="iconbtn" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open your notes" data-tip="Your notes|Opens in a new tab">${A.icon('link', A.ICON_HUE.plan, 18)}</a>` : ''}<button class="iconbtn" data-link aria-label="${link ? 'Edit your notes link' : 'Add a notes link'}" data-tip="${link ? 'Edit notes link' : 'Add a notes link'}">${A.icon(link ? 'write' : 'link', '', 18)}</button><button class="iconbtn" data-addm aria-label="Log a mistake on this topic" data-tip="Log a mistake|On this topic">${A.icon('plus', '', 18)}</button></div></div>`;
   }

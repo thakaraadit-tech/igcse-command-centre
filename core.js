@@ -66,7 +66,7 @@ const A = window.A = { render: {} };
   A.paperName = p => `${A.SUB[p.sub].name} ${A.SUB[p.sub].code}/${p.p}`;
 
   /* ---------- storage (this browser only) ---------- */
-  const COLS = A.COLS = ['ratings', 'mistakes', 'days', 'plans', 'work', 'settings', 'attempts', 'cards', 'sessions', 'speaking', 'essays', 'qs', 'bank'];
+  const COLS = A.COLS = ['ratings', 'mistakes', 'days', 'plans', 'work', 'settings', 'attempts', 'cards', 'sessions', 'speaking', 'essays', 'qs', 'bank', 'hoops'];
   const st = A.state = {};
   const KEY = c => 'igcse-cc:' + c;
   COLS.forEach(c => { try { st[c] = JSON.parse(localStorage.getItem(KEY(c)) || '{}'); } catch { st[c] = {}; } });
@@ -76,6 +76,7 @@ const A = window.A = { render: {} };
   A.del = (c, id) => { delete st[c][id]; flush(c); A.dirty(); };
   A.replaceAll = data => { COLS.forEach(c => { st[c] = (data && typeof data[c] === 'object' && data[c]) || {}; flush(c); }); A.dirty(); };
   A.setting = (k, d) => st.settings[k]?.v ?? d;
+  A.novel = () => A.setting('prose') || 'Things Fall Apart';
   A.setSetting = (k, v) => A.put('settings', k, { v });
   A.dirty = () => { A._sched = null; };
   addEventListener('storage', e => { if (e.key?.startsWith('igcse-cc:')) { const c = e.key.slice(9); try { st[c] = JSON.parse(e.newValue || '{}'); } catch {} A.dirty(); A.route(); } });
@@ -135,16 +136,18 @@ const A = window.A = { render: {} };
     // a topic is due by the next paper that tests it; topics no paper tests (speaking) go by the subject's next paper
     const bySub = {}; A.PAPERS.forEach(p => (bySub[p.sub] = bySub[p.sub] || []).push(p));
     const dueBy = (tid, d) => (A.topicPapers[tid] || bySub[A.TOPIC[tid].sub]).find(p => p.date > d)?.date;
+    // chapters in the lock plan have their own blocks, so their topics aren't planned again
+    if (A.lock) Object.keys(A.lock.topic).forEach(t => { if (!need[t]) return; delete need[t]; });
     const wanted = Object.keys(need).filter(t => dueBy(t, A.addDays(td, -1))).length;
     // each paper gets two timed sittings: one 8 to 14 days before, one 2 to 6 days before
     const WIN = [[14, 8], [6, 2]], winOf = (p, d) => { const n = A.daysBetween(d, p.date); return WIN.findIndex(([a, b]) => n <= a && n >= b); };
     const sat = new Set();
     Object.values(st.attempts).forEach(a => { const p = A.PAPER[a.paper]; if (!p || !a.at) return; const w = winOf(p, A.ymd(new Date(a.at))); if (w >= 0) sat.add(p.key + w); });
     const open = {}; A.openMistakes().forEach(m => { open[m.sub] = (open[m.sub] || 0) + 1; });
-    const redone = {}, credit = {}, rank = {}; // rank: red, then unrated, then amber, mixed within each
+    const redone = {}, extra = {}, credit = {}, rank = {}; // rank: red, then unrated, then amber, mixed within each
     S.forEach(s => s.topics.forEach(t => rank[t.id] = ord[A.rating(t.id)] * 4 + A.hash(t.id)));
     // today's plan is frozen once made so ticking items doesn't reshuffle it
-    const frozen = st.plans[td]?.items, frozenDone = new Set(st.plans[td]?.done || []);
+    const frozen = !A.lockDay?.(td) && st.plans[td]?.items, frozenDone = new Set(st.plans[td]?.done || []);
     if (frozen) frozen.forEach(it => {
       if (it.kind === 'paper' && A.PAPER[it.paper]) { const w = winOf(A.PAPER[it.paper], td); if (w >= 0) sat.add(it.paper + w); }
       if (it.kind === 'redo') redone[it.sub] = (redone[it.sub] || 0) + 1;
@@ -152,10 +155,11 @@ const A = window.A = { render: {} };
     });
     for (let d = td; d <= A.SEASON_END; d = A.addDays(d, 1)) {
       if (d === td && frozen) { out[d] = frozen; continue; }
-      const items = [];
+      if (A.lockDay?.(d)) { out[d] = A.lockItems(d); continue; }
+      const items = [], papersOnly = A.lock && d >= A.lock.papersFrom;
       const exams = A.PAPERS.filter(p => p.date === d), tmr = A.PAPERS.filter(p => p.date === A.addDays(d, 1));
       exams.forEach(p => items.push({ k: 'exam-' + p.key, sub: p.sub, kind: 'exam', paper: p.key, text: `Sit ${A.paperName(p)} ${p.name}${p.s ? ' (' + p.s + ')' : ''}`, mins: 0 }));
-      tmr.forEach(p => items.push({ k: 'eve-' + p.key, sub: p.sub, kind: 'eve', paper: p.key, text: `Exam-eve review for tomorrow’s ${A.paperName(p)}: cram sheet, formulas, open mistakes`, mins: 60 }));
+      tmr.forEach(p => items.push({ k: 'eve-' + p.key, sub: p.sub, kind: 'eve', paper: p.key, text: `Exam-eve review for tomorrow’s ${A.paperName(p)}: formulas and open mistakes`, mins: 60 }));
       let cap = A.daySlots(d);
       if (exams.length) cap = Math.min(cap, 1);
       cap = Math.max(0, cap - tmr.length);
@@ -175,10 +179,19 @@ const A = window.A = { render: {} };
           .sort((a, b) => (redone[a] || 0) - (redone[b] || 0) || A.nextPaper(a, A.addDays(d, 1)).date.localeCompare(A.nextPaper(b, A.addDays(d, 1)).date))[0];
         if (s) { redone[s] = (redone[s] || 0) + 1; cap--; items.push({ k: 'redo-' + d, sub: s, kind: 'redo', text: `Redo your open ${A.SUB[s].name} mistakes`, mins: 30 }); }
       }
+      // after the lock plan it is past papers only: the paper sat least so far, then the one coming soonest
+      if (papersOnly) {
+        const subs = new Set(items.map(i => i.sub));
+        while (cap > 0) {
+          const p = A.PAPERS.filter(x => x.date > d && !subs.has(x.sub)).sort((a, b) => (extra[a.key] || 0) - (extra[b.key] || 0) || a.date.localeCompare(b.date))[0]; if (!p) break;
+          extra[p.key] = (extra[p.key] || 0) + 1; subs.add(p.sub); cap = Math.max(0, cap - (p.dur > 75 ? 2 : 1));
+          items.push({ k: 'paper-' + p.key + '-' + d, sub: p.sub, kind: 'paper', paper: p.key, text: `Timed past paper: ${A.paperName(p)} ${p.name}`, mins: p.dur });
+        }
+      }
       // topics: every subject earns time from how much is left and how soon its papers are, so none waits until the last week
       const used = {}, by = {};
       if (cap > 0) S.forEach(s => { const m = {}; s.topics.forEach(t => { if (need[t.id]) { const u = dueBy(t.id, d); if (u) (m[u] = m[u] || []).push(t.id); } }); by[s.id] = m; });
-      while (cap > 0) {
+      while (cap > 0 && !papersOnly) {
         const cand = [];
         S.forEach(s => {
           if ((used[s.id] || 0) >= 2) return;
@@ -213,7 +226,7 @@ const A = window.A = { render: {} };
     return out;
   };
   A.planFor = day => A.schedule()[day] || [];
-  A.freezeToday = () => { const td = A.today(); if (!st.plans[td]?.items && A.daySlots(td) >= 0) { const items = A.schedule()[td] || []; st.plans[td] = { items, done: [] }; try { localStorage.setItem(KEY('plans'), JSON.stringify(st.plans)); } catch {} A.dirty(); } };
+  A.freezeToday = () => { const td = A.today(); if (!A.lockDay?.(td) && !st.plans[td]?.items && A.daySlots(td) >= 0) { const items = A.schedule()[td] || []; st.plans[td] = { items, done: [] }; try { localStorage.setItem(KEY('plans'), JSON.stringify(st.plans)); } catch {} A.dirty(); } };
   A.toggleItem = (day, it) => {
     const p = st.plans[day] || { items: A.planFor(day), done: [] };
     const done = new Set(p.done || []); const on = !done.has(it.k);
@@ -223,15 +236,15 @@ const A = window.A = { render: {} };
     if (on) A.markActive();
     return on;
   };
-  A.replanToday = () => { const td = A.today(); const p = st.plans[td]; const done = new Set(p?.done || []); const keep = (p?.items || []).filter(x => done.has(x.k)); delete st.plans[td]; A.dirty(); const fresh = A.schedule()[td].filter(x => !keep.some(k => k.k === x.k)); A.put('plans', td, { items: [...keep, ...fresh], done: [...done] }); };
+  A.replanToday = () => { const td = A.today(); if (A.lockDay?.(td)) return; const p = st.plans[td]; const done = new Set(p?.done || []); const keep = (p?.items || []).filter(x => done.has(x.k)); delete st.plans[td]; A.dirty(); const fresh = A.schedule()[td].filter(x => !keep.some(k => k.k === x.k)); A.put('plans', td, { items: [...keep, ...fresh], done: [...done] }); };
 
   /* ---------- modal ---------- */
   A.openModal = (title, html, wide) => { const d = $('#modal'); $('#mt').textContent = title; $('#mb').innerHTML = html; d.classList.toggle('wide', !!wide); if (!d.open) d.showModal(); };
   A.closeModal = () => { const d = $('#modal'); if (d.open) d.close(); };
 
   /* ---------- router ---------- */
-  A.PRACTISE = ['session', 'questions', 'exam', 'papers', 'cards', 'mistakes', 'speak', 'write', 'cram'];
-  A.VIEWS = ['home', 'plan', 'syllabus', 'subject', 'topic', 'session', 'exam', 'mistakes', 'papers', 'questions', 'cards', 'focus', 'speak', 'write', 'insights', 'cram', 'settings'];
+  A.PRACTISE = ['chapters', 'questions', 'papers', 'cards', 'mistakes', 'gains', 'speak'];
+  A.VIEWS = ['home', 'plan', 'syllabus', 'subject', 'topic', 'gains', 'mistakes', 'papers', 'questions', 'chapters', 'cards', 'focus', 'speak', 'insights', 'settings'];
   A.view = 'home';
   A.route = () => {
     const [v0, arg] = decodeURIComponent(location.hash.slice(1)).split('/');

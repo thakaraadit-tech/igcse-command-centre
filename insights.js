@@ -1,4 +1,4 @@
-/* Insights (heatmap and stats) and the exam-eve cram sheet. */
+/* Insights: heatmap and stats. */
 (() => {
   const { $, $$, esc } = A, st = A.state;
   const RC = { r: 'var(--r)', a: 'var(--a)', g: 'var(--g)', '': 'transparent' };
@@ -46,7 +46,7 @@
     const sess = Object.values(st.sessions), att = Object.values(st.attempts).filter(a => a.max > 0).sort((a, b) => a.at - b.at);
     const td = A.today(), days = [...Array(14)].map((_, i) => A.addDays(td, i - 13));
     const total = sum(sess, s => s.mins), week = sum(sess.filter(s => s.day > A.addDays(td, -7)), s => s.mins), today = sum(sess.filter(s => s.day === td), s => s.mins);
-    const items = A.planFor(td), done = (st.plans[td]?.done || []).length;
+    const items = A.planFor(td), done = items.filter(i => (st.plans[td]?.done || []).includes(i.k)).length;
     const revToday = Object.values(st.cards).filter(c => c.last && A.ymd(new Date(c.last)) === td).length, goalCards = Math.max(10, Math.min(40, A.setting('newPerDay', 20)));
     const goalMin = Math.max(60, (A.daySlots ? A.daySlots(td) : 3) * 45);
     /* today's three goals, each as a ring */
@@ -71,6 +71,7 @@
     const move = p => { const n = p.length, d = n > 1 ? p[n - 1].v - p[n - 2].v : 0; return n === 1 ? 'in your only paper so far' : `in your latest paper, ${d ? Math.abs(d) + (Math.abs(d) === 1 ? ' point ' : ' points ') + (d > 0 ? 'up on' : 'down on') : 'the same as'} the one before`; };
     return `<article class="tile week pale"><div class="lead"><div class="num">${+(week / 60).toFixed(1)}<small>${week === 60 ? 'hour' : 'hours'}</small></div><p>${say}</p></div>${sess.length ? cols + split : ''}</article>
     ${sh('Today', esc(A.fmtDate(td, { weekday: 'long', day: 'numeric', month: 'long' })))}${goals}
+    ${A.lockStats?.() || ''}
     ${sh('So far', sess.length ? hm(total) + ' studied in total' : 'Everything you’ve logged')}
     <div class="tile nums">
       <div><b class="countup" data-to="${streak}">${streak}</b><span>${streak === 1 ? 'day' : 'days'} in a row</span></div>
@@ -93,62 +94,4 @@
     const h = e.target.closest('[data-hl]'); if (h) { A.syl.highlight = h.dataset.hl; }
   });
 
-  /* ---------- exam eve: a one-page cram sheet with only what that paper tests ---------- */
-  const KIT = {
-    ict: 'The school provides the computer and files. Bring black pens and your Statement of Entry.',
-    imath: 'Black pen, pencil, eraser, ruler, protractor, compasses. Calculator for Papers 4 and 6 only.',
-    amath: 'Black pen, pencil, ruler, protractor, compasses. No calculator in Paper 1; calculator in Paper 2.',
-    phys: 'Black pen, pencil, ruler (30 cm), protractor, calculator.',
-    chem: 'Black pen, pencil, ruler, calculator. The Periodic Table is printed in the paper.',
-    fle: 'Black pens (and a spare). No dictionaries.',
-    lit: 'Black pens. Paper 3 is open text: a clean copy of the play with no notes in it.',
-    spa: 'Black pens. No dictionaries.'
-  };
-  const TIPS = {
-    ict: ['Save often, with the exact file names the paper asks for.', 'Print or screenshot evidence exactly where the paper says.'],
-    imath: ['Show every step: method marks add up.', 'Give answers to 3 significant figures unless told otherwise.'],
-    amath: ['Write exact answers (surds, π) when the question says exact.', 'Check the angle mode: radians or degrees.'],
-    phys: ['Write the equation, substitute, then give the unit.', 'In MCQ, never leave a blank.'],
-    chem: ['State symbols in equations when asked.', 'Use the mark allocation to judge how many points to make.'],
-    fle: ['Spend the first minutes planning; it saves time later.', 'In directed writing, use and evaluate ideas from both texts.'],
-    lit: ['Answer the exact question in every paragraph.', 'Short quotations, then analyse the words.'],
-    spa: ['Cover every bullet point in the writing task.', 'Use past, present and future in longer answers.']
-  };
-  A.render.cram = arg => {
-    const key = A.PAPER[arg] ? arg : (A.PAPERS.find(p => p.date >= A.today()) || A.PAPERS[A.PAPERS.length - 1]).key;
-    const p = A.PAPER[key], s = A.SUB[p.sub], dl = A.daysBetween(A.today(), p.date);
-    const sc = A.scope(key), RO = { r: 0, '': 1, a: 2 }, ts = A.paperTopics[key].map(id => A.TOPIC[id]);
-    const weak = ts.filter(t => A.rating(t.id) !== 'g').map((t, i) => [t, i]).sort((a, b) => RO[A.rating(a[0].id)] - RO[A.rating(b[0].id)] || a[1] - b[1]).map(x => x[0]);
-    const allMs = A.paperMistakes(key), tips = sc.tips || TIPS[p.sub], kit = sc.kit || KIT[p.sub];
-    /* keep it to one printed page: count the lines each part takes, then stop adding */
-    const ln = (t, w) => String(t || '').split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / w)), 0);
-    let room = 150 - tips.reduce((a, t) => a + ln(t, 46), 0) - ln(kit, 46) - ln(sc.note, 46) - (s.alert ? 8 : 0);
-    const take = (list, cost, max, keep) => { const got = []; for (const x of list) { const c = cost(x); if (got.length >= max || room - c < keep) break; room -= c; got.push(x); } return got; };
-    const topics = take(weak, t => ln(t.name + ' ' + t.group, 40) + 0.4, 24, 60);
-    const ms = take(allMs, m => ln(m.q.slice(0, 140) + ' -1', 42) + ln((m.fix || 'No fix written yet').slice(0, 220), 46) + 1.4, 8, 25);
-    const pool = A.paperCards(key), cards = take(pool, c => ln(c.f, 42) + ln(c.b, 46) + 0.6, 20, 0);
-    const sameDay = A.PAPERS.filter(x => x.date === p.date && x.key !== key);
-    $('#cram-root').innerHTML = `<div class="noprint toolbar"><select id="cr-paper" aria-label="Paper">${A.PAPERS.map(x => `<option value="${x.key}" ${x.key === key ? 'selected' : ''}>${esc(A.fmtDate(x.date) + ', ' + A.SUB[x.sub].name + ' P' + x.p + ' ' + x.name)}</option>`).join('')}</select><button class="primary" id="cr-print">Print this sheet</button>${pool.length ? '<button id="cr-cards">Review these cards</button>' : ''}${allMs.length ? '<button id="cr-redo">Redo these mistakes</button>' : ''}</div>
-      <div class="cram" style="--c:${s.color}">
-        <div class="cram-h"><div><div class="sub">${esc(s.full)} ${esc(s.code)}</div><h1>Paper ${esc(p.p)}: ${esc(p.name.replace(/^Paper \d /, ''))}</h1></div>
-          <div class="kv"><span><b>${esc(A.fmtDate(p.date))}</b>${p.s ? ' ' + esc(p.s) : ''}</span><span><b>${p.dur}</b> min</span><span><b>${p.marks}</b> marks</span><span>${dl > 0 ? `<b>${dl}</b> ${dl === 1 ? 'day' : 'days'} to go` : dl === 0 ? '<b>Today</b>' : 'Done'}</span><span>≈ <b>${(p.dur / p.marks).toFixed(1)}</b> min per mark</span></div></div>
-        ${sameDay.length ? `<p class="alert">Same day: ${sameDay.map(x => esc(A.SUB[x.sub].name + ' P' + x.p + (x.s ? ' (' + x.s + ')' : ''))).join(', ')}.</p>` : ''}
-        ${s.alert ? `<p class="alert">${esc(s.alert)}</p>` : ''}
-        <div class="cram-grid">
-          <section><h2>Topics to look over (${weak.length})</h2>${sc.note ? `<p class="sub">${esc(sc.note)}</p>` : ''}${weak.length ? `<ul class="clist">${topics.map(t => `<li><i style="background:${RC[A.rating(t.id)]}"></i><div>${esc(t.name)} <span class="sub">${esc(t.group.replace(/^[\d-]+\s*/, ''))}</span></div></li>`).join('')}${weak.length > topics.length ? `<li class="sub">and ${weak.length - topics.length} more</li>` : ''}</ul>` : '<p class="sub">Every topic in this paper is green. Rest well.</p>'}</section>
-          <section><h2>Remember</h2><ul class="clist plain">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
-          <section><h2>Bring</h2><p>${esc(kit)}</p></section>
-          <section><h2>Open mistakes (${allMs.length})</h2>${ms.length ? ms.map(m => `<div class="cm"><div><b>${esc(m.q.slice(0, 140))}</b>${m.marks ? ` <span class="sub">−${m.marks}</span>` : ''}</div><div class="sub">${esc((m.fix || 'No fix written yet').slice(0, 220))}</div></div>`).join('') + (allMs.length > ms.length ? `<p class="sub">and ${allMs.length - ms.length} more</p>` : '') : '<p class="sub">None open for this paper.</p>'}</section>
-          ${cards.length ? `<section><h2>Cards to look at</h2><ul class="clist plain">${cards.map(c => `<li><b>${esc(c.f)}</b><br><span class="sub">${esc(c.b)}</span></li>`).join('')}</ul></section>` : ''}
-        </div>
-        <div class="cram-foot"><b>Tonight:</b> no new topics. Read this sheet once, pack your bag, set two alarms and sleep 8 hours. <b>Tomorrow:</b> breakfast, water, arrive early, read every question twice.</div>
-      </div>`;
-  };
-  $('#cram-root').addEventListener('change', e => { if (e.target.id === 'cr-paper') A.go('cram', e.target.value); });
-  $('#cram-root').addEventListener('click', e => {
-    const key = $('#cr-paper')?.value;
-    if (e.target.id === 'cr-print') print();
-    if (e.target.id === 'cr-cards') A.reviewCards('', true, A.paperCards(key));
-    if (e.target.id === 'cr-redo') A.redoMistakes('', '', A.paperMistakes(key));
-  });
 })();

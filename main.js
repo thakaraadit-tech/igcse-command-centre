@@ -44,7 +44,7 @@
   };
 
   /* ---------- command bar ---------- */
-  const PAGES = [['home', 'Home'], ['session', 'Study session', 'start studying now guided'], ['plan', 'Plan', 'study'], ['syllabus', 'Syllabus', 'tracker topics'], ['papers', 'Papers', 'past paper room'], ['questions', 'Questions', 'question bank topical database practise'], ['exam', 'Exam mode', 'sit paper mock answer sheet'], ['cards', 'Flashcards'], ['mistakes', 'Mistakes', 'mistake bank board'], ['speak', 'Spanish speaking'], ['write', 'Writing', 'room essay'], ['cram', 'Cram sheets', 'exam eve sheet'], ['focus', 'Focus', 'timer'], ['insights/stats', 'Stats', 'insights'], ['insights/grades', 'Grade planner', 'grades boundaries thresholds predicted estimated cambridge'], ['insights/heatmap', 'Heatmap', 'insights'], ['settings', 'Settings', 'backup theme']];
+  const PAGES = [['home', 'Home'], ['plan', 'Plan', 'study'], ['syllabus', 'Syllabus', 'tracker topics'], ['papers', 'Papers', 'past paper room'], ['questions', 'Questions', 'question bank topical database practise'], ['chapters', 'Chapter papers', 'ppq past paper questions by chapter topical pdf mark scheme'], ['cards', 'Flashcards'], ['mistakes', 'Mistakes', 'mistake bank board'], ['speak', 'Spanish speaking'], ['gains', 'Biggest gains', 'weak topics priorities marks worth'], ['focus', 'Focus', 'timer'], ['insights/stats', 'Stats', 'insights'], ['insights/grades', 'Grade planner', 'grades boundaries thresholds predicted estimated cambridge'], ['insights/heatmap', 'Heatmap', 'insights'], ['settings', 'Settings', 'backup theme']];
   const cmds = q => {
     const raw = q.trim(), n = norm(raw), out = [], sid = subOf(raw), sname = sid ? A.SUB[sid].name : '';
     let m;
@@ -61,7 +61,6 @@
         if (x?.lib) { add(`Open ${nm}, ${x.name}`, 'papers', web(x.lib.qp), 'On Cambridge’s site'); add(`Open the mark scheme, ${x.name}`, 'papers', web(x.lib.ms), 'On Cambridge’s site'); }
         if (x) add(`Start ${nm}, ${x.name}`, 'focus', () => { A.go('papers', cs); A.startPaper(p.key, code.s); });
         add(`Past papers for ${A.paperName(p)}`, 'papers', () => { A.go('papers', cs); A.paperSheet(p.key); }, p.name);
-        add(`Cram sheet for ${A.paperName(p)}`, 'cram', () => A.go('cram', p.key));
       } else S2.papers.forEach(q => add(`${S2.code}/${q.p} ${q.name}`, 'papers', () => { A.go('papers', cs); A.paperSheet(cs + '-' + q.p); }, A.fmtDate(q.date)));
       add(`Plan your ${S2.name} grade`, 'insights', () => A.go('insights', 'grades-' + cs));
     }
@@ -75,7 +74,6 @@
       const t = findTopic(stripSub(m[1]), subOf(m[1])), r = m[2][0];
       if (t) out.push({ t: `Rate “${t.name}” (${A.SUB[t.sub].name}) ${{ r: 'red', a: 'amber', g: 'green' }[r]}`, k: 'Action', run: () => { A.setRating(t.id, r); A.toast(`${t.name} is now ${{ r: 'red', a: 'amber', g: 'green' }[r]}`); A.route(); } });
     }
-    if ((m = n.match(/^(cram|exam eve|eve)\s*(.*)$/))) { const p = findPaper(m[2]) || A.PAPERS.find(x => x.date >= A.today()); if (p) out.push({ t: `Cram sheet: ${A.paperName(p)} ${p.name}`, k: 'Open', run: () => A.go('cram', p.key) }); }
     if ((m = n.match(/^(start|sit|do) (paper )?(.+)$/)) && findPaper(m[3])) { const p = findPaper(m[3]); out.push({ t: `Start timed ${A.paperName(p)} ${p.name}`, k: 'Action', run: () => { A.go('papers', p.sub); A.paperSheet(p.key); } }); }
     if ((m = n.match(/^log (score|mark|result) (.+)$/)) && findPaper(m[2])) { const p = findPaper(m[2]); out.push({ t: `Log a score for ${A.paperName(p)}`, k: 'Action', run: () => A.logScore(p.key) }); }
     if ((m = n.match(/^plan\s*(.*)$/))) { const d = dayFrom(m[1]); out.push({ t: `Open the plan for ${A.fmtDate(d)}`, k: 'Open', run: () => A.go('plan', d) }); }
@@ -85,18 +83,16 @@
     if (/^(log|add|new) (a )?mistake/.test(n) || /^mistake/.test(n)) out.push({ t: `Log a mistake${sname ? ' in ' + sname : ''}`, k: 'Action', run: () => A.mistakeForm(null, { sub: sid || 'imath' }) });
     if (/^(add|new) (a )?card/.test(n)) out.push({ t: 'Add a flashcard', k: 'Action', run: () => { A.go('cards', sid); setTimeout(() => $('#c-add')?.click(), 50); } });
     if (/^(speak|speaking|oral)/.test(n)) out.push({ t: 'Practise Spanish speaking', k: 'Open', run: () => A.go('speak') });
-    if (/^(write|essay|writing)/.test(n)) out.push({ t: 'Open the writing room', k: 'Open', run: () => A.go('write') });
     if ((m = n.match(/^(theme|dark|light)\s*(dark|light|auto)?$/))) { const v = m[2] || (m[1] === 'theme' ? '' : m[1]); if (v) out.push({ t: `Switch to ${v} theme`, k: 'Action', run: () => setTheme(v) }); }
     if (/^(export|backup)/.test(n)) out.push({ t: 'Download a backup of all your progress', k: 'Action', run: exportData });
     if (/^(stop|pause) timer/.test(n) && A.timer.get()) out.push({ t: 'Stop the running timer', k: 'Action', run: () => { A.timer.stop(); A.route(); tick(); } });
 
     /* an empty box offers what is worth doing now */
     if (!n) {
-      const due = A.dueCards().length, open = A.openMistakes().length, np = A.PAPERS.find(p => p.date >= A.today());
+      const due = A.dueCards().length, open = A.openMistakes().length;
       out.push({ t: 'Start a focus session', k: 'Action', run: () => A.startFocus() });
       if (due) out.push({ t: `Review ${due} ${due === 1 ? 'flashcard' : 'flashcards'}`, k: 'Action', ic: 'cards', run: () => A.reviewCards('') });
       if (open) out.push({ t: `Redo ${open} open ${open === 1 ? 'mistake' : 'mistakes'}`, k: 'Action', ic: 'mistakes', run: () => A.redoMistakes('') });
-      if (np) out.push({ t: `Open the cram sheet for ${A.paperName(np)}`, k: 'Action', ic: 'cram', run: () => A.go('cram', np.key) });
     }
     PAGES.forEach(([v, l, also = '']) => { const s = score(raw, l + ' ' + v + ' ' + also); if (!n || s) out.push({ t: l, k: 'Page', v, s: s + 1, run: () => { const [a, b] = v.split('/'); A.go(a, b); } }); });
     if (sid) [['syllabus', 'syllabus'], ['papers', 'past papers'], ['cards', 'flashcards'], ['mistakes', 'mistakes']].forEach(([v, l]) => out.push({ t: `${sname} ${l}`, k: 'Subject', s: 2, run: () => { if (v === 'mistakes') { A.go('mistakes'); setTimeout(() => { const s = $('#m-sub'); if (s) { s.value = sid; s.dispatchEvent(new Event('change')); } }, 30); } else A.go(v, sid); } }));
@@ -107,7 +103,7 @@
       A.questions().filter(x => !sid || x.sub === sid).map(x => ({ x, s: score(tq, x.label + ' ' + (A.TOPIC[x.topics[0]]?.name || '')) })).filter(y => y.s > 0).sort((a, b) => b.s - a.s).slice(0, 3)
         .forEach(({ x }) => out.push({ t: x.label, sub: `${A.SUB[x.sub].name}, ${x.when} Paper ${x.pn || A.PAPER[x.key].p} question ${x.n}`, k: 'Question', s: 0.8, run: () => A.go('questions', x.topics[0]) }));
       A.PAPERS.map(p => ({ p, s: score(raw, `${A.SUB[p.sub].name} ${p.p} paper ${p.name}`) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3)
-        .forEach(({ p, s }) => out.push({ t: `${A.paperName(p)} ${p.name}`, sub: A.fmtDate(p.date), k: 'Paper', s, run: () => A.go('cram', p.key) }));
+        .forEach(({ p, s }) => out.push({ t: `${A.paperName(p)} ${p.name}`, sub: A.fmtDate(p.date), k: 'Paper', s, run: () => { A.go('papers', p.sub); A.paperSheet(p.key); } }));
       A.allCards().map(c => ({ c, s: score(tq, c.f + ' ' + c.b) })).filter(x => x.s > 0 && (!sid || x.c.sub === sid)).sort((a, b) => b.s - a.s).slice(0, 3)
         .forEach(({ c }) => out.push({ t: c.f, sub: c.b, k: 'Card', s: 0.5, run: () => { A.go('cards', c.sub); } }));
     }
@@ -122,7 +118,7 @@
     const KN = { Action: 'Command', Open: 'Open', Page: 'Page', Subject: 'Subject', Topic: 'Topic', Paper: 'Paper', Card: 'Card', Question: 'Question' };
     $('#cmd-list').innerHTML = cb.items.length ? cb.items.map((o, i) => { const pg = o.k === 'Page' ? (o.v || 'home').split('/')[0] : null, ic = pg || o.ic || KI[o.k] || 'chevron', hue = A.ICON_HUE[pg || { Action: 'focus', Topic: 'syllabus', Paper: 'papers', Card: 'cards', Question: 'questions', Subject: 'plan' }[o.k]] || A.ICON_HUE.settings;
       return `${i === 0 || cb.items[i - 1].k !== o.k ? `<div class="cmd-grp">${o.k === 'Action' ? q.trim() ? 'Actions' : 'Do now' : o.k === 'Open' ? 'Open' : esc(KN[o.k] || o.k) + 's'}</div>` : ''}<div class="cmd-it ${i === cb.i ? 'on' : ''}" role="option" aria-selected="${i === cb.i}" data-i="${i}"><span class="ci" style="--c:${hue}">${A.icon(ic, hue, 18)}</span><span class="t">${esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="k">${i === cb.i ? 'Enter' : ''}</span></div>`; }).join('')
-      : `<div class="cmd-empty">Nothing matches. Try a paper code like “0625/42”, “focus 25 physics”, “rate moles red”, “cram chem 42”, “plan sunday”, “review cards spanish” or “log mistake maths”.</div>`;
+      : `<div class="cmd-empty">Nothing matches. Try a paper code like “0625/42”, “focus 25 physics”, “rate moles red”, “plan sunday”, “review cards spanish” or “log mistake maths”.</div>`;
     $('#cmd-list .on')?.scrollIntoView({ block: 'nearest' });
   };
   const openCmd = () => { const d = $('#cmd'); $('#cmd-in').value = ''; cb.i = 0; paintCmd(); if (!d.open) d.showModal(); $('#cmd-in').focus(); };
@@ -249,19 +245,20 @@
       document.title = `${txt} left, ${t.label}`;
       if (r <= 0 && !t.alerted && !t.pausedAt) { t.alerted = true; A.timer.set(t); A.timerDone(t); }
     } else { pill.hidden = true; document.title = baseTitle; }
-    A.tickFocus?.(); A.tickPapers?.(); A.tickWrite?.();
+    A.tickFocus?.(); A.tickPapers?.(); 
     if (A.view === 'home') A.tickHome?.();
     const d = A.today(); if (d !== lastDay) { lastDay = d; A.dirty(); A.route(); }
   };
-  pill.onclick = () => { const t = A.timer.get(); if (t) A.go(t.exam ? 'exam' : t.type === 'paper' ? 'papers' : t.type === 'write' ? 'write' : 'focus'); };
+  if (A.timer.get()?.type === 'write') A.timer.stop(); /* the writing room is gone, so its clock is too */
+  pill.onclick = () => { const t = A.timer.get(); if (t) A.go(t.type === 'paper' ? 'papers' : 'focus'); };
   setInterval(tick, 1000);
-  addEventListener('storage', e => { if (e.key === 'igcse-cc:timer') { tick(); if (['focus', 'papers', 'exam'].includes(A.view)) A.route(); } });
+  addEventListener('storage', e => { if (e.key === 'igcse-cc:timer') { tick(); if (['focus', 'papers'].includes(A.view)) A.route(); } });
 
   /* ---------- dock, phone tabs, tooltips, count-ups ---------- */
-  const NAME = { home: 'Home', plan: 'Plan', syllabus: 'Syllabus', papers: 'Papers', session: 'Study session', questions: 'Questions', exam: 'Exam mode', cards: 'Flashcards', mistakes: 'Mistakes', speak: 'Spanish speaking', write: 'Writing', cram: 'Cram sheets', focus: 'Focus', insights: 'Stats', settings: 'Settings' };
+  const NAME = { home: 'Home', plan: 'Plan', syllabus: 'Syllabus', papers: 'Papers', questions: 'Questions', chapters: 'Chapter papers', cards: 'Flashcards', mistakes: 'Mistakes', speak: 'Spanish speaking', gains: 'Biggest gains', focus: 'Focus', insights: 'Stats', settings: 'Settings' };
   /* one short line per page; the counts are live */
   const about = v => { const due = A.dueCards().length, open = A.openMistakes().length;
-    return { session: A.sessionOn() ? 'Carry on' : 'It picks, you work', questions: 'Exam questions by topic', exam: 'Sit a real paper, then mark it', papers: 'Boundaries and scores', cards: due ? `${due} due today` : 'Nothing due', mistakes: open ? `${open} to redo` : 'None open', speak: 'Paper 3 aloud', write: 'Timed essays', cram: 'One page per exam', focus: 'Timer and hours', insights: 'Grades and progress', settings: 'Backup and theme' }[v]; };
+    return { questions: 'Exam questions by topic', chapters: 'Questions and mark schemes', papers: 'Boundaries and scores', cards: due ? `${due} due today` : 'Nothing due', mistakes: open ? `${open} to redo` : 'None open', speak: 'Paper 3 aloud', gains: 'Topics worth the most', focus: 'Timer and hours', insights: 'Grades and progress', settings: 'Backup and theme' }[v]; };
   const link = v => `<a href="#${v}" data-v="${v}">${NAME[v]}</a>`;
   $('#tabs').innerHTML = ['home', 'plan', 'syllabus'].map(link).join('') + '<button id="prac" aria-expanded="false" aria-controls="pmenu">Practise<i></i></button>' + ['focus', 'insights'].map(link).join('');
   $('.gear').innerHTML = A.icon('settings', '', 20);
@@ -323,5 +320,8 @@
   const labelCells = () => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest('table').tHead?.rows[0]?.cells[i]?.textContent || ''; } };
   new MutationObserver(labelCells).observe(document.body, { childList: true, subtree: true });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  A.route(); tick();
+  /* wait a moment for the lock plan so Home doesn't change under you */
+  let up = false; const start = () => { up = true; A.route(); tick(); };
+  const slow = setTimeout(start, 1500);
+  A.lockReady.then(() => { clearTimeout(slow); up ? A.route() : start(); });
 })();
