@@ -36,8 +36,8 @@ Predicted grades use Cambridge's published boundaries from past sittings. Bounda
 
 ## The lock plan
 
-`chapter-lock-plan.json` is the source of truth for every day from 25 December 2026 to 15 January 2027. `lock.js` reads it when the site opens. To change the plan, replace the file and raise the cache version in `sw.js`.
+`chapter-lock-plan.json` is the source of truth for every day from 25 December 2026 to 16 January 2027. `lock.js` reads it when the site opens. To change the plan, replace the file and raise the cache version in `sw.js`.
 
-- Ticks are saved by block `id` (in `plans`), and free throws by block `id` (in `hoops`). Keep an `id` on the same block when you edit the file, or its tick moves to whatever block has that `id` now.
+- Ticks are saved by block `id` (in `plans`), and free throws by block `id` (in `hoops`). When the file changes, a tick stays only if its `id` still has the same chapter title. Free-throw logs are never deleted.
 - Basketball disappears after `basketball.endsAfter`.
 - From the date in the second phase, the daily plan is past papers only.

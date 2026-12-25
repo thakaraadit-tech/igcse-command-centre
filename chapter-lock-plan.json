@@ -1,6 +1,6 @@
 {
  "plan": "Chapter lock plan",
- "version": "2026-12-24",
+ "version": "2026-12-25",
  "timezone": "Asia/Kolkata",
  "rules": {
   "chapterBlock": [
@@ -12,17 +12,17 @@
   "general": [
    "Phone in another room for every block",
    "Finished early: pull the plan forward",
-   "Missed block: goes to 15 Jan buffers",
+   "Missed block: tell Claude, plan is reshuffled; buffers on 16 Jan",
    "Lights out 10:30"
   ]
  },
  "phases": [
   {
-   "until": "2027-01-15",
+   "until": "2027-01-16",
    "name": "Lock every chapter (one 90-min block each)"
   },
   {
-   "from": "2027-01-16",
+   "from": "2027-01-17",
    "name": "Past papers only"
   }
  ],
@@ -213,8 +213,8 @@
    "blocks": [
     {
      "id": "2026-12-25-0",
-     "start": "7:45",
-     "end": "9:15",
+     "start": "5:30",
+     "end": "7:00",
      "type": "chapter",
      "subject": "Chemistry",
      "title": "Ch 1 States of matter",
@@ -223,8 +223,8 @@
     },
     {
      "id": "2026-12-25-1",
-     "start": "9:30",
-     "end": "11:00",
+     "start": "7:10",
+     "end": "8:40",
      "type": "chapter",
      "subject": "Chemistry",
      "title": "Ch 2 Atoms, elements and compounds",
@@ -232,67 +232,14 @@
      "rating": "G"
     },
     {
-     "id": "2026-12-25-2",
-     "start": "11:15",
-     "end": "12:45",
+     "id": "2026-12-25-3",
+     "start": "9:00",
+     "end": "10:30",
      "type": "chapter",
      "subject": "Chemistry",
      "title": "Ch 3 Stoichiometry",
      "detail": "Formulae, equations, moles, concentration, gas volumes, yield, purity",
      "rating": "A"
-    },
-    {
-     "id": "2026-12-25-4",
-     "start": "1:15",
-     "end": "1:30",
-     "type": "basketball",
-     "session": "E"
-    },
-    {
-     "id": "2026-12-25-5",
-     "start": "1:30",
-     "end": "3:00",
-     "type": "chapter",
-     "subject": "Chemistry",
-     "title": "Ch 4 Electrochemistry",
-     "detail": "Electrolysis products, half-equations, electroplating, fuel cells",
-     "rating": "R"
-    },
-    {
-     "id": "2026-12-25-6",
-     "start": "3:15",
-     "end": "4:45",
-     "type": "chapter",
-     "subject": "Chemistry",
-     "title": "Ch 5 Chemical energetics",
-     "detail": "Exo/endothermic, energy profiles, bond energies",
-     "rating": "A"
-    },
-    {
-     "id": "2026-12-25-8",
-     "start": "6:50",
-     "end": "7:35",
-     "type": "basketball",
-     "session": "C"
-    },
-    {
-     "id": "2026-12-25-10",
-     "start": "8:00",
-     "end": "9:30",
-     "type": "chapter",
-     "subject": "Chemistry",
-     "title": "Ch 6 Chemical reactions",
-     "detail": "Rates, equilibrium, redox",
-     "rating": "A"
-    },
-    {
-     "id": "2026-12-25-11",
-     "start": "9:35",
-     "end": "10:00",
-     "type": "spanish",
-     "subject": "Spanish",
-     "title": "Everyday activities vocab",
-     "detail": "35 min"
     }
    ]
   },
@@ -308,9 +255,9 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Chemistry",
-     "title": "Ch 7 Acids, bases and salts",
-     "detail": "pH, oxides, salt preparation, solubility rules",
-     "rating": "A"
+     "title": "Ch 4 Electrochemistry",
+     "detail": "Electrolysis products, half-equations, electroplating, fuel cells",
+     "rating": "R"
     },
     {
      "id": "2026-12-26-1",
@@ -318,8 +265,8 @@
      "end": "11:00",
      "type": "chapter",
      "subject": "Chemistry",
-     "title": "Ch 8 The Periodic Table",
-     "detail": "Groups I and VII, transition elements, noble gases",
+     "title": "Ch 5 Chemical energetics",
+     "detail": "Exo/endothermic, energy profiles, bond energies",
      "rating": "A"
     },
     {
@@ -328,8 +275,8 @@
      "end": "12:45",
      "type": "chapter",
      "subject": "Chemistry",
-     "title": "Ch 9 Metals",
-     "detail": "Properties, alloys, reactivity series, extraction, corrosion",
+     "title": "Ch 6 Chemical reactions",
+     "detail": "Rates, equilibrium, redox",
      "rating": "A"
     },
     {
@@ -345,8 +292,8 @@
      "end": "3:00",
      "type": "chapter",
      "subject": "Chemistry",
-     "title": "Ch 10 Chemistry of the environment",
-     "detail": "Water, fertilisers, air pollution, climate change",
+     "title": "Ch 7 Acids, bases and salts",
+     "detail": "pH, oxides, salt preparation, solubility rules",
      "rating": "A"
     },
     {
@@ -355,7 +302,7 @@
      "end": "3:40",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "Personal and social life vocab",
+     "title": "Everyday activities vocab",
      "detail": "35 min"
     },
     {
@@ -379,8 +326,8 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Chemistry",
-     "title": "Ch 11 Organic chemistry",
-     "detail": "Homologous series to polymers; draw every structure neatly",
+     "title": "Ch 8 The Periodic Table",
+     "detail": "Groups I and VII, transition elements, noble gases",
      "rating": "A"
     },
     {
@@ -389,9 +336,9 @@
      "end": "11:00",
      "type": "chapter",
      "subject": "Chemistry",
-     "title": "Ch 12 Experimental techniques and analysis",
-     "detail": "Apparatus, purification, chromatography, ion and gas tests",
-     "rating": "R"
+     "title": "Ch 9 Metals",
+     "detail": "Properties, alloys, reactivity series, extraction, corrosion",
+     "rating": "A"
     },
     {
      "id": "2026-12-27-5",
@@ -399,7 +346,7 @@
      "end": "4:35",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "World around us vocab",
+     "title": "Personal and social life vocab",
      "detail": "35 min"
     },
     {
@@ -414,10 +361,10 @@
      "start": "7:45",
      "end": "9:15",
      "type": "chapter",
-     "subject": "Physics",
-     "title": "1A Motion",
-     "detail": "Measurement, speed, velocity, acceleration, motion graphs",
-     "rating": "G"
+     "subject": "Chemistry",
+     "title": "Ch 10 Chemistry of the environment",
+     "detail": "Water, fertilisers, air pollution, climate change",
+     "rating": "A"
     }
    ]
   },
@@ -432,9 +379,9 @@
      "start": "7:45",
      "end": "9:15",
      "type": "chapter",
-     "subject": "Physics",
-     "title": "1B Mass, weight, density, forces",
-     "detail": "Density, forces, moments, springs, circular motion",
+     "subject": "Chemistry",
+     "title": "Ch 11 Organic chemistry",
+     "detail": "Homologous series to polymers; draw every structure neatly",
      "rating": "A"
     },
     {
@@ -442,10 +389,10 @@
      "start": "9:30",
      "end": "11:00",
      "type": "chapter",
-     "subject": "Physics",
-     "title": "1C Momentum, energy, pressure",
-     "detail": "Momentum, energy stores, work, power, efficiency, pressure",
-     "rating": "A"
+     "subject": "Chemistry",
+     "title": "Ch 12 Experimental techniques and analysis",
+     "detail": "Apparatus, purification, chromatography, ion and gas tests",
+     "rating": "R"
     },
     {
      "id": "2026-12-28-2",
@@ -453,9 +400,9 @@
      "end": "12:45",
      "type": "chapter",
      "subject": "Physics",
-     "title": "2 Thermal physics",
-     "detail": "Particle model, thermal properties, conduction, convection, radiation",
-     "rating": "A"
+     "title": "1A Motion",
+     "detail": "Measurement, speed, velocity, acceleration, motion graphs",
+     "rating": "G"
     },
     {
      "id": "2026-12-28-4",
@@ -470,8 +417,8 @@
      "end": "3:00",
      "type": "chapter",
      "subject": "Physics",
-     "title": "3A Waves and light",
-     "detail": "Wave properties, reflection, refraction, lenses, TIR",
+     "title": "1B Mass, weight, density, forces",
+     "detail": "Density, forces, moments, springs, circular motion",
      "rating": "A"
     },
     {
@@ -480,8 +427,8 @@
      "end": "4:45",
      "type": "chapter",
      "subject": "Physics",
-     "title": "3B EM spectrum and sound",
-     "detail": "EM spectrum uses and dangers, sound, ultrasound",
+     "title": "1C Momentum, energy, pressure",
+     "detail": "Momentum, energy stores, work, power, efficiency, pressure",
      "rating": "A"
     },
     {
@@ -497,9 +444,9 @@
      "end": "9:30",
      "type": "chapter",
      "subject": "Physics",
-     "title": "4A Electricity",
-     "detail": "Charge, current, voltage, resistance, circuits, potential dividers, safety",
-     "rating": "R"
+     "title": "2 Thermal physics",
+     "detail": "Particle model, thermal properties, conduction, convection, radiation",
+     "rating": "A"
     },
     {
      "id": "2026-12-28-11",
@@ -507,7 +454,7 @@
      "end": "10:00",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "World of work vocab",
+     "title": "World around us vocab",
      "detail": "35 min"
     }
    ]
@@ -524,9 +471,9 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Physics",
-     "title": "4B Magnetism and electromagnetic effects",
-     "detail": "Induction, motors, generators, transformers",
-     "rating": "R"
+     "title": "3A Waves and light",
+     "detail": "Wave properties, reflection, refraction, lenses, TIR",
+     "rating": "A"
     },
     {
      "id": "2026-12-29-1",
@@ -534,8 +481,8 @@
      "end": "11:00",
      "type": "chapter",
      "subject": "Physics",
-     "title": "5 Nuclear physics",
-     "detail": "Atomic model, radioactivity, half-life, safety",
+     "title": "3B EM spectrum and sound",
+     "detail": "EM spectrum uses and dangers, sound, ultrasound",
      "rating": "A"
     },
     {
@@ -544,9 +491,9 @@
      "end": "12:45",
      "type": "chapter",
      "subject": "Physics",
-     "title": "6 Space physics",
-     "detail": "Solar system, stars, the universe",
-     "rating": "A"
+     "title": "4A Electricity",
+     "detail": "Charge, current, voltage, resistance, circuits, potential dividers, safety",
+     "rating": "R"
     },
     {
      "id": "2026-12-29-4",
@@ -560,8 +507,9 @@
      "start": "1:30",
      "end": "3:00",
      "type": "chapter",
-     "subject": "ICT",
-     "title": "Ch 1 Types and components of computer systems",
+     "subject": "Physics",
+     "title": "4B Magnetism and electromagnetic effects",
+     "detail": "Induction, motors, generators, transformers",
      "rating": "R"
     },
     {
@@ -569,9 +517,10 @@
      "start": "3:15",
      "end": "4:45",
      "type": "chapter",
-     "subject": "ICT",
-     "title": "Ch 2 Input and output devices",
-     "rating": "R"
+     "subject": "Physics",
+     "title": "5 Nuclear physics",
+     "detail": "Atomic model, radioactivity, half-life, safety",
+     "rating": "A"
     },
     {
      "id": "2026-12-29-8",
@@ -585,9 +534,10 @@
      "start": "8:00",
      "end": "9:30",
      "type": "chapter",
-     "subject": "ICT",
-     "title": "Ch 3 Storage devices and media",
-     "rating": "R"
+     "subject": "Physics",
+     "title": "6 Space physics",
+     "detail": "Solar system, stars, the universe",
+     "rating": "A"
     },
     {
      "id": "2026-12-29-11",
@@ -595,7 +545,7 @@
      "end": "10:00",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "International world vocab",
+     "title": "World of work vocab",
      "detail": "35 min"
     }
    ]
@@ -612,7 +562,7 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Ch 4 Networks and their effects",
+     "title": "Ch 1 Types and components of computer systems",
      "rating": "R"
     },
     {
@@ -621,7 +571,7 @@
      "end": "11:00",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Ch 5 The effects of using IT",
+     "title": "Ch 2 Input and output devices",
      "rating": "R"
     },
     {
@@ -630,7 +580,7 @@
      "end": "12:45",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Ch 6 ICT applications",
+     "title": "Ch 3 Storage devices and media",
      "rating": "R"
     },
     {
@@ -646,7 +596,7 @@
      "end": "3:00",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Ch 7 The systems life cycle",
+     "title": "Ch 4 Networks and their effects",
      "rating": "R"
     },
     {
@@ -655,7 +605,7 @@
      "end": "4:45",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Ch 8 Safety and security",
+     "title": "Ch 5 The effects of using IT",
      "rating": "R"
     },
     {
@@ -671,7 +621,7 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Ch 9 Audience",
+     "title": "Ch 6 ICT applications",
      "rating": "R"
     },
     {
@@ -680,7 +630,7 @@
      "end": "9:50",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "Reading Q5: one exercise",
+     "title": "International world vocab",
      "detail": "35 min"
     }
    ]
@@ -705,8 +655,7 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Ch 10 Communication",
-     "detail": "Theory answers: points, keywords, no repetition",
+     "title": "Ch 7 The systems life cycle",
      "rating": "R"
     },
     {
@@ -715,9 +664,8 @@
      "end": "11:00",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Practical ch 11–13",
-     "detail": "File management, images, layout",
-     "rating": "A"
+     "title": "Ch 8 Safety and security",
+     "rating": "R"
     },
     {
      "id": "2027-01-01-2",
@@ -725,9 +673,8 @@
      "end": "12:45",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Practical ch 14–16",
-     "detail": "Styles, proofing, graphs and charts",
-     "rating": "A"
+     "title": "Ch 9 Audience",
+     "rating": "R"
     },
     {
      "id": "2027-01-01-4",
@@ -742,9 +689,9 @@
      "end": "3:00",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Practical ch 17–18",
-     "detail": "Document production, databases",
-     "rating": "A"
+     "title": "Ch 10 Communication",
+     "detail": "Theory answers: points, keywords, no repetition",
+     "rating": "R"
     },
     {
      "id": "2027-01-01-6",
@@ -752,8 +699,8 @@
      "end": "4:45",
      "type": "chapter",
      "subject": "ICT",
-     "title": "Practical ch 19–21",
-     "detail": "Presentations, spreadsheets, website authoring",
+     "title": "Practical ch 11–13",
+     "detail": "File management, images, layout",
      "rating": "A"
     },
     {
@@ -768,9 +715,10 @@
      "start": "8:00",
      "end": "9:30",
      "type": "chapter",
-     "subject": "Int Maths",
-     "title": "Ch 1 Number",
-     "rating": "G"
+     "subject": "ICT",
+     "title": "Practical ch 14–16",
+     "detail": "Styles, proofing, graphs and charts",
+     "rating": "A"
     },
     {
      "id": "2027-01-01-11",
@@ -778,7 +726,7 @@
      "end": "10:00",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "Listening Q35–37: one exercise",
+     "title": "Reading Q5: one exercise",
      "detail": "35 min"
     }
    ]
@@ -794,18 +742,20 @@
      "start": "7:45",
      "end": "9:15",
      "type": "chapter",
-     "subject": "Int Maths",
-     "title": "Ch 2 Operations with numbers",
-     "rating": "G"
+     "subject": "ICT",
+     "title": "Practical ch 17–18",
+     "detail": "Document production, databases",
+     "rating": "A"
     },
     {
      "id": "2027-01-02-1",
      "start": "9:30",
      "end": "11:00",
      "type": "chapter",
-     "subject": "Int Maths",
-     "title": "Ch 3 Using number",
-     "rating": "G"
+     "subject": "ICT",
+     "title": "Practical ch 19–21",
+     "detail": "Presentations, spreadsheets, website authoring",
+     "rating": "A"
     },
     {
      "id": "2027-01-02-2",
@@ -813,8 +763,8 @@
      "end": "12:45",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 4 Angles and bearings",
-     "rating": "A"
+     "title": "Ch 1 Number",
+     "rating": "G"
     },
     {
      "id": "2027-01-02-4",
@@ -829,8 +779,8 @@
      "end": "3:00",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 5 Triangles, quadrilaterals and polygons",
-     "rating": "A"
+     "title": "Ch 2 Operations with numbers",
+     "rating": "G"
     },
     {
      "id": "2027-01-02-6",
@@ -838,7 +788,7 @@
      "end": "3:40",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "Writing: one Q2",
+     "title": "Listening Q35–37: one exercise",
      "detail": "35 min"
     },
     {
@@ -854,7 +804,7 @@
      "end": "9:45",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 6 Indices, standard forms and surds",
+     "title": "Ch 3 Using number",
      "rating": "G"
     }
    ]
@@ -871,8 +821,8 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 7 Introduction to algebra",
-     "rating": "G"
+     "title": "Ch 4 Angles and bearings",
+     "rating": "A"
     },
     {
      "id": "2027-01-03-1",
@@ -880,8 +830,8 @@
      "end": "11:00",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 8 Simultaneous linear equations",
-     "rating": "G"
+     "title": "Ch 5 Triangles, quadrilaterals and polygons",
+     "rating": "A"
     },
     {
      "id": "2027-01-03-5",
@@ -889,7 +839,7 @@
      "end": "4:35",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "Everyday activities vocab",
+     "title": "Writing: one Q2",
      "detail": "35 min"
     },
     {
@@ -905,8 +855,8 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 9 Symmetry, congruency and similarity",
-     "rating": "R"
+     "title": "Ch 6 Indices, standard forms and surds",
+     "rating": "G"
     }
    ]
   },
@@ -922,7 +872,7 @@
      "end": "5:10",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 10 Pythagoras' theorem",
+     "title": "Ch 7 Introduction to algebra",
      "rating": "G"
     },
     {
@@ -931,7 +881,7 @@
      "end": "8:45",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 11 Coordinate geometry",
+     "title": "Ch 8 Simultaneous linear equations",
      "rating": "G"
     },
     {
@@ -940,8 +890,8 @@
      "end": "10:25",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 12 Mensuration",
-     "rating": "G"
+     "title": "Ch 9 Symmetry, congruency and similarity",
+     "rating": "R"
     }
    ]
   },
@@ -957,7 +907,7 @@
      "end": "5:10",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 13 Quadratic expressions",
+     "title": "Ch 10 Pythagoras' theorem",
      "rating": "G"
     },
     {
@@ -966,7 +916,7 @@
      "end": "8:45",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 14 Functions 1",
+     "title": "Ch 11 Coordinate geometry",
      "rating": "G"
     },
     {
@@ -975,7 +925,7 @@
      "end": "10:25",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 15 Trigonometry",
+     "title": "Ch 12 Mensuration",
      "rating": "G"
     }
    ]
@@ -992,8 +942,8 @@
      "end": "5:10",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 16 Circle properties",
-     "rating": "R"
+     "title": "Ch 13 Quadratic expressions",
+     "rating": "G"
     },
     {
      "id": "2027-01-06-4",
@@ -1001,8 +951,8 @@
      "end": "8:45",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 17 Vectors and transformations",
-     "rating": "A"
+     "title": "Ch 14 Functions 1",
+     "rating": "G"
     },
     {
      "id": "2027-01-06-5",
@@ -1010,8 +960,8 @@
      "end": "10:25",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 18 Sets",
-     "rating": "A"
+     "title": "Ch 15 Trigonometry",
+     "rating": "G"
     }
    ]
   },
@@ -1027,7 +977,7 @@
      "end": "5:10",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 19 Descriptive statistics",
+     "title": "Ch 16 Circle properties",
      "rating": "R"
     },
     {
@@ -1043,8 +993,8 @@
      "end": "8:45",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 20 Cumulative frequency graphs and linear regression",
-     "rating": "R"
+     "title": "Ch 17 Vectors and transformations",
+     "rating": "A"
     },
     {
      "id": "2027-01-07-5",
@@ -1052,7 +1002,7 @@
      "end": "10:25",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 21 Probability",
+     "title": "Ch 18 Sets",
      "rating": "A"
     }
    ]
@@ -1069,8 +1019,8 @@
      "end": "5:10",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 22 Sequences",
-     "rating": "G"
+     "title": "Ch 19 Descriptive statistics",
+     "rating": "R"
     },
     {
      "id": "2027-01-08-4",
@@ -1078,8 +1028,8 @@
      "end": "8:45",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 23 Functions 2",
-     "rating": "G"
+     "title": "Ch 20 Cumulative frequency graphs and linear regression",
+     "rating": "R"
     },
     {
      "id": "2027-01-08-5",
@@ -1087,8 +1037,8 @@
      "end": "10:25",
      "type": "chapter",
      "subject": "Int Maths",
-     "title": "Ch 24 Modelling",
-     "rating": "G"
+     "title": "Ch 21 Probability",
+     "rating": "A"
     }
    ]
   },
@@ -1103,10 +1053,9 @@
      "start": "7:45",
      "end": "9:15",
      "type": "chapter",
-     "subject": "Literature",
-     "title": "Poems 1–3",
-     "detail": "Your Songs of Ourselves order. Per poem: 3 key ideas, 3 quotes with technique + effect",
-     "rating": "R"
+     "subject": "Int Maths",
+     "title": "Ch 22 Sequences",
+     "rating": "G"
     }
    ]
   },
@@ -1121,18 +1070,18 @@
      "start": "7:45",
      "end": "9:15",
      "type": "chapter",
-     "subject": "Literature",
-     "title": "Poems 4–6",
-     "rating": "R"
+     "subject": "Int Maths",
+     "title": "Ch 23 Functions 2",
+     "rating": "G"
     },
     {
      "id": "2027-01-10-1",
      "start": "9:30",
      "end": "11:00",
      "type": "chapter",
-     "subject": "Literature",
-     "title": "Poems 7–9",
-     "rating": "R"
+     "subject": "Int Maths",
+     "title": "Ch 24 Modelling",
+     "rating": "G"
     },
     {
      "id": "2027-01-10-5",
@@ -1140,7 +1089,7 @@
      "end": "4:35",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "Personal and social life vocab",
+     "title": "Everyday activities vocab",
      "detail": "35 min"
     },
     {
@@ -1149,7 +1098,8 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Literature",
-     "title": "Poems 10–12",
+     "title": "Poems 1–3",
+     "detail": "Your Songs of Ourselves order. Per poem: 3 key ideas, 3 quotes with technique + effect",
      "rating": "R"
     }
    ]
@@ -1166,7 +1116,7 @@
      "end": "5:10",
      "type": "chapter",
      "subject": "Literature",
-     "title": "Poems 13–15",
+     "title": "Poems 4–6",
      "rating": "R"
     },
     {
@@ -1175,8 +1125,7 @@
      "end": "8:45",
      "type": "chapter",
      "subject": "Literature",
-     "title": "Things Fall Apart: characters",
-     "detail": "Okonkwo + main characters, 6–7 points each with quotes",
+     "title": "Poems 7–9",
      "rating": "R"
     },
     {
@@ -1185,8 +1134,7 @@
      "end": "10:25",
      "type": "chapter",
      "subject": "Literature",
-     "title": "Things Fall Apart: themes",
-     "detail": "Masculinity, tradition vs change, colonialism, religion, fate",
+     "title": "Poems 10–12",
      "rating": "R"
     }
    ]
@@ -1202,57 +1150,56 @@
      "start": "7:45",
      "end": "9:15",
      "type": "chapter",
-     "subject": "FLE",
-     "title": "P1 Q1 comprehension + summary",
-     "detail": "Own words, concise points"
+     "subject": "Literature",
+     "title": "Poems 13–15",
+     "rating": "R"
     },
     {
      "id": "2027-01-12-1",
      "start": "9:30",
      "end": "11:00",
      "type": "chapter",
-     "subject": "FLE",
-     "title": "P1 Q2 writer's effects + Q3 extended response",
-     "detail": "Writer's attitude: short, precise, one quote per point"
+     "subject": "Literature",
+     "title": "Things Fall Apart: characters",
+     "detail": "Okonkwo + main characters, 6–7 points each with quotes",
+     "rating": "R"
     },
     {
      "id": "2027-01-12-2",
      "start": "11:15",
      "end": "12:45",
      "type": "chapter",
-     "subject": "FLE",
-     "title": "P2 directed writing + composition",
-     "detail": "Dovetail both texts; one descriptive and one narrative plan"
+     "subject": "Literature",
+     "title": "Things Fall Apart: themes",
+     "detail": "Masculinity, tradition vs change, colonialism, religion, fate",
+     "rating": "R"
     },
     {
      "id": "2027-01-12-4",
      "start": "1:30",
      "end": "3:00",
      "type": "chapter",
-     "subject": "Add Maths",
-     "title": "Ch 1 Functions",
-     "detail": "Pemberton coursebook",
-     "rating": "G"
+     "subject": "FLE",
+     "title": "P1 Q1 comprehension + summary",
+     "detail": "Own words, concise points"
     },
     {
      "id": "2027-01-12-5",
      "start": "3:15",
      "end": "4:45",
      "type": "chapter",
-     "subject": "Add Maths",
-     "title": "Ch 2 Simultaneous equations and quadratics",
-     "detail": "Pemberton coursebook",
-     "rating": "G"
+     "subject": "FLE",
+     "title": "P1 Q2 writer's effects + Q3 extended response",
+     "detail": "Writer's attitude: short, precise, one quote per point"
     },
     {
      "id": "2027-01-12-8",
      "start": "7:45",
      "end": "9:15",
      "type": "chapter",
-     "subject": "Add Maths",
-     "title": "Ch 3 Factors and polynomials",
-     "detail": "Pemberton coursebook",
-     "rating": "G"
+     "subject": "FLE",
+     "title": "P2 directed writing + composition",
+     "detail": "Dovetail both texts; one descriptive and one narrative plan"
     },
     {
      "id": "2027-01-12-9",
@@ -1260,7 +1207,7 @@
      "end": "9:50",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "World around us vocab",
+     "title": "Personal and social life vocab",
      "detail": "35 min"
     }
    ]
@@ -1277,7 +1224,7 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 4 Equations, inequalities and graphs",
+     "title": "Ch 1 Functions",
      "detail": "Pemberton coursebook",
      "rating": "G"
     },
@@ -1287,9 +1234,9 @@
      "end": "11:00",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 5 Logarithmic and exponential functions",
+     "title": "Ch 2 Simultaneous equations and quadratics",
      "detail": "Pemberton coursebook",
-     "rating": "A"
+     "rating": "G"
     },
     {
      "id": "2027-01-13-2",
@@ -1297,7 +1244,7 @@
      "end": "12:45",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 6 Straight-line graphs",
+     "title": "Ch 3 Factors and polynomials",
      "detail": "Pemberton coursebook",
      "rating": "G"
     },
@@ -1307,9 +1254,9 @@
      "end": "3:00",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 7 Coordinate geometry of the circle",
+     "title": "Ch 4 Equations, inequalities and graphs",
      "detail": "Pemberton coursebook",
-     "rating": "R"
+     "rating": "G"
     },
     {
      "id": "2027-01-13-5",
@@ -1317,9 +1264,9 @@
      "end": "4:45",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 8 Circular measure",
+     "title": "Ch 5 Logarithmic and exponential functions",
      "detail": "Pemberton coursebook",
-     "rating": "R"
+     "rating": "A"
     },
     {
      "id": "2027-01-13-8",
@@ -1327,9 +1274,9 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 9 Trigonometry",
+     "title": "Ch 6 Straight-line graphs",
      "detail": "Pemberton coursebook",
-     "rating": "A"
+     "rating": "G"
     },
     {
      "id": "2027-01-13-9",
@@ -1337,7 +1284,7 @@
      "end": "9:50",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "World of work vocab",
+     "title": "World around us vocab",
      "detail": "35 min"
     }
    ]
@@ -1354,9 +1301,9 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 10 Permutations and combinations",
+     "title": "Ch 7 Coordinate geometry of the circle",
      "detail": "Pemberton coursebook",
-     "rating": "A"
+     "rating": "R"
     },
     {
      "id": "2027-01-14-1",
@@ -1364,9 +1311,9 @@
      "end": "11:00",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 11 Series",
+     "title": "Ch 8 Circular measure",
      "detail": "Pemberton coursebook",
-     "rating": "A"
+     "rating": "R"
     },
     {
      "id": "2027-01-14-2",
@@ -1374,9 +1321,9 @@
      "end": "12:45",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 12 Differentiation 1",
+     "title": "Ch 9 Trigonometry",
      "detail": "Pemberton coursebook",
-     "rating": "G"
+     "rating": "A"
     },
     {
      "id": "2027-01-14-4",
@@ -1384,9 +1331,9 @@
      "end": "3:00",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 13 Vectors",
+     "title": "Ch 10 Permutations and combinations",
      "detail": "Pemberton coursebook",
-     "rating": "R"
+     "rating": "A"
     },
     {
      "id": "2027-01-14-5",
@@ -1394,7 +1341,7 @@
      "end": "4:45",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 14 Differentiation 2",
+     "title": "Ch 11 Series",
      "detail": "Pemberton coursebook",
      "rating": "A"
     },
@@ -1404,9 +1351,9 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 15 Integration",
+     "title": "Ch 12 Differentiation 1",
      "detail": "Pemberton coursebook",
-     "rating": "A"
+     "rating": "G"
     },
     {
      "id": "2027-01-14-9",
@@ -1414,7 +1361,7 @@
      "end": "9:50",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "International world vocab",
+     "title": "World of work vocab",
      "detail": "35 min"
     }
    ]
@@ -1431,7 +1378,7 @@
      "end": "9:15",
      "type": "chapter",
      "subject": "Add Maths",
-     "title": "Ch 16 Kinematics",
+     "title": "Ch 13 Vectors",
      "detail": "Pemberton coursebook",
      "rating": "R"
     },
@@ -1440,47 +1387,49 @@
      "start": "9:30",
      "end": "11:00",
      "type": "chapter",
-     "subject": "Literature",
-     "title": "Midsummer Acts 1–2",
-     "detail": "Key scenes, stagecraft, audience response",
-     "rating": "R"
+     "subject": "Add Maths",
+     "title": "Ch 14 Differentiation 2",
+     "detail": "Pemberton coursebook",
+     "rating": "A"
     },
     {
      "id": "2027-01-15-2",
      "start": "11:15",
      "end": "12:45",
      "type": "chapter",
-     "subject": "Literature",
-     "title": "Midsummer Act 3",
-     "rating": "R"
+     "subject": "Add Maths",
+     "title": "Ch 15 Integration",
+     "detail": "Pemberton coursebook",
+     "rating": "A"
     },
     {
      "id": "2027-01-15-4",
      "start": "1:30",
      "end": "3:00",
      "type": "chapter",
-     "subject": "Literature",
-     "title": "Midsummer Acts 4–5",
-     "detail": "Plus the play-within-a-play and the ending",
+     "subject": "Add Maths",
+     "title": "Ch 16 Kinematics",
+     "detail": "Pemberton coursebook",
      "rating": "R"
     },
     {
      "id": "2027-01-15-5",
      "start": "3:15",
      "end": "4:45",
-     "type": "buffer",
-     "subject": "Buffer",
-     "title": "Catch-up",
-     "detail": "Finish any chapter that slipped"
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Midsummer Acts 1–2",
+     "detail": "Key scenes, stagecraft, audience response",
+     "rating": "R"
     },
     {
      "id": "2027-01-15-8",
      "start": "7:45",
      "end": "9:15",
-     "type": "buffer",
-     "subject": "Buffer",
-     "title": "Catch-up",
-     "detail": "Finish any chapter that slipped"
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Midsummer Act 3",
+     "rating": "R"
     },
     {
      "id": "2027-01-15-9",
@@ -1488,7 +1437,7 @@
      "end": "9:50",
      "type": "spanish",
      "subject": "Spanish",
-     "title": "Reading Q5: one exercise",
+     "title": "International world vocab",
      "detail": "35 min"
     }
    ]
@@ -1496,6 +1445,69 @@
   {
    "date": "2027-01-16",
    "weekday": "Sat",
+   "label": "",
+   "off": false,
+   "blocks": [
+    {
+     "id": "2027-01-16-0",
+     "start": "7:45",
+     "end": "9:15",
+     "type": "chapter",
+     "subject": "Literature",
+     "title": "Midsummer Acts 4–5",
+     "detail": "Plus the play-within-a-play and the ending",
+     "rating": "R"
+    },
+    {
+     "id": "2027-01-16-1",
+     "start": "9:30",
+     "end": "11:00",
+     "type": "buffer",
+     "subject": "Buffer",
+     "title": "Catch-up",
+     "detail": "Finish any chapter that slipped"
+    },
+    {
+     "id": "2027-01-16-2",
+     "start": "11:15",
+     "end": "12:45",
+     "type": "buffer",
+     "subject": "Buffer",
+     "title": "Catch-up",
+     "detail": "Finish any chapter that slipped"
+    },
+    {
+     "id": "2027-01-16-4",
+     "start": "1:30",
+     "end": "3:00",
+     "type": "buffer",
+     "subject": "Buffer",
+     "title": "Catch-up",
+     "detail": "Finish any chapter that slipped"
+    },
+    {
+     "id": "2027-01-16-5",
+     "start": "3:10",
+     "end": "3:40",
+     "type": "spanish",
+     "subject": "Spanish",
+     "title": "Reading Q5: one exercise",
+     "detail": "35 min"
+    },
+    {
+     "id": "2027-01-16-8",
+     "start": "8:15",
+     "end": "9:45",
+     "type": "buffer",
+     "subject": "Buffer",
+     "title": "Catch-up",
+     "detail": "Finish any chapter that slipped"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-17",
+   "weekday": "Sun",
    "label": "Past papers start",
    "off": true,
    "note": "Past papers from here: Every chapter is locked. From today: full timed papers, mark, log errors, fix them.",

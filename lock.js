@@ -41,7 +41,7 @@
       });
     });
     L.first = L.dates[0]; L.last = L.dates[L.dates.length - 1]; L.papersFrom = P.phases.find(p => p.from)?.from || A.addDays(L.last, 1);
-    A.lock = L; seed(); A.dirty();
+    A.lock = L; match(); seed(); A.dirty();
   }).catch(e => { console.info('Lock plan not loaded:', e.message); });
 
   /* ---------- state ---------- */
@@ -60,6 +60,20 @@
   A.lockNow = () => { const o = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: A.lock.plan.timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value])); return { d: `${o.year}-${o.month}-${o.day}`, m: o.hour * 60 + +o.minute }; };
   const nowBlock = () => { const n = A.lockNow(); return A.lock.day[n.d]?.blocks.find(b => !b.allDay && n.m >= b.from && n.m < b.to) || A.lock.day[n.d]?.blocks.find(b => b.allDay); };
   A.lockFocus = () => { if (!A.lock) return null; const n = A.lockNow(), bs = A.lock.day[n.d]?.blocks.filter(b => b.sub && !A.lockDone(b)) || []; const b = bs.find(x => n.m < x.to) || bs[0]; return b && { sub: b.sub, text: b.title }; };
+
+  /* after a new plan file: keep a tick when its block id is still there with the same chapter title, drop it otherwise.
+     Each saved day holds the titles of its study blocks, so a tick with no title there was basketball. Free-throw logs are never deleted. */
+  function match() {
+    Object.entries(st.plans).forEach(([day, p]) => {
+      const was = Object.fromEntries((p.items || []).map(i => [i.k, i.text]));
+      const keep = (p.done || []).filter(id => {
+        if (!/^\d{4}-\d\d-\d\d-\d+$/.test(id)) return true;
+        const b = A.lock.block[id]; if (!b) return false;
+        return b.sub ? was[id] === b.title || !(p.items || []).length : !was[id];
+      });
+      if (keep.length !== (p.done || []).length) A.put('plans', day, { ...p, items: A.lock.day[day] ? A.lockItems(day) : p.items, done: keep });
+    });
+  }
 
   /* ratings from the plan fill topics you haven't rated. Any you rated yourself stay, and Syllabus offers the plan's. */
   function seed() {
@@ -96,12 +110,13 @@
 
   const ui = { day: null, edit: '' };
   A.lockHome = () => A.lock && A.lockNow().d < A.lock.papersFrom && A.lockNow().d >= A.lock.first;
+  const bufs = () => { const d = [...new Set(Object.values(A.lock.block).filter(b => b.type === 'buffer').map(b => b.day))]; return d.length ? `Missed blocks go to the catch-up slots on ${d.map(x => esc(A.fmtDate(x, { day: 'numeric', month: 'long' }))).join(' and ')}.` : ''; };
   A.lockTile = () => {
     const L = A.lock, n = A.lockNow(), d = ui.day || n.d, i = L.dates.indexOf(d), D = L.day[d], main = D.blocks.filter(b => b.type === 'chapter'), done = main.filter(A.lockDone).length, isT = d === n.d;
     const cur = nowBlock(), next = isT && !cur && D.blocks.find(b => !b.allDay && b.from > n.m), late = L.chapters.filter(b => b.day < n.d && !A.lockDone(b)).length;
     return `<article class="tile plan-tile lock-tile" id="lock-tile"><div class="th"><div><h2>${isT ? 'Today' : esc(A.fmtDate(d, { weekday: 'long' }))}</h2><p class="sub">${esc(A.fmtDate(d, { day: 'numeric', month: 'long' }))}${D.label ? '. ' + esc(D.label) : ''}${main.length ? `. ${done} of ${main.length} chapters locked` : ''}</p></div>
       <div class="lock-nav"><button class="small" data-lockday="${L.dates[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="Previous day">${A.icon('chevron', '', 16)}</button><button class="small" data-lockday="today" ${isT ? 'disabled' : ''}>Today</button><button class="small nx" data-lockday="${L.dates[i + 1] || ''}" ${i < L.dates.length - 1 ? '' : 'disabled'} aria-label="Next day">${A.icon('chevron', '', 16)}</button></div></div>
-      ${late && isT ? `<p class="note info">${late} earlier ${late === 1 ? 'chapter isn’t' : 'chapters aren’t'} locked yet. Missed blocks go to the catch-up slots on 15 January.</p>` : ''}
+      ${late && isT ? `<p class="note info">${late} earlier ${late === 1 ? 'chapter isn’t' : 'chapters aren’t'} locked yet. ${bufs()}</p>` : ''}
       ${next ? `<p class="sub lock-next">Next: ${esc(name(next))} at ${clock(next.from)}</p>` : ''}
       ${A.lockRows(d, true)}</article>`;
   };
