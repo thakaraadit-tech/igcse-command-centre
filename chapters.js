@@ -312,6 +312,10 @@ CHAPTERS.more = {"ict":{"1":{"s26":"1:5-2 2:15-1 3:6-5 4:8-3 5:16-2 6:8-2 7:2-1 
     for (const q of A.questions()) { if (q.sub !== sub || q.own || !q.qp || q.old) continue; const ch = [...new Set(q.topics.map(chap).filter(Boolean))]; if (!ch.length) continue;
       const p = A.PAPER[q.key].p[0]; out[q.id] = { id: q.id, p, y: q.ser === 'j24' ? '2024' : 'sp', ch }; }
     return Object.values(out); };
+  /* the subject and topic behind a question the PDF helper sends over */
+  A.askFind = id => { const [a, ...r] = String(id).split('/'), sub = a === 'lib' ? null : A.S.find(s => s.code === a)?.id, k = sub ? [sub, ...r].join('/') : r.join('/');
+    for (const s of sub ? [sub] : A.S.map(x => x.id)) { const q = all1(s).find(q => q.id === k); if (!q) continue; const c = q.ch[0], g = s === 'amath' ? A.SUB[s].topics.filter(t => t.group === c) : null; return { sub: s, topic: g ? (g.length === 1 ? g[0].id : '') : c }; }
+    return sub ? { sub, topic: '' } : null; };
   const fits = q => (!mk.paper || q.p === mk.paper) && (q.y === 'sp' ? mk.sp : (!mk.from || q.y >= mk.from) && (!mk.to || q.y <= mk.to));
   const chapters = sub => sub === 'amath' ? [...new Set(A.SUB.amath.topics.map(t => t.group))].map(g => [g, g.replace(/^\d+ /, '')]) : A.SUB[sub].topics.map(t => [t.id, t.name]);
   const made = () => { const s = A.setting('chset', null); return s?.sub === cur && Array.isArray(s.ids) ? s : null; };

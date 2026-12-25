@@ -77,7 +77,12 @@
   const CAUSES = A.CAUSES = ['Didn’t know it', 'Misunderstood the concept', 'Careless slip', 'Exam technique', 'Misread the question', 'Ran out of time'];
   const COLS = [['todo', 'To redo', 'Not yet right on a redo', 'var(--r)'], ['once', 'Right once', 'One more right answer clears it', 'var(--a)'], ['done', 'Cleared', 'Right twice in a row', 'var(--g)']];
   const colOf = m => m.cleared ? 'done' : (m.redo || 0) >= 1 ? 'once' : 'todo';
-  A.render.mistakes = () => {
+  /* "Save to Mistakes" in the PDF helper opens this page with the question filled in; nothing is saved until you press Add */
+  const fromAsk = arg => { let o; try { o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(arg.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch { return; }
+    const s = (k, n) => typeof o?.[k] === 'string' ? o[k].slice(0, n) : '', at = A.askFind(s('id', 60)); if (!at) return;
+    A.mistakeForm(null, { ...at, src: s('src', 80), q: `${A.TOPIC[at.topic]?.name || A.SUB[at.sub].name}: ${s('src', 80)}`, mine: s('mine', 1500), fix: s('fix', 200) }); };
+  A.render.mistakes = arg => {
+    if (arg) { history.replaceState(null, '', '#mistakes'); setTimeout(() => fromAsk(arg)); }
     const root = $('#mistakes-root');
     if (!root.dataset.built) {
       root.dataset.built = 1;
@@ -149,7 +154,7 @@
     if (e.target.closest('[data-reopen]')) { A.put('mistakes', id, { ...m, cleared: false, redo: 0 }); A.render.mistakes(); }
   }
   A.mistakeForm = (id, preset = {}) => {
-    const m = id ? st.mistakes[id] : { sub: preset.sub || 'imath', topic: preset.topic || '', q: preset.q || '', mine: '', fix: '', src: preset.src || '', cause: '', marks: preset.marks || '', ...(preset.qid ? { qid: preset.qid } : {}) };
+    const m = id ? st.mistakes[id] : { sub: preset.sub || 'imath', topic: preset.topic || '', q: preset.q || '', mine: preset.mine || '', fix: preset.fix || '', src: preset.src || '', cause: '', marks: preset.marks || '', ...(preset.qid ? { qid: preset.qid } : {}) };
     A.openModal(id ? 'Edit mistake' : 'Log a mistake', `<div class="two"><div><label for="mf-sub">Subject</label><select id="mf-sub">${A.subjOptions(m.sub)}</select></div>
       <div><label for="mf-topic">Topic</label><select id="mf-topic">${A.topicOptions(m.sub, m.topic)}</select></div></div>
       <div class="two"><div><label for="mf-src">Where it came from</label><input id="mf-src" placeholder="e.g. Nov 2024 Paper 42 Q7" value="${esc(m.src)}"></div>
