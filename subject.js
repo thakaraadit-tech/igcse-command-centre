@@ -19,7 +19,7 @@
   const level = t => { const rs = A.topicQuestions(t).map(q => st.qs[q.id]).filter(Boolean), m = rs.reduce((a, r) => a + r.max, 0), w = Math.min(1, m / 12); return (m ? rs.reduce((a, r) => a + r.got, 0) / m * w : 0) + RATE[A.rating(t)] * (1 - w); };
   A.gains = sid => { const sh = A.topicShare(sid), td = A.today(); return A.SUB[sid].topics.filter(t => sh[t.id] && (A.topicPapers[t.id] || []).some(p => p.date >= td)).map(t => ({ id: t.id, sub: sid, name: t.name, share: sh[t.id], gain: sh[t.id] * (1 - level(t.id)) })).sort((a, b) => b.gain - a.gain); };
   const num = v => v >= 10 ? Math.round(v) : v < .1 ? '<0.1' : v.toFixed(1);
-  A.gainRow = (g, showSub) => `<li><b>+${num(g.gain)}</b><div><a href="#topic/${g.id}">${esc(g.name)}</a><small>${showSub ? A.chip(g.sub) + ' ' : ''}${num(g.share)} of every 100 marks, ${NAMES[A.rating(g.id)]}</small></div><a class="btn small" href="#questions/${g.id}" aria-label="Practise ${esc(g.name)}">Practise</a></li>`;
+  A.gainRow = (g, showSub, max) => `<li style="--c:${A.SUB[g.sub].color}"><b>+${num(g.gain)}</b><div><a href="#topic/${g.id}">${esc(g.name)}</a><small>${showSub ? A.chip(g.sub) + ' ' : ''}${num(g.share)} of every 100 marks, ${NAMES[A.rating(g.id)]}</small></div><i class="gb" aria-hidden="true"><u style="width:${(g.gain / max * 100).toFixed(1)}%"></u></i><a class="btn small" href="#questions/${g.id}" aria-label="Practise ${esc(g.name)}">Practise</a></li>`;
 
   /* ---------- the subject page ---------- */
   const root = $('#subject-root'); let cur = '';
@@ -53,7 +53,8 @@
     const list = gsub ? A.gains(gsub) : A.S.flatMap(s => A.gains(s.id)).sort((a, b) => b.gain - a.gain), top = list.slice(0, 20);
     gr.innerHTML = `<div class="phead"><div><h1>Biggest gains</h1><p class="sub">The topics where the most marks are still waiting, biggest first.</p></div>
       <div class="row"><select id="gn-sub" aria-label="Subject">${A.subjOptions(gsub, 'All subjects')}</select></div></div>
-      <article class="tile">${top.length ? `<ol class="gains">${top.map(g => A.gainRow(g, !gsub)).join('')}</ol>` : '<p>Every paper that tests these topics is done.</p>'}</article>
+      ${top[0] ? `<article class="tile ink tint gtop" data-hue="${top[0].sub}"><div class="bigfig"><b>+${num(top[0].gain)}</b><p>marks in every 100</p></div><div><p class="np-s">${esc(A.SUB[top[0].sub].name)}</p><h2><a href="#topic/${top[0].id}">${esc(top[0].name)}</a></h2><p class="np-d">Worth ${num(top[0].share)} of every 100 marks, ${A.rating(top[0].id) ? `and you rated it ${NAMES[A.rating(top[0].id)]}` : 'and you haven’t rated it yet'}.</p></div><a class="btn primary" href="#questions/${top[0].id}">Practise</a></article>` : ''}
+      ${top.length === 1 ? '' : `<article class="tile">${top.length ? `<ol class="gains">${top.slice(1).map(g => A.gainRow(g, !gsub, top[0].gain)).join('')}</ol>` : '<p>Every paper that tests these topics is done.</p>'}</article>`}
       <p class="note">Gains are out of every 100 marks in that subject, and assume the topic goes from where you are now to full marks. Marks per topic come from the papers Cambridge puts online, so treat them as a guide.</p>`;
   };
   gr.addEventListener('change', e => { if (e.target.id === 'gn-sub') A.go('gains', e.target.value); });
@@ -64,8 +65,8 @@
     const days = Array.from({ length: n }, (_, i) => { const d = A.addDays(td, i); return { d, i, m: (sch[d] || []).reduce((a, x) => a + (x.mins || 0), 0), ex: A.PAPERS.filter(p => p.date === d) }; }), max = Math.max(60, ...days.map(x => x.m)), total = days.reduce((a, x) => a + x.m, 0), last = days.length - 1, step = n > 90 ? 28 : n > 40 ? 14 : 7;
     const first = days.findIndex(x => A.parseD(x.d).getDay() === 1), lab = i => (i === 0 ? 'Today' : A.fmtDate(days[i].d, { day: 'numeric', month: 'short' }));
     const at = [0, ...days.map(x => x.i).filter(i => i > 4 && i < last - 5 && (i - first) % step === 0), last];
-    return `<figure class="runup"><figcaption><b>Your run-up</b><span class="sub">${Math.round(total / 60)} hours planned over ${n} days. Dots are exams.</span></figcaption>
+    return `<figure class="runup"><figcaption><b>Your run-up</b><span class="sub">${Math.round(total / 60)} hours over ${n} days. Dots are exams.</span></figcaption>
       <div class="ru" role="img" aria-label="${Math.round(total / 60)} hours of study planned between today and ${esc(A.fmtDate(A.SEASON_END))}, with ${A.PAPERS.filter(p => p.date >= td).length} papers">${days.map(x => `<a tabindex="-1" aria-hidden="true" href="#plan/${x.d}" class="${x.i ? '' : 'now'}" data-tip="${esc(A.fmtDate(x.d))}|${x.ex.length ? esc(x.ex.map(p => A.SUB[p.sub].name + ' Paper ' + p.p).join(', ')) + (x.m ? ', ' : '') : ''}${x.m ? esc(hm(x.m)) + ' planned' : x.ex.length ? '' : 'Nothing planned'}">${x.ex.map(p => `<s style="--c:${A.SUB[p.sub].color}"></s>`).join('')}<i style="height:${(x.m / max * 100).toFixed(1)}%"></i></a>`).join('')}</div>
-      <div class="ru-l" aria-hidden="true">${at.map((i, k) => `<span class="${k === 0 ? 'a' : i === last ? 'z' : ''}" style="left:${((i + .5) / n * 100).toFixed(2)}%">${esc(lab(i))}</span>`).join('')}</div></figure>`;
+      <div class="ru-l" aria-hidden="true">${at.map((i, k) => `<span class="${k === 0 ? 'a' : i === last ? 'z' : i / n < .22 || i / n > .78 ? 'nr' : ''}" style="left:${((i + .5) / n * 100).toFixed(2)}%">${esc(lab(i))}</span>`).join('')}</div></figure>`;
   };
 })();

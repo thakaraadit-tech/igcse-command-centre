@@ -352,7 +352,7 @@ CHAPTERS.more = {"ict":{"1":{"s26":"1:5-2 2:15-1 3:6-5 4:8-3 5:16-2 6:8-2 7:2-1 
     root.innerHTML = `<div class="phead"><h1>Chapter papers</h1><p class="sub">Real exam questions for each chapter, as PDFs.</p></div>
       <div class="pills" id="ch-subs">${[...IDS, ...ALL.filter(x => !IDS.includes(x))].map(id => `<button data-s="${id}" class="${id === cur ? 'on' : ''}" aria-pressed="${id === cur}" style="--c:${A.SUB[id].color}"><i></i>${esc(A.SUB[id].name)}</button>`).join('')}</div>
       ${maker()}<h2 class="mk-t">A PDF for each chapter</h2>
-      <p class="note chn">Every question for the chapter in one file. The PDF helper has to be running on your laptop.</p>
+      <p class="note chn">Every question for the chapter in one file. If a tab says it can’t reach the page, the PDF helper is off: double-click Start PDF helper on your laptop, then refresh the tab.</p>
       <article class="tile chl">${have.map(([h, r]) => `<div class="chr"><h2>${h}</h2><div>${r}</div></div>`).join('')}</article>
       ${none ? `<p class="note">${plural(none, 'chapter')} ${none === 1 ? 'has' : 'have'} no questions yet.</p>` : ''}`;
   };

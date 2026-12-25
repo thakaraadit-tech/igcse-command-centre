@@ -87,7 +87,8 @@
   /* ---------- the timeline ---------- */
   const tickBtn = b => { const on = A.lockDone(b); return `<button class="tick ${on ? 'on' : ''}" data-lock="${b.id}" aria-pressed="${on}" aria-label="${esc((on ? 'Undo ' : b.type === 'chapter' ? 'Lock ' : 'Tick off ') + name(b))}">${A.icon('check', '', 14)}</button>`; };
   const sess = b => A.lock.plan.basketball.sessions[b.session];
-  const name = b => b.type === 'basketball' ? sess(b).name : b.title;
+  const plain = s => String(s || '').replace(/ · /g, ', ');
+  const name = b => b.type === 'basketball' ? sess(b).name.replace(' · ', ': ') : b.title;
   const pct = h => Math.round(h.made / h.taken * 100);
   const logForm = (b, n) => {
     if (!sess(b).log) return '';
@@ -97,32 +98,54 @@
     const f = (k, l) => `<label>${l}<input name="${k}" type="number" inputmode="numeric" min="0" max="999" required value="${h ? h[k] : ''}"></label>`;
     return `<form class="hoop" data-hoop="${b.id}">${f('made', 'Free throws made')}${f('taken', 'Free throws taken')}${f('streak', 'Best streak')}<button class="primary small">Save</button><p class="note" role="alert"></p></form>`;
   };
-  const row = (b, n, cur, full) => {
-    const t = b.allDay ? '<b>All day</b>' : `<b>${clock(b.from)}</b><span>to ${clock(b.to)}</span>`, isNow = cur === b, cls = `${isNow ? 'now' : ''} ${A.lockDone(b) ? 'done' : ''}`;
+  const row = (b, n, cur, full, top) => {
+    const t = b.allDay ? '<b>All day</b>' : `<b>${clock(b.from)}</b><span>to ${clock(b.to)}</span>`, isNow = cur === b, cls = `${isNow ? 'now' : ''} ${A.lockDone(b) ? 'done' : ''} ${top ? 'top' : ''}`;
     let meta = '', more = '';
-    if (b.type === 'chapter') { meta = `${A.chip(b.sub)}${b.rating ? `<span class="rt ${b.rating.toLowerCase()}">${RN[b.rating]}</span>` : ''}${b.detail ? `<span>${esc(b.detail)}</span>` : ''}`; if (full && isNow) more = `<ol class="steps">${A.lock.plan.rules.chapterBlock.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`; }
-    else if (b.type === 'basketball') { const s = sess(b); meta = `<span>Basketball${s.minutes ? ', ' + s.minutes + ' min' : ''}</span>`; if (full) more = `<ol class="drills">${s.drills.map(x => `<li><span>${esc(x.drill)}</span>${x.target && x.target !== '—' ? `<small>${esc(x.target)}</small>` : ''}</li>`).join('')}</ol>${s.log ? `<p class="hoop-n">${esc(s.log)}</p>` : ''}${logForm(b, n)}`; }
+    if (b.type === 'chapter') { meta = `${A.chip(b.sub)}${b.rating ? `<span class="rt ${b.rating.toLowerCase()}">${RN[b.rating]}</span>` : ''}${b.detail ? `<span class="dt">${esc(b.detail)}</span>` : ''}`; }
+    else if (b.type === 'basketball') { const s = sess(b); meta = `<span>Basketball${s.minutes ? ', ' + s.minutes + ' min' : ''}</span>`; if (full) more = `<ol class="drills">${s.drills.map(x => `<li><span>${esc(x.drill)}</span>${x.target && x.target !== '—' ? `<small>${esc(plain(x.target))}</small>` : ''}</li>`).join('')}</ol>${s.log ? `<p class="hoop-n">${esc(s.log)}</p>` : ''}${logForm(b, n)}`; }
     else meta = `${b.sub ? A.chip(b.sub) : ''}<span>${esc(b.detail || '')}</span>`;
     return `<li class="${cls}"><div class="lt">${t}</div>${tickBtn(b)}<div class="lb"><div class="txt">${esc(name(b))}${isNow ? '<em>Now</em>' : ''}</div><div class="pl-meta">${meta}</div>${more}</div>
       ${full && b.type === 'chapter' ? `<div class="pl-act"><a class="lnk" href="#chapters/${b.sub}">Chapter papers</a><a class="lnk strong" href="#focus" data-focus="${b.sub}" data-what="${esc(b.title)}">Focus</a></div>` : ''}</li>`;
   };
-  A.lockRows = (d, full) => { const n = A.lockNow(), cur = nowBlock(), D = A.lock.day[d]; return D.blocks.length ? `<ol class="lock ${full ? 'full' : 'lite'}">${D.blocks.map(b => row(b, n, cur, full)).join('')}</ol>` : `<p class="lock-off">${esc(D.note || 'Rest day.')}</p>`; };
+  A.lockRows = (d, full) => { const n = A.lockNow(), cur = nowBlock(), D = A.lock.day[d]; return D.blocks.length ? `<ol class="lock ${full ? 'full' : 'lite'}" style="--h:${Math.ceil(D.blocks.length / 2)}">${D.blocks.map((b, i) => row(b, n, cur, full, i === Math.ceil(D.blocks.length / 2))).join('')}</ol>` : `<p class="lock-off">${esc(D.note || 'Rest day.')}</p>`; };
+
+  /* ---------- the panel at the top of Home: what to do now, or what comes next ---------- */
+  const left = m => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
+  A.nowPanel = () => {
+    const L = A.lock, n = A.lockNow(), bs = L.day[n.d].blocks.filter(b => !b.allDay), cur = nowBlock(), on = cur && !cur.allDay && !A.lockDone(cur) ? cur : null, b = on || bs.find(x => x.from > n.m && !A.lockDone(x));
+    if (!b) {
+      const open = bs.filter(x => !A.lockDone(x)).length, nd = L.dates.find(x => x > n.d && L.day[x].blocks.length), f = nd && L.day[nd].blocks[0], tom = nd === A.addDays(n.d, 1);
+      return `<article class="tile ink tint nowp" id="nowp" data-hue="${A.sky()}"><div class="np-t"><p>${bs.length ? 'Done for today' : 'Rest day'}</p></div>
+        <h2>${!bs.length ? 'Nothing planned today' : open ? `${open} ${open === 1 ? 'block' : 'blocks'} not ticked off` : 'That’s today finished'}</h2>
+        <p class="np-d">${f ? `${tom ? 'Tomorrow' : esc(A.fmtDate(nd, { weekday: 'long' }))} starts at ${clock(f.from)} with ${esc(name(f))}.` : 'Past papers come next.'}</p></article>`;
+    }
+    const bb = b.type === 'basketball', soon = b.from - n.m, gone = on ? n.m - b.from : -1;
+    /* the block in its timed parts: the four chapter steps, or a session's drills when each one has minutes */
+    const dr = bb ? sess(b).drills.map(x => [+(/(\d+) min/.exec(x.target || '') || [])[1] || 0, x.drill.split(/[,:]| \+ | off /)[0]]).filter((x, i, a) => x[0] || a.length === 5 && i < 4) : [], drOk = dr.length && dr.every(x => x[0]);
+    let at = 0; const steps = b.type === 'chapter' || drOk ? (bb ? dr.map(x => `${x[0]} min ${x[1]}`) : L.plan.rules.chapterBlock).map(x => { const [, m, t] = /^(\d+) min (.*)$/.exec(x) || [0, 0, x], from = at; at += +m; return { m: +m, t: t[0].toUpperCase() + t.slice(1), p: gone < 0 ? 0 : Math.max(0, Math.min(1, (gone - from) / m)), cur: gone >= from && gone < at }; }) : [];
+    return `<article class="tile ink tint nowp" id="nowp" data-hue="${bb ? 'court' : A.SUB[b.sub] ? b.sub : A.sky()}">
+      <div class="np-t"><p>${bb ? 'Basketball' : b.sub ? esc(A.SUB[b.sub].name) : 'Catch-up'}<span>${clock(b.from)} to ${clock(b.to)}</span></p><p class="np-l">${on ? 'Now, ' + left(b.to - n.m) + ' left' : 'Next, in ' + left(soon)}</p></div>
+      <h2>${esc(name(b))}</h2>
+      <p class="np-d">${bb ? `${sess(b).drills.length} drills. The full list and targets are in the timeline below.` : esc(b.detail || '')}</p>
+      ${steps.length ? `<ol class="np-b">${steps.map(s => `<li class="${s.cur ? 'cur' : ''}" style="--m:${s.m}"><i><u style="width:${Math.round(s.p * 100)}%"></u></i><b>${s.m} min</b><span>${esc(s.t)}</span></li>`).join('')}</ol>` : ''}
+      <div class="row">${b.sub && !bb ? '<button class="primary" data-quickfocus>Start focus timer</button>' : ''}${b.type === 'chapter' ? `<a class="btn ghost" href="#chapters/${b.sub}">Chapter papers</a>` : ''}${on ? `<button class="${bb ? 'primary' : 'ghost'}" data-lock="${b.id}">${b.type === 'chapter' ? 'Mark as locked' : 'Mark as done'}</button>` : ''}</div></article>`;
+  };
 
   const ui = { day: null, edit: '' };
   A.lockHome = () => A.lock && A.lockNow().d < A.lock.papersFrom && A.lockNow().d >= A.lock.first;
   const bufs = () => { const d = [...new Set(Object.values(A.lock.block).filter(b => b.type === 'buffer').map(b => b.day))]; return d.length ? `Missed blocks go to the catch-up slots on ${d.map(x => esc(A.fmtDate(x, { day: 'numeric', month: 'long' }))).join(' and ')}.` : ''; };
   A.lockTile = () => {
     const L = A.lock, n = A.lockNow(), d = ui.day || n.d, i = L.dates.indexOf(d), D = L.day[d], main = D.blocks.filter(b => b.type === 'chapter'), done = main.filter(A.lockDone).length, isT = d === n.d;
-    const cur = nowBlock(), next = isT && !cur && D.blocks.find(b => !b.allDay && b.from > n.m), late = L.chapters.filter(b => b.day < n.d && !A.lockDone(b)).length;
-    return `<article class="tile plan-tile lock-tile" id="lock-tile"><div class="th"><div><h2>${isT ? 'Today' : esc(A.fmtDate(d, { weekday: 'long' }))}</h2><p class="sub">${esc(A.fmtDate(d, { day: 'numeric', month: 'long' }))}${D.label ? '. ' + esc(D.label) : ''}${main.length ? `. ${done} of ${main.length} chapters locked` : ''}</p></div>
+    const late = L.chapters.filter(b => b.day < n.d && !A.lockDone(b)).length;
+    return `<article class="tile plan-tile lock-tile" id="lock-tile"><div class="th"><div><h2>${isT ? 'Today' : esc(A.fmtDate(d, { weekday: 'long' }))}</h2><p class="sub">${[isT ? '' : esc(A.fmtDate(d, { day: 'numeric', month: 'long' })), D.label ? esc(D.label) : '', main.length ? `${done} of ${main.length} chapters locked` : ''].filter(Boolean).join('. ')}</p></div>
       <div class="lock-nav"><button class="small" data-lockday="${L.dates[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="Previous day">${A.icon('chevron', '', 16)}</button><button class="small" data-lockday="today" ${isT ? 'disabled' : ''}>Today</button><button class="small nx" data-lockday="${L.dates[i + 1] || ''}" ${i < L.dates.length - 1 ? '' : 'disabled'} aria-label="Next day">${A.icon('chevron', '', 16)}</button></div></div>
       ${late && isT ? `<p class="note info">${late} earlier ${late === 1 ? 'chapter isn’t' : 'chapters aren’t'} locked yet. ${bufs()}</p>` : ''}
-      ${next ? `<p class="sub lock-next">Next: ${esc(name(next))} at ${clock(next.from)}</p>` : ''}
       ${A.lockRows(d, true)}</article>`;
   };
   const paint = () => { const el = $('#lock-tile'); if (el) el.outerHTML = A.lockTile(); };
   /* move the highlight along as the day goes on, but never while you are typing a score */
   let seen = '';
+  setInterval(() => { const el = $('#nowp'); if (A.view === 'home' && el && A.lockHome() && !el.contains(document.activeElement)) el.outerHTML = A.nowPanel(); }, 15000);
   setInterval(() => { if (!A.lock || A.view !== 'home' || !$('#lock-tile') || $('#lock-tile form')?.contains(document.activeElement)) return; const n = A.lockNow(), k = n.d + (nowBlock()?.id || ''); if (seen && k !== seen) { if (seen.slice(0, 10) !== n.d) { seen = k; return A.route(); } paint(); } seen = k; }, 15000);
 
   document.addEventListener('click', e => {
@@ -165,7 +188,7 @@
     const [a, b] = B.targets.freeThrows.split('/'), goal = Math.round(a / b * 100), sGoal = B.streakLadder.find(x => /free throws/i.test(x.drill))?.goal || 7;
     const range = w => { const e = A.addDays(w, 6), f = { day: 'numeric', month: 'short' }; return A.fmtDate(w, f) + ' to ' + A.fmtDate(e, f); };
     const chart = (title, key, max, target, unit, tip) => `<article class="tile"><div class="th"><h3>${title}</h3><span class="sub">Target ${target}${unit}</span></div>
-      <div class="wkc" role="img" aria-label="${esc(title + ' by week, target ' + target + unit + '. ' + wk.map(x => range(x.w) + ': ' + (x[key] == null ? 'nothing logged' : x[key] + unit)).join('. '))}"><i class="goal" style="bottom:${target / max * 100}%"></i>${wk.map(x => `<div data-tip="${esc(range(x.w))}|${x[key] == null ? 'Nothing logged' : esc(tip(x))}"><span>${x[key] == null ? '' : `<b style="bottom:${x[key] / max * 100}%">${x[key]}${unit}</b><i style="height:${x[key] / max * 100}%"></i>`}</span></div>`).join('')}</div>
+      <div class="wkc${wk.some(x => x[key] != null) ? '' : ' none'}" role="img" aria-label="${esc(title + ' by week, target ' + target + unit + '. ' + wk.map(x => range(x.w) + ': ' + (x[key] == null ? 'nothing logged' : x[key] + unit)).join('. '))}"><i class="goal" style="bottom:${target / max * 100}%"></i>${wk.map(x => `<div data-tip="${esc(range(x.w))}|${x[key] == null ? 'Nothing logged' : esc(tip(x))}"><span>${x[key] == null ? '' : `<b style="bottom:${x[key] / max * 100}%">${x[key]}${unit}</b><i style="height:${x[key] / max * 100}%"></i>`}</span></div>`).join('')}</div>
       <div class="wkl" aria-hidden="true">${wk.map(x => `<span>${esc(A.fmtDate(x.w, { day: 'numeric', month: 'short' }))}</span>`).join('')}</div></article>`;
     const all = logs.reduce((q, h) => [q[0] + h.made, q[1] + h.taken], [0, 0]), best = logs.length ? Math.max(...logs.map(h => h.streak)) : 0;
     return `<div class="sh"><h2>Lock plan</h2><span class="sub">${esc(A.fmtDate(L.chapters[0].day, { day: 'numeric', month: 'long' }))} to ${esc(A.fmtDate(A.addDays(L.papersFrom, -1), { day: 'numeric', month: 'long' }))}</span></div>

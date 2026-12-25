@@ -44,13 +44,13 @@
     if (next) {
       const S = A.SUB[next.sub];
       const nm = short(next.name), extra = (next.name.match(/\(([^)]*)\)/) || [])[1], isToday = next.date === td;
-      hero = `<article class="tile ink run tint" data-hue="${A.sky()}"><div class="run-t">
+      hero = `<section class="nexam"><p class="sub">Next exam</p>
         <div class="cd"><div class="cd-in"><div class="cd-days${isToday ? ' word' : ''}" id="cd-days">${isToday ? 'Today' : ''}</div><div class="cd-unit" id="cd-unit">${isToday ? '' : 'days'}</div><div class="cd-clock" id="cd-clock">${isToday ? 'Good luck' : ''}</div></div></div>
-        <div class="run-n"><h2><a href="#subject/${S.id}">${esc(S.name)} ${esc(nm)}</a></h2>
+        <div class="nexam-n"><h2><a href="#subject/${S.id}">${esc(S.name)} ${esc(nm)}</a></h2>
           <p class="sub">${esc(A.fmtDate(next.date, { weekday: 'long', day: 'numeric', month: 'long' }))}${SESS[next.s] ? ', ' + esc(SESS[next.s].toLowerCase()) : ', time set by your school'}. ${esc(S.code + '/' + next.p)}, ${esc(hm(next.dur))}, ${next.marks} marks.${extra ? ` Covers ${esc(extra)}.` : ''}</p>
-          <div class="row"><a class="btn" href="#chapters/${S.id}">Chapter papers</a><button class="ghost" data-sheet="${next.key}">Sit a past paper</button></div></div></div>
-        ${A.runUp()}</article>`;
-    } else hero = `<article class="tile ink run tint" data-hue="${A.sky()}"><div class="run-n"><h2>Every paper is finished.</h2><p class="sub">Well done. Your progress stays here.</p></div></article>`;
+          <div class="row"><button data-sheet="${next.key}">Sit a past paper</button></div></div>
+        ${A.runUp()}</section>`;
+    } else hero = `<section class="nexam"><div class="nexam-n"><h2>Every paper is finished</h2><p class="sub">Well done. Your progress stays here.</p></div></section>`;
 
     /* the papers after that, shown above the season track */
     const after = A.PAPERS.filter(p => p.date >= td && p !== next).slice(0, 4);
@@ -70,30 +70,32 @@
     const due = A.dueCards ? A.dueCards().length : 0, open = A.openMistakes().length;
     const focusToday = Object.values(st.sessions).filter(s => s.day === td).reduce((a, s) => a + s.mins, 0);
     const rated = Object.values(st.ratings).filter(r => r.r).length;
-    const quick = `<div class="tile nums quick">${[['cards', '#cards', due, due === 1 ? 'flashcard due' : 'flashcards due'], ['mistakes', '#mistakes', open, open === 1 ? 'open mistake' : 'open mistakes'], ['focus', '#focus', focusToday ? hm(focusToday) : '0 min', 'focused today'], ['streak', '#insights/stats', streak, streak === 1 ? 'day in a row' : 'days in a row']]
-      .map(([ic, href, v, l]) => `<a href="${href}"><b ${typeof v === 'number' ? `class="countup" data-k="${ic}" data-to="${v}"` : ''}>${esc(v)}</b><span>${l}</span></a>`).join('')}</div>`;
+    const quick = `<section class="quick">${[['cards', '#cards', due, due === 1 ? 'flashcard due' : 'flashcards due'], ['mistakes', '#mistakes', open, open === 1 ? 'open mistake' : 'open mistakes'], ['focus', '#focus', focusToday ? hm(focusToday) : '0 min', 'focused today'], ['streak', '#insights/stats', streak, streak === 1 ? 'day in a row' : 'days in a row']]
+      .map(([ic, href, v, l]) => `<a href="${href}"><b ${typeof v === 'number' ? `class="countup" data-k="${ic}" data-to="${v}"` : ''}>${esc(v)}</b><span>${l}</span></a>`).join('')}</section>`;
 
     /* readiness: bar, % and grade for each subject */
-    const readyT = `<article class="tile">
+    const readyT = `<section class="readyt"><div class="th"><h2>Readiness</h2><a class="lnk" href="#insights/stats">Stats</a></div>
       <div class="ready">${A.S.map(s => { const c = A.ragCounts(s.id), n = s.topics.length, r = A.readiness(s.id), gl = A.gradeLetter(s.id);
         return `<a class="rd" href="#subject/${s.id}" style="--c:${s.color}" data-tip="${esc(s.full)}|${c.g} green, ${c.a} amber, ${c.r} red, ${c.none} unrated"><i class="dot"></i><span class="rd-n">${esc(s.name)}</span><span class="bar"><i style="width:${c.g / n * 100}%;background:var(--g)"></i><i style="width:${c.a / n * 100}%;background:var(--a)"></i><i style="width:${c.r / n * 100}%;background:var(--r)"></i></span>
-          <b class="rd-p countup" data-k="rd${s.id}" data-to="${Math.round(r * 100)}" data-suffix="%">${Math.round(r * 100)}%</b><span class="gbadge ${gl === '–' ? 'none' : ''}">${gl}</span></a>`; }).join('')}</div></article>`;
+          <b class="rd-p countup" data-k="rd${s.id}" data-to="${Math.round(r * 100)}" data-suffix="%">${Math.round(r * 100)}%</b><span class="gbadge ${gl === '–' ? 'none' : ''}">${gl}</span></a>`; }).join('')}</div><p class="note">${rated} of ${Object.keys(A.TOPIC).length} topics rated. Grades come from logged papers.</p></section>`;
 
-    const seasonT = `<article class="tile">${afterT}
-      <details class="all"><summary>All ${A.PAPERS.length} papers</summary><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th>Session</th><th>Days left</th></tr></thead><tbody>${A.PAPERS.map(p => { const dl = A.daysBetween(td, p.date);
+    const soonT = afterT ? `<section><div class="th"><h2>After that</h2></div>${afterT}</section>` : '';
+    const seasonT = `<article class="tile seas">
+      <details class="all"><summary>All ${A.PAPERS.length} papers, ${esc(A.fmtDate(A.SEASON_START, { day: 'numeric', month: 'long' }))} to ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'long' }))}</summary><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th>Session</th><th>Days left</th></tr></thead><tbody>${A.PAPERS.map(p => { const dl = A.daysBetween(td, p.date);
         return `<tr class="${dl < 0 ? 'past' : ''}"><td>${esc(A.fmtDate(p.date))}</td><td>${A.chip(p.sub)}</td><td><a href="#subject/${p.sub}">${esc(A.SUB[p.sub].code + '/' + p.p + ' ' + p.name)}</a></td><td>${esc(SESS[p.s] || 'School sets')}</td><td class="num">${dl < 0 ? 'Done' : dl === 0 ? '<b>Today</b>' : dl}</td></tr>`; }).join('')}</tbody></table></div>
       <p class="note">ICT practical sessions and the Spanish and English speaking dates are set by your school.</p></details></article>`;
 
-    const hr = new Date().getHours(), hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-    const pl = n => n + (n === 1 ? ' block' : ' blocks');
+        const pl = n => n + (n === 1 ? ' block' : ' blocks');
     const intro = `<p class="sub intro">${!items.length ? 'Nothing planned today, so it’s a good day for cards or a past paper.' : !left ? 'Today’s plan is done. Anything more is a bonus.' : `${pl(left)} left on today’s plan${due ? `, and ${due} ${due === 1 ? 'card' : 'cards'} to review` : ''}.`}</p>`;
-    const sh = (t, sub, link = '') => `<div class="sh"><h2>${t}</h2><span class="sub">${sub}</span>${link}</div>`;
-    $('#home-root').innerHTML = `<div class="phead"><div><p class="eyebrow">${esc(A.fmtDate(td, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${hello}</h1>${intro}</div>
-      <div class="row"><button class="primary" data-quickfocus>Start focus timer</button></div></div>
-      ${hero}
-      <div class="home2 one">${A.lockHome?.() ? A.lockTile() : planT}</div>${quick}
-      ${sh('Readiness', `${rated} of ${Object.keys(A.TOPIC).length} topics rated. Grades come from logged papers.`, '<a class="lnk" href="#insights/stats">Stats</a>')}${readyT}
-      ${sh('Exam season', `${A.PAPERS.length} papers, ${esc(A.fmtDate(A.SEASON_START, { day: 'numeric', month: 'short' }))} to ${esc(A.fmtDate(A.SEASON_END, { day: 'numeric', month: 'short' }))}`)}${seasonT}`;
+    /* on a short day readiness sits under the plan, so the two columns end near each other */
+    const few = items.length < 5;
+    /* outside the lock plan the panel shows the first block still to do */
+    const td1 = items.find(i => !done.has(i.k)), nowT = A.lockHome?.() ? A.nowPanel() : `<article class="tile ink tint nowp" id="nowp" data-hue="${td1 && A.SUB[td1.sub] ? td1.sub : A.sky()}"><div class="np-t"><p>${td1 ? 'Up next' : items.length ? 'Done for today' : 'Rest day'}</p>${td1?.mins ? `<p class="np-l">${esc(hm(td1.mins))}</p>` : ''}</div>
+      ${td1 ? `<p class="np-s">${esc(A.SUB[td1.sub]?.name || '')}</p>` : ''}<h2>${td1 ? esc(title(td1)) : items.length ? 'That’s today finished' : 'Nothing planned today'}</h2><p class="np-d">${td1 ? esc(KIND[td1.kind] || '') : 'Anything more is a bonus.'}</p>
+      <div class="row">${td1 && td1.mins && td1.kind !== 'exam' ? '<button class="primary" data-quickfocus>Start focus timer</button>' : ''}${td1 ? `<a class="btn" href="${go(td1)}">Open</a>` : '<a class="btn" href="#cards">Review flashcards</a>'}</div></article>`;
+    $('#home-root').innerHTML = `<div class="phead"><div><h1>${esc(A.fmtDate(td, { weekday: 'long', day: 'numeric', month: 'long' }))}</h1>${intro}</div></div>
+      <div class="hm"><div class="hm-l">${nowT}${A.lockHome?.() ? A.lockTile() : planT}${few ? `<article class="tile">${readyT}</article>` : ''}</div><aside class="tile hm-r">${hero}${soonT}${quick}${few ? '' : readyT}</aside></div>
+      ${seasonT}`;
 
     /* live clock */
     if (next && next.date !== td) {
