@@ -166,3 +166,11 @@ body[data-enter] #v-home.on>.wrap>*{animation:none}
 @media (max-width:760px){.hgs{grid-template-columns:repeat(2,minmax(0,1fr))}#h-day .lock>li{grid-template-columns:78px 38px minmax(0,1fr)}#h-day .lock .pl-act{grid-column:3;padding:8px 0 0}#h-day .hoop{grid-template-columns:1fr 1fr}.hex li{grid-template-columns:96px minmax(0,1fr)}.hex li:not(.first) .lb{grid-template-columns:1fr}.rs span,.rs-l span:not(.a,.z){display:none}.rs{height:140px}.rs::before,.rs u{top:58px}.rs b{top:26px}.rs b i{width:3px}.dtab{font-size:16px}}
 
 #h-day .plan-tile{padding-inline:0}
+
+/* ---------- one instrument: the face. Everything beside it is plain type on the ground ---------- */
+#h-marks .lb{font-size:19px;letter-spacing:0}#h-marks .lb tspan{font-size:17px}
+.hl{font-size:20px;letter-spacing:-.005em}.hnow h1{font-weight:300;letter-spacing:-.036em}.hnow .hd{font-size:20px}
+.hsub.wsub{background:none;border:0;box-shadow:none}.hsub.wsub:is(::before,::after){display:none}
+#h-ring path{stroke-width:3.5}.hsteps{font-size:17px}
+#h-win .win{height:auto;min-width:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-shadow:none;font-size:56px;font-weight:300;letter-spacing:-.035em}
+#h-win .win:is(::before,::after){display:none}#h-win .win *{color:inherit;text-shadow:none}#h-win .win:hover{background:none;color:var(--hot-t)}

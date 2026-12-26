@@ -52,7 +52,7 @@
     const months = wk.map((d, w) => w && d.slice(0, 7) === wk[w - 1].slice(0, 7) ? '' : `<span class="cm" style="grid-area:1/${w + 2}/2/${w + 2 + wk.filter(x => x.slice(0, 7) === d.slice(0, 7)).length}">${D(d, { month: 'long' })}</span>`).join('');
     const hours = A.S.filter(s => Math.round((mins[s.id] || 0) / 60)).sort((a, b) => mins[b.id] - mins[a.id]);
     return `<section class="cal" aria-label="Your season"><div class="scroll"><div class="cal-g" role="group" aria-label="Every day to ${D(A.SEASON_END, LONG)}. Arrow keys move between days." style="grid-template-columns:var(--wd) ${wk.map(d => busy.has(d) ? 'minmax(0,var(--xw))' : 'minmax(0,1fr)').join(' ')}">${months}${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((l, r) => `<span class="wd" style="grid-area:${r + 2}/1">${l}</span>`).join('')}${wk.flatMap((d, w) => [0, 1, 2, 3, 4, 5, 6].map(r => cell(A.addDays(d, r), w, r))).join('')}</div></div>
-      ${hours.length ? `<div class="cal-l"><span class="t">Hours planned from today</span>${hours.map(s => `<span class="su-${s.id}"><i></i>${esc(s.name)} <b>${Math.round(mins[s.id] / 60)}</b></span>`).join('')}</div><p class="cal-k">Each mark is a block, and it lights up when you tick it off. Ivory days are exams.</p>` : ''}</section>`;
+      ${hours.length ? `<div class="cal-l"><span class="t">Hours planned from today</span>${hours.map(s => `<span class="su-${s.id}"><i></i>${esc(s.name)} <b>${Math.round(mins[s.id] / 60)}</b></span>`).join('')}</div><p class="cal-k">Each mark is a block, and it lights up when you tick it off. Boxed days are exams.</p>` : ''}</section>`;
   };
 
   /* ---------- a week drawn to scale ---------- */

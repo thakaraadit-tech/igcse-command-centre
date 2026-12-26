@@ -152,9 +152,11 @@
     const { R } = G, r = R - 98, B = M.bl; let shade = '', o = '';
     labels = B.map((b, i) => {
       const tail = b.done ? b.b?.type === 'chapter' ? 'locked' : 'done' : M.timed ? clk(b.a) : hm(b.z - b.a), room = R * .5; let t = b.on; while (wide(t, 18.5) > room && t.includes(' ')) t = t.slice(0, t.lastIndexOf(' ')); if (t !== b.on) t += '…';
-      const a = (ang(b.a) + ang(b.z)) / 2; return { i, a, t, tail, rin: Math.max(110, r - 28 - wide(t, 18.5) - wide(tail, 16)) };
+      const a = (ang(b.a) + ang(b.z)) / 2; return { i, a, t, tail, y: G.cy + (r - 24) * Math.sin(a), w: wide(t, 19) + wide(tail, 17) + 12 };
     });
-    for (let k = 0; k < 40; k++) for (let i = 1; i < labels.length; i++) { const p = labels[i - 1], q = labels[i], need = 22 / Math.max(p.rin, q.rin), miss = need - (q.a - p.a); if (miss > 1e-4) { p.a -= miss / 2; q.a += miss / 2; } }
+    /* the names sit level, each beside its marker, and never closer than a line apart */
+    for (let k = 0; k < 60; k++) for (let i = 1; i < labels.length; i++) { const p = labels[i - 1], q = labels[i], miss = 30 - (q.y - p.y); if (miss > .05) { p.y -= miss / 2; q.y += miss / 2; } }
+    labels.forEach(l => l.x = G.cx + Math.sqrt(Math.max(0, (r - 24) ** 2 - (l.y - G.cy) ** 2)));
     B.forEach((b, i) => {
       const a = ang(b.a) + .0035, z = ang(b.z) - .0035, w = b.wide ? 6 : 3, l = labels[i], now = M.timed && !b.done && M.m >= b.a && M.m < b.z, gone = M.timed && !b.done && M.m >= b.z;
       const tip = b.b ? `${A.lockKit.clock(b.a)} to ${A.lockKit.clock(b.z)}|${A.lockKit.name(b.b)}` : `${b.on}|${hm(b.z - b.a)}`; let mk = '';
@@ -163,13 +165,13 @@
         const S = b.b ? A.nowPanel(b.b, M.m, true, false).ring : [{ m: 1 }], all = S.reduce((n, s) => n + s.m, 0), k = (z - a) / all; let f = a;
         for (const s of S) { const e = f + s.m * k, x = S.length > 1 ? .0028 : 0, p = Math.max(0, Math.min(1, (a + (M.m - b.a) / (b.z - b.a) * (z - a) - f) / (e - f))); mk += `<path class="mk rest" d="${seg(r, 8, f + x, e - x)}"/>${p ? `<path class="mk hot" d="${seg(r, 8, f + x, f + x + (e - f - 2 * x) * p)}"/>` : ''}`; f = e; }
       } else mk = `<path class="mk ${b.done ? 'was' : gone ? 'open' : ''}" d="${seg(r, gone ? w - .75 : w, a, z)}"/>`;
-      const [x, y] = pt(r - 18, l.a); o += `<g data-jump="${i}" class="${b.done ? 'past' : ''}"><g data-tip="${esc(tip)}">${mk}<path class="hpad" d="${seg(r, 14, a, z)}"/></g><text class="lb" transform="translate(${x} ${y}) rotate(${deg(l.a)})" y="6">${esc(l.t)}<tspan dx="10">${l.tail}</tspan></text></g>`;
+      o += `<g data-jump="${i}" class="${b.done ? 'past' : ''}"><g data-tip="${esc(tip)}">${mk}<path class="hpad" d="${seg(r, 14, a, z)}"/></g><text class="lb" x="${l.x.toFixed(1)}" y="${(l.y + 6.5).toFixed(1)}">${esc(l.t)}<tspan dx="10">${l.tail}</tspan></text></g>`;
     });
     const n = ang(M.m); return `<path class="mshade" d="${shade}"/>${o}${M.timed && look != null ? `<path class="hnowm" d="M${pt(R - 9, n)}L${pt(R - 37, n)}"/>` : ''}`;
   };
   const turn = at => {
     const a = ang(at), hd = $('#hd'); hd.setAttribute('transform', `rotate(${deg(a)} ${G.cx} ${G.cy})`);
-    const T = $('#h-marks').querySelectorAll('.lb'); labels.forEach((l, i) => { const b = M.bl[i], in_ = at >= b.a && at < b.z; if (T[i]) T[i].style.opacity = in_ ? 0 : Math.max(0, Math.min(1, (Math.abs(l.a - a) - .032) / .024)).toFixed(2); });
+    const T = $('#h-marks').querySelectorAll('.lb'); labels.forEach((l, i) => { const b = M.bl[i], in_ = at >= b.a && at < b.z; const t = Math.tan(a), d0 = G.cy + t * (l.x - G.cx) - l.y, d1 = G.cy + t * (l.x - l.w - G.cx) - l.y, near = d0 * d1 < 0 ? 0 : Math.min(Math.abs(d0), Math.abs(d1)); if (T[i]) T[i].style.opacity = in_ ? 0 : Math.max(0, Math.min(1, (near - 13) / 9)).toFixed(2); });
   };
 
   /* ---------- keeping it all to the second ---------- */
