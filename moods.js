@@ -5,10 +5,10 @@
   A.moodPages = {};
   /* id, the mood, the design, its lettering */
   const LIST = [
-    ['dial', 'Focused', 'Dial', ''], ['horizon', 'Calm', 'Horizon', 'Albert+Sans:wght@300..700'], ['elements', 'Curious', 'Elements', 'Archivo:wdth,wght@62..125,300..700'],
-    ['poster', 'Bold', 'Poster', 'Schibsted+Grotesk:wght@400..900'], ['player', 'Relaxed', 'Player', 'Wix+Madefor+Display:wght@400..800'], ['scoreboard', 'Competitive', 'Scoreboard', 'Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700'],
+    ['dial', 'Focused', 'Dial', ''], ['horizon', 'Calm', 'Horizon', 'Ysabeau+Office:wght@200..800'], ['elements', 'Curious', 'Elements', 'Archivo:wdth,wght@62..125,300..700'],
+    ['poster', 'Bold', 'Poster', 'Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..1000'], ['player', 'Relaxed', 'Player', 'Wix+Madefor+Display:wght@400..800'], ['scoreboard', 'Competitive', 'Scoreboard', 'Big+Shoulders:opsz,wght@10..72,500..900&family=Barlow:wght@400;500;600;700'],
     ['exam', 'Serious', 'Exam paper', 'STIX+Two+Text:ital,wght@0,400..700;1,400&family=Nanum+Pen+Script'], ['ascent', 'Determined', 'Ascent', 'Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Hanken+Grotesk:wght@400..700'],
-    ['tickets', 'Adventurous', 'Tickets', 'Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800'], ['desk', 'Organised', 'Desk', 'Inter+Tight:wght@400..800']];
+    ['tickets', 'Adventurous', 'Tickets', 'Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800'], ['desk', 'Organised', 'Desk', 'Host+Grotesk:wght@300..800']];
   const OF = Object.fromEntries(LIST.map(x => [x[0], x])), id = () => OF[A.setting('mood')] ? A.setting('mood') : 'dial', asked = () => A.setting('moodDay') === A.today();
   const SYM = { Chemistry: 'Ch', Physics: 'Ph', ICT: 'IT', 'Int. Maths': 'Ma', 'Add Maths': 'Am', English: 'En', Literature: 'Li', Spanish: 'Es', Basketball: 'Bb', 'Catch-up': 'Cu', 'Rest day': 'Re' };
   const GROUND = { Chemistry: '#ff5033', Physics: '#ffb000', ICT: '#34b6ff', 'Int. Maths': '#7aa2ff', 'Add Maths': '#b48bff', English: '#ff8f3d', Literature: '#ff7fb0', Spanish: '#ffcf33', Basketball: '#ff9d26', 'Catch-up': '#5ed3a0', 'Rest day': '#5ed3a0' };
@@ -22,8 +22,8 @@
   const plain = s => String(s || '').replace(/\.\s*$/, '');
   const blocksOf = day => {
     if (A.lock?.day[day] && day < A.lock.papersFrom) return A.lock.day[day].blocks.filter(b => !b.allDay).map(b => {
-      const w = A.lockKit.parts(b), p = A.nowPanel(b, b.from, true, true), m = /^Ch (\d+) (.*)$/.exec(b.title || ''), ch = b.type === 'chapter';
-      return { id: b.id, a: b.from, z: b.to, sid: b.sub, ch, sub: b.type === 'basketball' ? 'Basketball' : nameOf(b.sub) || 'Catch-up', n: ch && m ? +m[1] : 0, t: ch && m ? m[2] : w.t, d: plain(p.d), r: RATE[b.rating] || '', rate: b.rating || '', st: p.ring.map(s => [s.m, s.t || w.t]), done: A.lockDone(b), start: b.sub && b.type !== 'basketball' };
+      const w = A.lockKit.parts(b), p = A.nowPanel(b, b.from, true, true), m = /^(?:Ch )?(\d+(?:[A-C]|[–-]\d+)?) (.*)$/.exec(b.title || ''), ch = b.type === 'chapter';
+      return { id: b.id, a: b.from, z: b.to, sid: b.sub, ch, sub: b.type === 'basketball' ? 'Basketball' : nameOf(b.sub) || 'Catch-up', n: ch && m ? (+m[1] || m[1]) : 0, t: ch && m ? m[2] : w.t, d: plain(p.d), r: RATE[b.rating] || '', rate: b.rating || '', st: p.ring.map(s => [s.m, s.t || w.t]), done: A.lockDone(b), start: b.sub && b.type !== 'basketball' };
     });
     /* past-paper days have no set times, so the blocks are laid out from nine in the morning */
     let a = 540; const done = new Set(st.plans[day]?.done || []);
@@ -82,8 +82,11 @@
       const left = BL.filter((b, i) => !b.rest && !P.done.has(i)).length, when = d === A.addDays(day, 1) ? 'Tomorrow' : A.fmtDate(d, { weekday: 'long' });
       return { t: left ? `${left} ${left === 1 ? 'block' : 'blocks'} not ticked off` : 'That’s today done', d: B.length ? `${when} starts ${B[0].it ? '' : `at ${hm(B[0].a)} `}with ${B[0].t}.` : 'Nothing else is planned.' };
     };
-    P.lead = b => b.n ? `${b.sub}, Chapter ${b.n}` : b.sub;
-    P.goLabel = b => !b.start || b.rest ? '' : P.going ? 'Open timer' : b.ch ? 'Start chapter timer' : 'Start timer'; P.lockLabel = (b, i) => b.rest ? '' : P.done.has(i) ? (b.ch ? 'Locked. Undo' : 'Done. Undo') : b.ch ? 'Mark as locked' : 'Mark as done';
+    /* after the last block each design moves on to the next day's first one, which can be started early */
+    { let d = day, B = []; for (let i = 0; i < 9 && !B.length; i++) { d = A.addDays(d, 1); B = blocksOf(d); } const when = d === A.addDays(day, 1) ? 'Tomorrow' : A.fmtDate(d, { weekday: 'long' }); P.next = B.length ? { ...B[0], next: true, when, soon: B[0].it ? when : `${when} at ${hm(B[0].a)}` } : null; }
+    P.pick = s => !s.over ? [s.k, s.b] : P.next ? [-1, P.next] : [BL.length - 1, BL.at(-1)];
+    P.lead = b => (b.next ? b.soon + ': ' : '') + P.name(b); P.name = b => b.n ? `${b.sub}, ${/[–-]/.test(b.n) ? 'Chapters' : 'Chapter'} ${b.n}` : b.sub;
+    P.goLabel = b => !b.start || b.rest ? '' : P.going ? 'Open timer' : b.next ? 'Start it early' : b.ch ? 'Start chapter timer' : 'Start timer'; P.lockLabel = (b, i) => b.rest || b.next ? '' : P.done.has(i) ? (b.ch ? 'Locked. Undo' : 'Done. Undo') : b.ch ? 'Mark as locked' : 'Mark as done';
     P.state = () => { const m = P.min(), i = P.at(m), j = P.up(m), k = i >= 0 ? i : j, b = BL[k]; return { m, i, k, b, live: i >= 0, over: k < 0, left: b ? (i >= 0 ? b.z * 60 - P.sec() : b.a * 60 - P.sec()) : 0, p: b && i >= 0 ? (m - b.a) / (b.z - b.a) : 0 }; };
     P.nav = (c = '') => `<nav class="${c}" aria-label="Pages">${[['home', 'Home'], ['plan', 'Plan'], ['syllabus', 'Syllabus'], ['chapters', 'Practise'], ['focus', 'Focus'], ['insights', 'Stats']].map(([v, n], i) => `<a href="#${v}"${i ? '' : ' class="on" aria-current="page"'}${v === 'chapters' ? ' data-prac' : ''}>${n}</a>`).join('')}</nav>`;
     /* measuring, noise and colour, as the designs were drawn with */
@@ -104,7 +107,7 @@
   const CHEV = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const btn = () => (asked() ? 'Mood: ' + OF[id()][1] : 'Mood for today?') + CHEV;
   /* where the button sits in each design, and the room the design leaves for it */
-  const SPOT = { horizon: '31px;46px', elements: '12px;36px', poster: '26px;44px', player: '21px;56px', scoreboard: '15px;48px', exam: '17px;61px', ascent: '22px;28px', tickets: '23px;48px', desk: '12px;34px' }, ROOM = 'header{padding-right:196px}.act>*{white-space:nowrap}', OWN = { elements: '@media(max-width:1500px){#cd a{display:none}#cd{white-space:nowrap}.lg button{white-space:nowrap;font-size:13px;gap:5px}header b{white-space:nowrap}}', poster: 'header>b{display:none}@media(max-width:1500px){header{padding-right:176px}nav{gap:10px;font-size:15.5px}.act>*{padding:0 13px}.act .go{padding:0 16px}}', exam: '.top nav{margin-right:176px}', ascent: 'header{padding-right:0}.page .md{background:#fffefa;border-color:transparent;box-shadow:0 2px 10px rgb(29 43 54/.22)}', tickets: 'header{padding-right:0}@media(max-width:1500px){a,button{white-space:nowrap}.act{font-size:15px}}' };
+  const SPOT = { horizon: '31px;46px', elements: '12px;36px', poster: '26px;44px', player: '21px;56px', scoreboard: '15px;48px', exam: '17px;61px', ascent: '22px;28px', tickets: '23px;48px', desk: '12px;34px' }, ROOM = 'header{padding-right:196px}.act>*{white-space:nowrap}', OWN = { elements: '@media(max-width:1500px){#cd a{display:none}#cd{white-space:nowrap}.lg button{white-space:nowrap;font-size:13px;gap:5px}header b{white-space:nowrap}}', poster: 'header>b{display:none}@media(max-width:1500px){header{padding-right:176px}nav{gap:10px;font-size:16.5px}.act{font-size:17px}.act>*{padding:0 12px}.act .go{padding:0 15px}}', exam: '.top nav{margin-right:176px}', ascent: 'header{padding-right:0}.page .md{background:#fffefa;border-color:transparent;box-shadow:0 2px 10px rgb(29 43 54/.22)}', tickets: 'header{padding-right:0}@media(max-width:1500px){a,button{white-space:nowrap}.act{font-size:15px}}' };
   const sign = () => { const n = nowAt(); return n.d + JSON.stringify(st.plans[n.d]?.done || []) + !!A.lock + A.openMistakes().length; };
   /* two designs change their ground with the subject; the page under them follows */
   const ground = () => { const v = page?.isConnected && { poster: '--g', player: '--tint' }[id()]; const c = v && getComputedStyle(page).getPropertyValue(v).trim(); c ? doc.style.setProperty('--pg', c) : doc.style.removeProperty('--pg'); };
@@ -131,7 +134,7 @@
     if (x.matches('a[href="#"],[data-moodbtn]')) e.preventDefault();
     if (x.dataset.moodbtn != null) return openPick(x);
     const s = P.state(), k = s.over ? P.BL.length - 1 : s.k;
-    if (x.dataset.go != null) P.start(P.BL[k]); else if (x.dataset.lock != null) P.lock(x.dataset.lock === '' ? k : +x.dataset.lock);
+    if (x.dataset.go != null) P.start(P.pick(s)[1]); else if (x.dataset.lock != null) P.lock(x.dataset.lock === '' ? k : +x.dataset.lock);
     else if (x.dataset.jump != null) { const i = +x.dataset.jump, b = P.BL[i]; i === P.at(nowAt().s / 60) ? P.jump(0, true) : P.jump(b.a + (b.z - b.a) * .3); } else if (x.dataset.now != null) P.jump(0, true);
   });
 

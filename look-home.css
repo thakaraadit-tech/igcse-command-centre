@@ -8,11 +8,11 @@ body[data-enter] #v-home.on>.wrap>*{animation:none}
 
 /* ---------- beside the face: now ---------- */
 .hnow{min-width:0}
-.hl{display:flex;align-items:center;gap:12px;min-height:40px;margin:0;font-size:22px;letter-spacing:-.012em}
+.hl{display:flex;align-items:center;gap:12px;min-height:40px;margin:0;font-size:24px;letter-spacing:-.012em}
 #h-t{font-weight:500;font-variant-numeric:tabular-nums}#h-t.now{color:var(--hot-t)}
 #h-back{margin-left:8px}#h-back[hidden]{display:none}
-.hnow h1{margin:4px 0 0 -.045em;font-size:72px;line-height:.98;font-weight:400;letter-spacing:-.042em;overflow-wrap:break-word;outline:0}
-.hnow .hd{margin:18px 0 0;max-width:50ch;font-size:20px;line-height:1.4;color:var(--mute);text-wrap:pretty}
+.hnow h1{margin:4px 0 0 -.045em;font-size:72px;line-height:.98;font-weight:340;letter-spacing:-.046em;overflow-wrap:break-word;outline:0}
+.hnow .hd{margin:18px 0 0;max-width:50ch;font-size:21px;line-height:1.4;color:var(--mute);text-wrap:pretty}
 .ha{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .ha>*{min-height:50px;padding-inline:26px;font-size:18px}.ha>.ghost{padding-inline:18px}.ha>.ghost:first-child{padding-inline:26px;background:var(--seg)}
 
@@ -22,8 +22,8 @@ body[data-enter] #v-home.on>.wrap>*{animation:none}
 #h-fig{font-size:calc(var(--sub)*.235);font-weight:300;letter-spacing:-.045em;font-variant-numeric:tabular-nums}#h-fig.lg{font-size:calc(var(--sub)*.155);font-weight:400;letter-spacing:-.03em}
 #h-cap2{margin-top:7px;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
 #h-sec{fill:var(--ink)}
-.hsteps{list-style:none;margin:0;padding:0;font-size:17px;line-height:1.25;color:var(--mute)}
-.hsteps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 10px;padding:5px 0}
+.hsteps{list-style:none;margin:0;padding:0;font-size:17.5px;line-height:1.25;color:var(--mute)}
+.hsteps li{display:grid;white-space:nowrap;grid-template-columns:22px minmax(0,1fr);gap:0 10px;padding:5px 0}
 .hsteps i{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .hsteps .cur{color:var(--ink);font-weight:500}.hsteps .was{color:var(--faint)}
 .hsteps .tk{grid-template-columns:28px minmax(0,1fr);align-items:center;color:var(--ink)}.hsteps li:not(:has(i,.tick)){display:block}
@@ -37,13 +37,13 @@ body[data-enter] #v-home.on>.wrap>*{animation:none}
 .hdial .wface{box-shadow:0 26px 60px -14px light-dark(oklch(.3 .04 var(--hu)/.42),rgb(0 10 6/.72))}.hdial .wface::before{will-change:transform}
 .hdial .wrim{margin:-7px;width:calc(var(--hR)*2 + 14px);height:calc(var(--hR)*2 + 14px)}
 #h-svg{position:absolute;inset:0;width:100%;height:100%;font-family:var(--f);user-select:none}
-#h-scale{stroke:var(--ink)}#h-scale .num{stroke:none;fill:var(--ink);font-size:33px;letter-spacing:-.03em;text-anchor:middle}#h-scale .num tspan{font-size:19px;letter-spacing:0}
+#h-scale{stroke:var(--ink)}#h-scale .num{stroke:none;fill:var(--ink);font-size:36px;font-weight:350;letter-spacing:-.03em;text-anchor:middle}#h-scale .num tspan{font-size:19px;letter-spacing:0}
 .htrack{fill:transparent;stroke:none;cursor:pointer;touch-action:none}
 #hmk .k1{stop-color:light-dark(oklch(.5 .05 var(--hu)),#fff)}#hmk .k2{stop-color:light-dark(oklch(.32 .05 var(--hu)),#dbe3dd)}#hmk .k3{stop-color:light-dark(oklch(.24 .045 var(--hu)),#9fada5)}
 .mshade{fill:light-dark(oklch(.3 .04 var(--hu)/.4),rgb(0 14 8/.6));transform:translate(1px,3px);filter:blur(1.6px)}
 .mk{fill:url(#hmk)}.mk.was{opacity:.42}.mk.open{fill:none;stroke:var(--ink);stroke-width:1.5}.mk.hot,.mk.rest{fill:var(--hot)}.mk.rest{opacity:.38}
 .hpad{fill:transparent}[data-jump]{cursor:pointer}
-#h-marks .lb{fill:var(--ink);font-size:18.5px;letter-spacing:-.006em;text-anchor:end}#h-marks .lb tspan{font-size:16px;letter-spacing:0;fill:color-mix(in oklab,var(--ink) 78%,transparent)}
+#h-marks .lb{fill:var(--ink);font-size:20px;letter-spacing:-.006em;text-anchor:end}#h-marks .lb tspan{font-size:17.5px;letter-spacing:0;fill:color-mix(in oklab,var(--ink) 78%,transparent)}
 #h-marks .past .lb{fill:color-mix(in oklab,var(--ink) 74%,transparent)}
 .hnowm{stroke:var(--hot);stroke-width:4;fill:none}
 #hd{cursor:grab;outline:0;touch-action:none}#hd:active{cursor:grabbing}.hhit{fill:transparent;stroke:none}#hd:focus-visible .hhit{stroke:var(--hot);stroke-width:2}

@@ -1,7 +1,7 @@
 /* The rest of a mood's Home, under the first window. It keeps the ground, the lettering and the shapes of the design above it, in both themes, because those designs have one look each. */
 html[data-moodhome][data-mood]{--mute:color-mix(in oklab,var(--i),var(--b) 20%);--faint:color-mix(in oklab,var(--i),var(--b) 28%)}
 html[data-moodhome][data-mood=horizon]{color-scheme:dark;--b:#0a2442;--i:#f3f8ff;--h:#ffc46b;--hot-t:#ffe3a1}
-html[data-moodhome][data-mood=elements]{color-scheme:dark;--b:#111a17;--i:#eef3f0;--h:#ffdc55;--hot-t:#a7e6c9}
+html[data-moodhome][data-mood=elements]{color-scheme:dark;--b:#0a0d14;--i:#f6f8fc;--h:#ffdc55;--hot-t:#ffdc55;--bg-hi:#0a0d14;--bg-lo:#0a0d14}
 html[data-moodhome][data-mood=poster]{color-scheme:light;--b:var(--pg,#ff5033);--i:#1b0b06;--h:#1b0b06;--hot-ink:#fff;--hot-t:#1b0b06;--mute:#1b0b06;--faint:#1b0b06;--line:#1b0b06;--edge:#1b0b06;--bg-hi:var(--b);--bg-lo:var(--b);--card:color-mix(in oklab,var(--b),#fff 82%)}
 html[data-moodhome][data-mood=player]{color-scheme:dark;--b:color-mix(in oklab,var(--pg,#1a0b10),#0b0508 12%);--i:#fff;--h:#fff;--hot-ink:#1a0b10;--hot-t:#fff}
 html[data-moodhome][data-mood=scoreboard]{color-scheme:dark;--b:#060b19;--i:#f2f5ff;--h:#ffb21f;--hot-t:#ffc21a}
@@ -39,12 +39,12 @@ html[data-moodhome][data-mood=horizon] #h-day .lock>li{border-color:rgb(255 255 
 html[data-moodhome][data-mood=horizon] #h-day .now{border-top:3px solid #ffe3a1}
 
 /* Curious: every block is an element, in its subject's colour */
-html[data-moodhome][data-mood=elements] [data-sub]{--c:#233}
-html[data-mood=elements] [data-sub=chem]{--c:#1c4a30!important}html[data-mood=elements] [data-sub=phys]{--c:#5b3a00!important}html[data-mood=elements] [data-sub=ict]{--c:#00474b!important}html[data-mood=elements] [data-sub=imath]{--c:#25365c!important}html[data-mood=elements] [data-sub=add]{--c:#41305f!important}html[data-mood=elements] [data-sub=fle]{--c:#6b3116!important}html[data-mood=elements] :is([data-sub=lit],[data-sub=spa],[data-sub=spanish]){--c:#642c33!important}html[data-mood=elements] [data-sub=basketball]{--c:#6a3410!important}
+html[data-moodhome][data-mood=elements] [data-sub]{--c:#262c38}
+html[data-mood=elements] [data-sub=chem]{--c:oklch(0.41 0.092 155)!important}html[data-mood=elements] [data-sub=phys]{--c:oklch(0.4 0.078 74)!important}html[data-mood=elements] [data-sub=ict]{--c:oklch(0.41 0.07 205)!important}html[data-mood=elements] [data-sub=imath]{--c:oklch(0.41 0.092 262)!important}html[data-mood=elements] [data-sub=add]{--c:oklch(0.41 0.092 300)!important}html[data-mood=elements] [data-sub=fle]{--c:oklch(0.41 0.09 42)!important}html[data-mood=elements] [data-sub=lit]{--c:oklch(0.41 0.092 5)!important}html[data-mood=elements] :is([data-sub=spa],[data-sub=spanish]){--c:oklch(0.42 0.1 26)!important}html[data-mood=elements] [data-sub=basketball]{--c:oklch(0.41 0.09 52)!important}
 html[data-moodhome][data-mood=elements] #h-day .lock{display:grid;gap:4px}
-html[data-moodhome][data-mood=elements] #h-day .lock>li{padding:18px 20px;border:0;border-radius:4px;background:var(--c)}
+html[data-moodhome][data-mood=elements] #h-day .lock>li{padding:18px 20px;border:0;border-radius:5px;background:var(--c);--mute:#e3e8f1;--edge:rgb(255 255 255/.6);--line:rgb(255 255 255/.2)}
 html[data-moodhome][data-mood=elements] #h-day .now{background:#fff;--ink:#15201c;--mute:#46524d;--edge:#8a9691;--link:#0b6447;--hot-t:#0b6447;--line:rgb(0 0 0/.14);color:#15201c}
-html[data-moodhome][data-mood=elements] .hex li{padding-inline:14px;margin-bottom:3px;border:0;border-radius:4px;background:var(--c)}
+html[data-moodhome][data-mood=elements] .hex li{padding-inline:14px;margin-bottom:4px;border:0;border-radius:5px;background:var(--c);--mute:#e3e8f1}
 
 /* Bold: thick rules, huge words, the block that is on now in solid black */
 html[data-moodhome][data-mood=poster] #h-day .lock>li{border-top:3px solid #1b0b06;padding:20px 0 24px}
@@ -94,14 +94,14 @@ html[data-moodhome][data-mood=tickets] .hex li{padding:14px 22px 24px;margin-bot
 /* Organised: the colour-coded rows of the desk, the block that is on now in blue */
 html[data-mood=desk] [data-sub=chem]{--c:#93e6bb!important}html[data-mood=desk] [data-sub=phys]{--c:#ffd850!important}html[data-mood=desk] [data-sub=ict]{--c:#8bd6f7!important}html[data-mood=desk] [data-sub=imath]{--c:#b3c1ff!important}html[data-mood=desk] [data-sub=add]{--c:#d5b8ff!important}html[data-mood=desk] [data-sub=lit]{--c:#ffabc7!important}html[data-mood=desk] [data-sub=fle]{--c:#ffbd8c!important}html[data-mood=desk] :is([data-sub=spa],[data-sub=spanish]){--c:#ff9d8d!important}html[data-mood=desk] :is([data-sub=basketball],[data-sub=buffer]){--c:#e4e6ec!important}
 html[data-moodhome][data-mood=desk] #h-day .lock{display:grid;gap:3px}
-html[data-moodhome][data-mood=desk] #h-day .lock>li{border:0;padding:16px 18px 20px;background:var(--c);--mute:#1d222c;--edge:#0d0f14;--line:rgb(13 15 20/.22);--link:#0d0f14}
+html[data-moodhome][data-mood=desk] #h-day .lock>li{border:0;border-radius:6px;padding:16px 18px 20px;background:var(--c);--mute:#1d222c;--edge:#0d0f14;--line:rgb(13 15 20/.22);--link:#0d0f14}
 html[data-moodhome][data-mood=desk] #h-day .now{background:#1a3cf0!important;--ink:#fff;--mute:#fff!important;--edge:#fff!important;--link:#fff!important;--hot-t:#fff;--bg:#1a3cf0;color:#fff}
 html[data-moodhome][data-mood=desk] #h-day .rt.rt{color:inherit}
-html[data-moodhome][data-mood=desk] .hex li{border:0;margin-bottom:3px;padding-inline:14px;background:var(--c);--mute:#1d222c}
+html[data-moodhome][data-mood=desk] .hex li{border:0;border-radius:6px;margin-bottom:3px;padding-inline:14px;background:var(--c);--mute:#1d222c}
 html[data-moodhome][data-mood=desk] .hex li.first{padding-top:14px}
 
 /* details that have to win over the rows above */
-html[data-moodhome][data-mood=elements] #h-day .lock>li.now{background:#fff}
+html[data-moodhome][data-mood=elements] #h-day .lock>li.now{background:#f6f8fc;--ink:#10141d;--mute:#454d5e;--edge:#7f889b;--line:rgb(16 20 29/.16);--link:#0a5a35;--hot-t:#0a5a35;color:#10141d}
 html[data-moodhome][data-mood=elements] #h-day .now .rt.rt{color:inherit}
 html[data-moodhome][data-mood=poster] #h-day .lock>li.now{margin:0 -20px;padding-inline:20px;border-color:#1b0b06}
 html[data-moodhome][data-mood=poster] #h-day .lock>li.now+li{border-top-color:transparent}
@@ -110,15 +110,15 @@ html[data-moodhome]:is([data-mood=poster],[data-mood=tickets],[data-mood=desk]) 
 html[data-moodhome][data-mood=tickets] #h-day .lock>li{grid-template-columns:142px 42px minmax(0,1fr) auto;background:radial-gradient(circle 11px at 160px 0,transparent 97%,var(--c)) top/100% 51% no-repeat,radial-gradient(circle 11px at 160px 100%,transparent 97%,var(--c)) bottom/100% 51% no-repeat}
 html[data-moodhome][data-mood=scoreboard] #h-day .lock>li{grid-template-columns:128px 42px minmax(0,1fr) auto}
 html[data-moodhome] .hex button{background:var(--hot);color:var(--hot-ink);border:0}
-html[data-moodhome]:is([data-mood=poster],[data-mood=exam],[data-mood=desk]) :is(.hex,#h-day,.hrun) button:not(.tick,.lnk){border-radius:0}
-html[data-moodhome]:is([data-mood=elements],[data-mood=scoreboard],[data-mood=ascent]) :is(.hex,#h-day,.hrun) button:not(.tick,.lnk){border-radius:5px}
+html[data-moodhome]:is([data-mood=poster],[data-mood=exam]) :is(.hex,#h-day,.hrun) button:not(.tick,.lnk){border-radius:0}
+html[data-moodhome]:is([data-mood=elements],[data-mood=scoreboard],[data-mood=ascent],[data-mood=desk]) :is(.hex,#h-day,.hrun) button:not(.tick,.lnk){border-radius:5px}
 
 /* the watch's shiny parts, flattened into each design */
 html[data-moodhome] .hg .wsub{background:color-mix(in srgb,var(--i) 7%,transparent);box-shadow:none;border:0;color:var(--ink)}html[data-moodhome] .hg .wsub:is(::before,::after),html[data-moodhome] .hg .wsub :is(::before,::after){display:none}
 html[data-moodhome]:is([data-mood=poster],[data-mood=tickets]) .hg .wsub{background:rgb(255 255 255/.86)}
 html[data-moodhome] .hclk .win{height:auto;min-width:0;padding:6px 16px 8px;border:0;border-radius:8px;background:var(--hot);color:var(--hot-ink);box-shadow:none;text-shadow:none;font-family:var(--fh,var(--f));font-weight:var(--wh,500);font-size:52px;letter-spacing:var(--th,-.03em)}
 html[data-moodhome] .hclk .win:is(::before,::after){display:none}html[data-moodhome] .hclk .win *{color:inherit}html[data-moodhome] .hclk .win:hover{background:var(--hot);filter:brightness(1.08)}
-html[data-moodhome]:is([data-mood=poster],[data-mood=exam],[data-mood=desk]) .hclk .win{border-radius:0}
+html[data-moodhome]:is([data-mood=poster],[data-mood=exam]) .hclk .win{border-radius:0}
 html[data-moodhome][data-mood=poster] :is(.rs b i,.chip::before){background:#1b0b06}
 html[data-moodhome][data-mood=poster] .hex li:first-child~li .chip::before{background:#1b0b06}
 html[data-moodhome][data-mood=ascent] .hclk .win{padding:12px 16px 4px}

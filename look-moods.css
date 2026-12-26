@@ -8,16 +8,16 @@ html[data-mood]{
  --hot:var(--h);--link:var(--hot-t);--shadow-lg:0 24px 70px color-mix(in srgb,#000 26%,transparent),0 0 0 1px var(--line)}
 html[data-mood] body{font-size-adjust:.49}
 html[data-mood] :is(h1,h2){font-family:var(--fh,var(--f));font-weight:var(--wh,500);letter-spacing:var(--th,-.03em)}
-html[data-mood=horizon]{--hu:245;--b:light-dark(#e6eff8,#0f2c4b);--i:light-dark(#12304f,#f3f8ff);--h:light-dark(#ffb84d,#ffc46b);--hot-ink:#2a1700;--hot-t:light-dark(#1b568f,#ffd79a);--f:'Albert Sans','Segoe UI',sans-serif;--wh:400}
-html[data-mood=elements]{--hu:160;--b:light-dark(#f2f6f3,#141a18);--i:light-dark(#15201c,#eef3f0);--h:light-dark(#ffd53d,#ffdc55);--hot-ink:#201a00;--hot-t:light-dark(#0b6447,#a7e6c9);--f:Archivo,'Segoe UI',sans-serif;--wh:600;--th:-.035em}
-html[data-mood=poster]{--hu:30;--b:light-dark(#ffe6de,#1b0b06);--i:light-dark(#1b0b06,#ffefe9);--h:#ff5033;--hot-ink:#1b0b06;--hot-t:light-dark(#ab230b,#ff9c88);--f:'Schibsted Grotesk','Segoe UI',sans-serif;--wh:800;--th:-.055em}
+html[data-mood=horizon]{--hu:245;--b:light-dark(#e6eff8,#0f2c4b);--i:light-dark(#12304f,#f3f8ff);--h:light-dark(#ffb84d,#ffc46b);--hot-ink:#2a1700;--hot-t:light-dark(#1b568f,#ffd79a);--f:'Ysabeau Office','Segoe UI',sans-serif;--wh:350;--th:-.026em}
+html[data-mood=elements]{--hu:262;--b:light-dark(#f5f7fb,#0e121b);--i:light-dark(#10141d,#f6f8fc);--h:light-dark(#ffd53d,#ffdc55);--hot-ink:#201a00;--hot-t:light-dark(#735400,#ffdc55);--f:Archivo,'Segoe UI',sans-serif;--wh:600;--th:-.035em}
+html[data-mood=poster]{--hu:30;--b:light-dark(#ffe6de,#1b0b06);--i:light-dark(#1b0b06,#ffefe9);--h:#ff5033;--hot-ink:#1b0b06;--hot-t:light-dark(#ab230b,#ff9c88);--f:'Roboto Flex','Segoe UI',sans-serif;--wh:900;--th:-.035em}
 html[data-mood=player]{--hu:10;--b:light-dark(#f8edef,#1a0b10);--i:light-dark(#2b1018,#fff3f5);--h:light-dark(#ff8f6b,#ff9d7d);--hot-ink:#2b1018;--hot-t:light-dark(#9c3315,#ffbba4);--f:'Wix Madefor Display','Segoe UI',sans-serif;--wh:600;--th:-.03em}
-html[data-mood=scoreboard]{--hu:262;--b:light-dark(#edf0f8,#060b19);--i:light-dark(#0b1430,#f2f5ff);--h:#ffc21a;--hot-ink:#1c1400;--hot-t:light-dark(#6d4c00,#ffd65e);--f:Barlow,'Segoe UI',sans-serif;--fh:'Barlow Condensed',Barlow,sans-serif;--wh:700;--th:-.01em}
+html[data-mood=scoreboard]{--hu:262;--b:light-dark(#edf0f8,#060b19);--i:light-dark(#0b1430,#f2f5ff);--h:#ffc21a;--hot-ink:#1c1400;--hot-t:light-dark(#6d4c00,#ffd65e);--f:Barlow,'Segoe UI',sans-serif;--fh:'Big Shoulders',Barlow,sans-serif;--wh:800;--th:0}
 html[data-mood=exam]{--hu:270;--b:light-dark(#fffefa,#1a1b1f);--i:light-dark(#17171a,#f4f2ea);--h:#ffe45c;--hot-ink:#17171a;--hot-t:light-dark(#1b3fc4,#b3c3ff);--f:'STIX Two Text',Georgia,serif;--wh:600;--th:-.02em}
 html[data-mood=ascent]{--hu:230;--b:light-dark(#e9e6d6,#17232d);--i:light-dark(#1d2b36,#f0ecdd);--h:light-dark(#d8281f,#ec5145);--hot-ink:#fff;--hot-t:light-dark(#a51a12,#ffa198);--f:'Hanken Grotesk','Segoe UI',sans-serif;--fh:Newsreader,Georgia,serif;--wh:500;--th:-.03em}
 html[data-mood=ascent]{--hot-ink:light-dark(#fff,#1a0503)}
 html[data-mood=tickets]{--hu:285;--b:light-dark(#d9d6fb,#1c1545);--i:light-dark(#1c1545,#f0eeff);--h:#ffd84a;--hot-ink:#1c1545;--hot-t:light-dark(#4a27b4,#ffe487);--f:'Bricolage Grotesque','Segoe UI',sans-serif;--wh:700;--th:-.045em}
-html[data-mood=desk]{--hu:265;--b:light-dark(#fff,#0f1116);--i:light-dark(#0d0f14,#f2f4f8);--h:light-dark(#1a3cf0,#7f98ff);--hot-ink:light-dark(#fff,#080d24);--hot-t:light-dark(#1a3cf0,#a9b9ff);--f:'Inter Tight','Segoe UI',sans-serif;--wh:600;--th:-.035em}
+html[data-mood=desk]{--hu:265;--b:light-dark(#fff,#0f1116);--i:light-dark(#0d0f14,#f2f4f8);--h:light-dark(#1a3cf0,#7f98ff);--hot-ink:light-dark(#fff,#080d24);--hot-t:light-dark(#1a3cf0,#a9b9ff);--f:'Host Grotesk','Segoe UI',sans-serif;--wh:600;--th:-.04em}
 
 /* the button in the corner */
 #moodbtn{flex:none;margin-left:8px;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 15px;border:1px solid var(--edge);border-radius:99px;background:none;color:var(--ink);font-size:17px;font-weight:500;white-space:nowrap;transition:background-color .15s}
@@ -40,4 +40,10 @@ html[data-moodhome] header.top{position:fixed;inset:0 0 auto;transition:opacity 
 html[data-moodhome] #v-home{margin-top:0!important}
 /* the watch's Home shares its bar with the dial, so the bar closes up to make room for the mood */
 @media (min-width:1200px) and (max-width:1699px){html:not([data-moodhome]) body:has(#v-home.on) .gnav :is(a,button){padding-inline:7px;font-size:17px}html:not([data-moodhome]) body:has(#v-home.on) :is(.cmdbtn,.gear){padding-inline:6px;margin:0;width:auto}html:not([data-moodhome]) body:has(#v-home.on) #moodbtn{padding-inline:13px;font-size:16px}}
-@media (min-width:1200px) and (max-width:1499px){html:not([data-moodhome]) body:has(#v-home.on) .bt{display:none}}
+@media (min-width:1200px) and (max-width:1699px){html:not([data-moodhome]) body:has(#v-home.on) .bt{display:none}}
+/* with no room for the name, the menu starts on the headline's own line */
+@media (min-width:1200px) and (max-width:1699px){html:not([data-moodhome]) body:has(#v-home.on) header.top .brand{display:none}html:not([data-moodhome]) body:has(#v-home.on) .gnav{margin:0 auto 0 -9px}html:not([data-moodhome]) body:has(#v-home.on) .gnav :is(a,button){padding-inline:9px;font-size:18px}}
+@media (min-width:1200px) and (max-width:1439px){html:not([data-moodhome]) body:has(#v-home.on) .gnav{margin-left:-6px}html:not([data-moodhome]) body:has(#v-home.on) .gnav :is(a,button){padding-inline:6px;font-size:16.5px}}
+
+/* Calm: its letters are evened up in size on every page, which is a touch too wide for the calendar’s months and exam names */
+html[data-mood=horizon] .cal-g .cm{font-size-adjust:none;font-weight:350}html[data-mood=horizon] .cal-g .cd.ex em span{font-size-adjust:none;font-size:14.5px;letter-spacing:-.024em}
