@@ -4,7 +4,7 @@
   const IMG = 'https://www.cambridgeinternational.org/Images/';
   const under = (id, p) => id === p || id.startsWith(p + '-');
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const bk = A.bank = { sub: '', topic: '', paper: '', f: 'all', open: '', all: false, size: 20 };
+  const bk = A.bank = { sub: '', topic: '', paper: '', f: 'all', q: '', open: '', all: false, size: 20 };
   const splitSet = k => { const i = k.lastIndexOf('-'); return [k.slice(0, i), k.slice(i + 1)]; };
 
   /* ---------- the questions ---------- */
@@ -33,16 +33,18 @@
     ? `<div class="qmk" role="group" aria-label="Your answer">${[...'ABCD'].map(a => `<button data-ans="${a}" data-q="${esc(q.id)}">${a}</button>`).join('')}</div>`
     : q.m <= 12 ? `<div class="qmk" role="group" aria-label="Marks you got out of ${q.m}">${Array.from({ length: q.m + 1 }, (_, i) => `<button data-got="${i}" data-q="${esc(q.id)}">${i}</button>`).join('')}</div>`
     : `<form class="qmk" data-qform="${esc(q.id)}"><input type="number" inputmode="numeric" min="0" max="${q.m}" required aria-label="Marks you got out of ${q.m}"><span class="sub">out of ${q.m}</span><button>Save</button></form>`;
-  const ext = (u, t, c = '') => u ? `<a${c ? ` class="${c}"` : ''} href="${esc(u)}" target="_blank" rel="noopener">${t}\u00a0↗</a>` : '';
-  const links = q => ext(q.qp, 'Question' + (q.p ? `, page ${q.p}` : '')) + ext(q.ms, `Mark scheme, page ${q.mp}`) + q.more.map(([t, u]) => ext(u, t)).join('');
+  const ext = (u, t, c = '', say = '') => u ? `<a${c ? ` class="${c}"` : ''} href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(say || t)}, opens in a new tab">${t}</a>` : '';
   const rag = t => `<div class="rag" role="group" aria-label="Rating for ${esc(A.TOPIC[t].name)}">${[['r', 'Red'], ['a', 'Amber'], ['g', 'Green']].map(([x, l]) => { const on = A.rating(t) === x; return `<button class="${x} ${on ? 'on' : ''}" data-rate="${x}" data-t="${t}" aria-pressed="${on}"><i></i><span>${l}</span></button>`; }).join('')}</div>`;
 
   A.ragButtons = rag; A.qMarker = marker;
   /* one question on its own paper, open and ready to mark */
   A.openQuestion = id => { const q = A.question(id); if (!q) return; A.del('settings', 'qset'); Object.assign(bk, { sub: q.sub, topic: '', paper: q.set, f: 'all', all: true, open: id }); A.go('questions', q.set || q.sub); setTimeout(() => root.querySelector('.qr-in')?.closest('.qrow').scrollIntoView({ block: 'center' }), 60); };
+  /* every question in the subject as one stroke on an engraved scale, paper by paper. The ones in the list below stand out */
   const map = (s, mine) => {
-    const sc = score(mine), sets = [...new Set(mine.map(q => q.set))];
-    return `<article class="tile ink qmap tint" data-hue="${s.id}"><div class="bigfig"><b>${sc.n}</b><p>of ${mine.length} questions done${sc.n ? `, with ${Math.round(sc.got / sc.max * 100)}% of the marks` : ''}</p></div><div class="qm-g" role="img" aria-label="${sc.n} of ${mine.length} ${esc(s.name)} questions done">${sets.map(k => { const l = mine.filter(q => q.set === k); return `<span aria-hidden="true">${k ? `Paper ${l[0].pn}, ${esc(l[0].when)}` : 'Added by you'}</span><div class="sqs">${l.map(q => A.qSquare(q, 'data-qsq')).join('')}</div>`; }).join('')}</div></article>`;
+    const sc = score(mine), sets = [...new Set(mine.map(q => q.set))], ns = sets.map(k => mine.filter(q => q.set === k).length), sum = l => l.reduce((a, n) => a + n, 0);
+    /* the scale runs the width of the page. A short paper gets 112px, enough for its name, and the long ones share the rest */
+    let wide = ns, k0 = 0; for (let i = 0; i < 6; i++) { k0 = 18 * (ns.length - 1) + 112 * (ns.length - wide.length); const p = (1060 - k0) / (sum(wide) || 1); wide = wide.filter(n => n * p >= 112); }
+    return `<div class="qmap"><div class="qm-g" style="--n:${sum(wide) || 1};--k:${18 * (ns.length - 1) + 112 * (ns.length - wide.length)}px" role="group" aria-label="${sc.n} of ${mine.length} ${esc(s.name)} questions done">${sets.map(k => { const l = mine.filter(q => q.set === k); return `<div style="--qn:${l.length}${wide.includes(l.length) ? '' : `;--p:min(var(--p0),${(112 / l.length).toFixed(2)}px)`}"><div class="sqs">${l.map(q => A.qSquare(q, 'data-qsq')).join('')}</div>${k ? `<button data-qset="${k}" aria-pressed="${bk.paper === k}">Paper ${l[0].pn}<small>${esc(l[0].when)}</small></button>` : '<span>Added by you</span>'}</div>`; }).join('')}</div></div>`;
   };
 
   /* ---------- practice sets: what you got wrong first, then your weakest topics ---------- */
@@ -68,56 +70,74 @@
   function runner(s) {
     if (s.i >= s.qs.length) return summary(s);
     const q = s.qs[s.i], d = s.done[q.id], lost = d ? q.m - d.got : 0, last = s.i + 1 >= s.qs.length;
-    return `<div class="tile qrun"><div class="seg-bar" aria-hidden="true">${s.qs.map((_, i) => `<i class="${i <= s.i ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="qr-top"><span class="sub">${esc(A.SUB[q.sub].name)}, ${s.i + 1} of ${s.qs.length}</span><button class="ghost small" data-qend>End set</button></div>
+    return `<div class="qrun"><div class="qr-top"><span>${esc(A.SUB[q.sub].name)}, ${s.i + 1} of ${s.qs.length}</span><div class="seg-bar" aria-hidden="true">${s.qs.map((_, i) => `<i class="${i <= s.i ? 'on' : ''}"></i>`).join('')}</div><button class="ghost" data-qend>End set</button></div>
       <h2 id="qr-h" tabindex="-1">${esc(q.label)}</h2>
-      <p class="sub">${esc(src(q))}. ${plural(q.m, 'mark')}, about ${plural(mins(q), 'minute')}.<br>Tests ${esc(q.topics.slice(0, 3).map(t => A.TOPIC[t]?.name).filter(Boolean).join('; '))}.</p>
+      <p class="qr-s">${esc(src(q))}. ${plural(q.m, 'mark')}, about ${plural(mins(q), 'minute')}.<br>Tests ${esc(q.topics.slice(0, 3).map(t => A.TOPIC[t]?.name).filter(Boolean).join('; '))}.</p>
       <div class="row">${ext(q.qp, 'Open the question' + (q.p ? `, page ${q.p}` : ''), 'btn primary')}${ext(q.ms, `Mark scheme, page ${q.mp}`, 'btn')}${q.more.map(([t, u]) => ext(u, t, 'btn')).join('')}</div>
-      <div class="qr-m">${d ? `<p aria-live="polite"><b>${q.ans ? (d.got ? `${q.ans} is right.` : `You chose ${d.ans}. The answer is ${q.ans}.`) : `${d.got} out of ${q.m}.`}</b></p><div class="row"><button class="primary" data-qnext>${last ? 'See how you did' : 'Next question'}</button>${lost ? `<button data-qmist="${esc(q.id)}" data-lost="${lost}">Log a mistake</button>` : ''}<button class="ghost" data-qundo>Change</button></div>`
-        : `<p><b>${q.ans ? 'What did you choose?' : 'What did you get?'}</b></p>${marker(q)}<button class="ghost small" data-qnext>Skip this one</button>`}</div></div>`;
+      <div class="qr-m">${d ? `<p aria-live="polite">${q.ans ? (d.got ? `${q.ans} is right.` : `You chose ${d.ans}. The answer is ${q.ans}.`) : `${d.got} out of ${q.m}.`}</p><div class="row"><button class="primary" data-qnext>${last ? 'See how you did' : 'Next question'}</button>${lost ? `<button data-qmist="${esc(q.id)}" data-lost="${lost}">Log a mistake</button>` : ''}<button class="ghost" data-qundo>Change</button></div>`
+        : `<p>${q.ans ? 'What did you choose?' : 'What did you get?'}</p><div class="qr-k">${marker(q)}<button class="ghost" data-qnext>Skip this one</button></div>`}</div></div>`;
   }
   function summary(s) {
     const ds = s.qs.filter(q => s.done[q.id]), got = ds.reduce((a, q) => a + s.done[q.id].got, 0), max = ds.reduce((a, q) => a + q.m, 0), by = {};
     ds.forEach(q => { const t = by[q.topics[0]] ??= { got: 0, max: 0 }; t.got += s.done[q.id].got; t.max += q.m; });
-    return `<div class="tile qrun"><h2 id="qr-h" tabindex="-1">${ds.length ? `${got} out of ${max} marks` : 'Nothing marked this time'}</h2>
-      ${ds.length ? `<p class="sub">Rate a topic again if this changed your mind. Your plan follows the ratings.</p><div class="qsum">${Object.entries(by).map(([t, x]) => `<div class="topic"><div class="tn">${esc(A.TOPIC[t].name)} <span class="pill-s">${x.got}/${x.max}</span></div>${rag(t)}</div>`).join('')}</div>` : ''}
+    return `<div class="qrun"><h2 id="qr-h" tabindex="-1">${ds.length ? `${got} out of ${max} marks` : 'Nothing marked this time'}</h2>
+      ${ds.length ? `<p class="qr-s">Rate a topic again if this changed your mind. Your plan follows the ratings.</p><div class="qsum">${Object.entries(by).map(([t, x]) => `<div class="topic"><div class="tn">${esc(A.TOPIC[t].name)}</div><b>${x.got}/${x.max}</b>${rag(t)}</div>`).join('')}</div>` : ''}
       <div class="row"><button class="primary" data-qagain>Practise another set</button><button data-qend>Done</button></div></div>`;
   }
 
   /* ---------- the page ---------- */
-  const pick = () => A.questions().filter(q => q.sub === bk.sub && (!bk.topic || q.topics.some(t => under(t, bk.topic))) && (!bk.paper || q.set === bk.paper));
+  /* the search line looks at what a question is about, its topics, its paper and its number */
+  const hay = q => `${q.label} ${src(q)} q${q.n} ${q.topics.map(t => A.TOPIC[t]?.name || '').join(' ')}`.toLowerCase();
+  const found = q => { const w = bk.q.toLowerCase().split(/\s+/).filter(Boolean); if (!w.length) return true; const h = hay(q); return w.every(x => h.includes(x)); };
+  const pick = () => A.questions().filter(q => q.sub === bk.sub && (!bk.topic || q.topics.some(t => under(t, bk.topic))) && (!bk.paper || q.set === bk.paper) && found(q));
   const shown = list => bk.f === 'todo' ? list.filter(q => !res(q)) : bk.f === 'redo' ? list.filter(redo) : list;
-  const row = q => `<div class="qrow"><div><b>${esc(q.label)}</b><small>${esc(src(q))}, ${plural(q.m, 'mark')}${q.old ? ', old format' : ''}${q.own ? ', added by you' : ''}</small><div class="links">${links(q)}${q.own ? `<button class="lnk" data-qdel="${esc(q.id)}">Delete</button>` : ''}</div></div>
-      <div class="qr-r">${result(q)}<button class="small" data-qopen="${esc(q.id)}" aria-expanded="${bk.open === q.id}" aria-label="${bk.open === q.id ? 'Close' : 'Mark'} ${esc(src(q))}">${bk.open === q.id ? 'Close' : res(q) ? 'Mark again' : 'Mark'}</button></div>
-      ${bk.open === q.id ? `<div class="qr-in"><span class="sub">${q.ans ? 'Your answer' : 'Marks you got'}</span>${marker(q)}</div>` : ''}</div>`;
+  const row = q => `<div class="qrow${bk.open === q.id ? ' open' : ''}"><b>${esc(q.label)}${q.old || q.own ? `<small>${q.old ? 'Old format' : 'Added by you'}</small>` : ''}</b>
+      <span class="q-w">${esc(`${q.when ? q.when + ', ' : ''}Paper ${q.pn || A.PAPER[q.key].p}`)}</span><span class="q-n">${esc(q.n)}</span><span class="q-m">${q.m}</span>
+      <span class="links">${ext(q.qp, q.p ? `Page ${q.p}` : 'Open', '', `Question${q.p ? `, page ${q.p}` : ''}`)}${q.more.map(([t, u]) => ext(u, t)).join('')}${q.own ? `<button class="lnk" data-qdel="${esc(q.id)}">Delete</button>` : ''}</span>
+      <span class="links">${ext(q.ms, `Page ${q.mp}`, '', `Mark scheme, page ${q.mp}`)}</span>
+      <span class="qr-r">${result(q)}<button class="small" data-qopen="${esc(q.id)}" aria-expanded="${bk.open === q.id}" aria-label="${bk.open === q.id ? 'Close' : 'Mark'} ${esc(src(q))}">${bk.open === q.id ? 'Close' : res(q) ? 'Mark again' : 'Mark'}</button></span>
+      ${bk.open === q.id ? `<div class="qr-in"><span>${q.ans ? 'Your answer' : 'Marks you got'}</span>${marker(q)}</div>` : ''}</div>`;
+  /* topics that have questions, under their part of the syllabus */
+  const shelf = (s, mine) => [...new Set(s.topics.map(t => t.group))].map(g => { const ts = s.topics.filter(t => t.group === g), id = ts[0].id.split('-').slice(0, 2).join('-'); return { g, id, ts: ts.map(t => ({ ...t, c: mine.filter(q => q.topics.includes(t.id)).length })).filter(t => t.c), c: mine.filter(q => q.topics.some(t => under(t, id))).length }; }).filter(g => g.c);
+  const main = () => {
+    const s = A.SUB[bk.sub], mine = A.questions().filter(q => q.sub === s.id), list = pick(), vis = shown(list), sc = score(list), one = A.TOPIC[bk.topic], cap = bk.all ? vis.length : 30, groups = shelf(s, mine);
+    const [pk, ps] = bk.paper ? splitSet(bk.paper) : [], pn = k => mine.find(q => q.set === k).pn;
+    const title = one ? one.name : bk.topic ? groups.find(g => g.id === bk.topic)?.g || s.name : pk ? `${A.sitting(pk, ps).name}, Paper ${pn(bk.paper)}` : `All ${s.name}`;
+    const papers = [...new Set(mine.map(q => q.set).filter(Boolean))], full = pk && !bk.q && sc.n === list.length && sc.max === (A.sitting(pk, ps).gt?.[0] || A.PAPER[pk].marks);
+    return `<div class="qpick"><label for="q-topic">Topic</label><select class="qs" id="q-topic"><option value="">All ${esc(s.name)}</option>${groups.map(g => `<optgroup label="${esc(g.g)}"><option value="${g.id}" ${bk.topic === g.id ? 'selected' : ''}>All of ${esc(g.g)}</option>${g.ts.map(t => `<option value="${t.id}" ${bk.topic === t.id ? 'selected' : ''}>${esc(t.name)} (${t.c})</option>`).join('')}</optgroup>`).join('')}</select></div>
+        <div class="q-h"><div><h2>${esc(title)}</h2><p>${plural(list.length, 'question')}, ${plural(list.reduce((a, q) => a + q.m, 0), 'mark')}. ${sc.n ? `You’ve marked ${sc.n} and scored ${sc.got}/${sc.max}.` : 'You haven’t marked any yet.'}</p></div>${one ? rag(one.id) : ''}
+          ${list.length ? `<div class="q-go"><div class="seg" role="group" aria-label="How many marks">${[10, 20, 40].map(n => `<button data-size="${n}" class="${bk.size === n ? 'on' : ''}" aria-pressed="${bk.size === n}">${n}</button>`).join('')}</div><button class="primary" data-qstart>Practise ${bk.size} marks</button></div>` : ''}</div>
+        <div class="q-f"><div class="seg" role="group" aria-label="Show">${[['all', 'All'], ['todo', 'Not done'], ['redo', 'To redo']].map(([k, l]) => `<button data-qf="${k}" class="${bk.f === k ? 'on' : ''}" aria-pressed="${bk.f === k}">${l}</button>`).join('')}</div>
+          ${pk && list.length ? '<button class="lnk" data-qsit>Sit it as an exam</button>' : ''}${full ? `<button class="lnk" data-qlog>Log ${sc.got}/${sc.max} as a paper</button>` : ''}
+          <select class="qs" id="q-paper" aria-label="Paper"><option value="">Every paper</option>${papers.map(k => { const [a, b] = splitSet(k); return `<option value="${k}" ${bk.paper === k ? 'selected' : ''}>Paper ${pn(k)}, ${esc(A.sitting(a, b).name)}</option>`; }).join('')}</select></div>
+        ${vis.length ? '<div class="qth" aria-hidden="true"><span>What it asks</span><span>From</span><span>No.</span><span>Marks</span><span>Question</span><span>Mark scheme</span><span></span></div>' : ''}
+        <div id="q-list">${vis.slice(0, cap).map(row).join('') || `<p class="q-e">${bk.q ? 'No questions match.' : list.length ? (bk.f === 'redo' ? 'Nothing to redo here.' : 'You’ve marked every question here.') : 'Cambridge’s free papers have no question on this topic. Add one from your school papers.'}</p>`}</div>
+        ${vis.length > cap ? `<button class="q-all" data-qall>Show all ${vis.length}</button>` : ''}`;
+  };
+  /* strokes for questions outside the list step back */
+  const light = () => { const on = new Set(shown(pick()).map(q => q.id)); root.querySelectorAll('.qmap [data-qsq]').forEach(b => b.classList.toggle('off', !on.has(b.dataset.qsq))); };
   A.render.questions = arg => {
     if (arg) {
       const s0 = [bk.sub, bk.topic, bk.paper].join();
       if (A.SUB[arg]) { bk.sub = arg; bk.topic = bk.paper = ''; }
       else if (window.QUESTIONS[arg]) { bk.paper = arg; bk.topic = ''; bk.sub = A.PAPER[splitSet(arg)[0]].sub; }
       else { const t = Object.values(A.TOPIC).find(x => under(x.id, arg)); if (t) { bk.topic = arg; bk.paper = ''; bk.sub = t.sub; } }
-      if (s0 !== [bk.sub, bk.topic, bk.paper].join()) { bk.open = ''; bk.all = false; bk.f = 'all'; }
+      if (s0 !== [bk.sub, bk.topic, bk.paper].join()) { bk.open = bk.q = ''; bk.all = false; bk.f = 'all'; }
     }
     const run = getSet();
     if (!bk.sub) bk.sub = run ? run.qs[0].sub : (A.PAPERS.find(p => p.date >= A.today()) || A.PAPERS[0]).sub;
-    const head = `<div class="phead"><div><h1>Questions</h1><p class="sub">Real exam questions, sorted by topic. Each link opens Cambridge’s own paper at the right page.</p></div>${run ? '' : '<div class="row"><button data-qadd>Add your own</button></div>'}</div>`;
+    if (A.view === 'questions') A.hue(run ? run.qs[Math.min(run.i, run.qs.length - 1)].sub : bk.sub);
+    root.classList.toggle('run', !!run);
+    const head = `<div class="phead"><h1>Questions</h1><p class="sub">Real exam questions, sorted by topic. Each link opens Cambridge’s own paper at the right page.</p>${run ? '' : '<button data-qadd>Add your own</button>'}</div>`;
     if (run) { root.innerHTML = head + runner(run); return; }
-    const s = A.SUB[bk.sub], mine = A.questions().filter(q => q.sub === s.id), list = pick(), vis = shown(list), sc = score(list), one = A.TOPIC[bk.topic], cap = bk.all ? vis.length : 30;
-    const [pk, ps] = bk.paper ? splitSet(bk.paper) : [];
-    const groups = [...new Set(s.topics.map(t => t.group))].map(g => { const ts = s.topics.filter(t => t.group === g), id = ts[0].id.split('-').slice(0, 2).join('-'); return { g, id, ts: ts.map(t => ({ ...t, c: mine.filter(q => q.topics.includes(t.id)).length })).filter(t => t.c), c: mine.filter(q => q.topics.some(t => under(t, id))).length }; }).filter(g => g.c);
-    const title = one ? one.name : bk.topic ? groups.find(g => g.id === bk.topic)?.g || s.name : pk ? `${A.sitting(pk, ps).name}, Paper ${list[0].pn}` : `All ${s.name}`;
-    const papers = [...new Set(mine.map(q => q.set).filter(Boolean))], full = pk && sc.n === list.length && sc.max === (A.sitting(pk, ps).gt?.[0] || A.PAPER[pk].marks);
-    root.innerHTML = `${head}<div class="pills" id="q-subs"></div>${map(s, mine)}
-      <div class="qbank"><nav class="tile qnav" aria-label="Topics"><button data-qt="" class="${bk.topic || pk ? '' : 'on'}"><span>All ${esc(s.name)}</span><small>${mine.length}</small></button>
-        ${groups.map(g => { const open = !!bk.topic && under(bk.topic, g.id); return `<button data-qt="${g.id}" class="${bk.topic === g.id ? 'on' : ''}" aria-expanded="${open}"><span>${esc(g.g)}</span><small>${g.c}</small></button>${open ? `<div class="qsub">${g.ts.map(t => `<button data-qt="${t.id}" class="${bk.topic === t.id ? 'on' : ''}"><i class="hc ${A.rating(t.id) || 'u'}"></i><span>${esc(t.name)}</span><small>${t.c}</small></button>`).join('')}</div>` : ''}`; }).join('')}</nav>
-      <div class="tile" id="q-main"><div class="qpick"><label for="q-topic">Topic</label><select id="q-topic"><option value="">All ${esc(s.name)}</option>${groups.map(g => `<optgroup label="${esc(g.g)}"><option value="${g.id}" ${bk.topic === g.id ? 'selected' : ''}>All of ${esc(g.g)}</option>${g.ts.map(t => `<option value="${t.id}" ${bk.topic === t.id ? 'selected' : ''}>${esc(t.name)} (${t.c})</option>`).join('')}</optgroup>`).join('')}</select></div>
-        <div class="q-h"><div><h2>${esc(title)}</h2><p class="sub">${plural(list.length, 'question')}, ${plural(list.reduce((a, q) => a + q.m, 0), 'mark')}. ${sc.n ? `You’ve marked ${sc.n} and scored ${sc.got}/${sc.max}.` : 'You haven’t marked any yet.'}</p></div>${one ? rag(one.id) : ''}</div>
-        ${list.length ? `<div class="q-go"><button class="primary" data-qstart>Practise ${bk.size} marks</button><div class="seg" role="group" aria-label="How many marks">${[10, 20, 40].map(n => `<button data-size="${n}" class="${bk.size === n ? 'on' : ''}" aria-pressed="${bk.size === n}">${n}</button>`).join('')}</div>${pk ? `<button data-qsit>Sit it as an exam</button>` : ''}${full ? `<button data-qlog>Log ${sc.got}/${sc.max} as a paper</button>` : ''}</div>` : ''}
-        <div class="toolbar"><div class="seg" role="group" aria-label="Show">${[['all', 'All'], ['todo', 'Not done'], ['redo', 'To redo']].map(([k, l]) => `<button data-qf="${k}" class="${bk.f === k ? 'on' : ''}" aria-pressed="${bk.f === k}">${l}</button>`).join('')}</div><span class="grow"></span>
-          <select id="q-paper" aria-label="Paper"><option value="">Every paper</option>${papers.map(k => { const [a, b] = splitSet(k); return `<option value="${k}" ${bk.paper === k ? 'selected' : ''}>Paper ${mine.find(q => q.set === k).pn}, ${esc(A.sitting(a, b).name)}</option>`; }).join('')}</select></div>
-        <div id="q-list">${vis.slice(0, cap).map(row).join('') || `<div class="empty">${list.length ? (bk.f === 'redo' ? 'Nothing to redo here.' : 'You’ve marked every question here.') : 'Cambridge’s free papers have no question on this topic. Add one from your school papers.'}</div>`}</div>
-        ${vis.length > cap ? `<div class="row"><button data-qall>Show all ${vis.length}</button></div>` : ''}</div></div>
+    const s = A.SUB[bk.sub], mine = A.questions().filter(q => q.sub === s.id), groups = shelf(s, mine);
+    root.innerHTML = `${head}<div class="pills" id="q-subs"></div>
+      <div class="q-find"><input id="q-find" type="search" autocomplete="off" spellcheck="false" placeholder="Search ${mine.length} ${esc(s.name)} questions" value="${esc(bk.q)}" aria-label="Search ${esc(s.name)} questions">${map(s, mine)}</div>
+      <div class="qbank"><nav class="qnav" aria-label="Topics"><button data-qt="" class="${bk.topic || bk.paper ? '' : 'on'}"><span>All ${esc(s.name)}</span><small>${mine.length}</small></button>
+        ${groups.map(g => { const open = !!bk.topic && under(bk.topic, g.id); return `<button data-qt="${g.id}" class="${bk.topic === g.id ? 'on' : ''}" aria-expanded="${open}"><span>${esc(g.g.replace(/^\d+(-\d+)? /, ''))}</span><small>${g.c}</small></button>${open ? `<div class="qsub">${g.ts.map(t => `<button data-qt="${t.id}" class="${bk.topic === t.id ? 'on' : ''}"><i class="hc ${A.rating(t.id) || 'u'}"></i><span>${esc(t.name)}</span><small>${t.c}</small></button>`).join('')}</div>` : ''}`; }).join('')}</nav>
+      <div id="q-main">${main()}</div></div>
       <p class="note">These come from June 2024 and the specimen papers, the ones Cambridge puts online for everyone. Keep one for a timed sitting before you work through it here.</p>`;
+    light();
     A.subjButtons('#q-subs', s.id, x => { const l = A.questions().filter(q => q.sub === x.id); return score(l).n + '/' + l.length; });
     const bar = $('#q-subs'), cur = bar.querySelector('.on'); if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - bar.offsetLeft - 16;
   };
@@ -150,10 +170,12 @@
   };
   root.addEventListener('submit', e => { const f = e.target.closest('[data-qform]'); if (!f) return; e.preventDefault(); const q = A.question(f.dataset.qform), v = Math.round(+f.querySelector('input').value); if (v >= 0 && v <= q.m) mark(q.id, v); });
   root.addEventListener('change', e => { if (['q-paper', 'q-topic'].includes(e.target.id)) A.go('questions', e.target.value || bk.sub); });
+  root.addEventListener('input', e => { if (e.target.id !== 'q-find') return; bk.q = e.target.value; bk.all = false; bk.open = ''; $('#q-main').innerHTML = main(); light(); });
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.s !== undefined) return A.go('questions', d.s);
     if (d.qsq) return A.openQuestion(d.qsq);
+    if (d.qset) return A.go('questions', bk.paper === d.qset ? bk.sub : d.qset);
     if (d.qt !== undefined) return A.go('questions', d.qt || bk.sub);
     if (d.rate) { A.setRating(d.t, A.rating(d.t) === d.rate ? '' : d.rate); A.render.questions(); return focus(`[data-rate="${d.rate}"][data-t="${d.t}"]`); }
     if (d.got !== undefined) return mark(d.q, +d.got);

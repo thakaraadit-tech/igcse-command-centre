@@ -1,0 +1,92 @@
+/* Focus: a chronograph. The watch leads on the left, what you are doing sits beside it, the day's log is below. */
+#focus-root{--d:clamp(400px,min(100vh - 124px,43vw),720px)}
+#focus-root .vh{position:absolute;opacity:0;pointer-events:none;font-size:16px}
+/* the time is on the watch here, so the small copy of it in the header steps aside */
+body:has(#v-focus.on) #pill{display:none}
+@media(min-width:1000px){body:has(#v-focus.on) :is(.brand .bt,.cmdbtn .cmd-t){display:inline}}
+#focus-root .cg{position:relative;display:grid;grid-template-columns:var(--d) minmax(0,1fr);gap:clamp(44px,6.2vw,100px);align-items:center;min-height:calc(100vh - 76px);padding:0 0 34px;background:none;border-radius:0;color:var(--ink);color-scheme:inherit}
+
+/* the watch */
+.cg-w{position:relative;width:var(--d);aspect-ratio:1;border-radius:50%;box-shadow:0 34px 60px -30px light-dark(oklch(.3 .05 var(--hu)/.5),rgb(0 6 4/.8))}
+.cg-w>.wface{position:absolute;inset:6px}.cg-w>.wrim{position:absolute;inset:0}
+.cg-w>.wface>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cg-w text{font-weight:400;letter-spacing:-.02em}
+.cg-dk{position:absolute;inset:16%;border-radius:50%;background:radial-gradient(closest-side,light-dark(oklch(.99 .003 var(--hu)/.55),oklch(.235 .04 var(--hu)/.74)) 52%,transparent)}
+.cg-w .wsh{filter:blur(1.1px)}
+#cg-scale text{transition:opacity .3s}#cg-scale text.off{opacity:0}
+#cg-hand{transform:rotate(-90deg);transition:transform .7s cubic-bezier(.3,.9,.25,1)}
+.cg-in{position:absolute;inset:0;text-align:center;pointer-events:none}
+.cg-in>div{position:absolute;left:0;right:0;translate:0 -50%;line-height:1}
+#f-label{top:27.5%;font-size:max(21px,calc(var(--d)*.041));letter-spacing:-.014em}
+#f-time{top:46.5%;font-size:calc(var(--d)*.262);font-weight:300;letter-spacing:0;white-space:nowrap}
+#f-time i{display:inline-block;width:.545em;font-style:normal;text-align:center}#f-time i.cl{width:.24em;translate:0 -.055em}
+#f-time.lg{font-size:calc(var(--d)*.185)}
+#f-time small{font-size:.3em;font-weight:400;letter-spacing:-.02em;margin-left:.3em}
+#f-ends{top:63%;font-size:max(17px,calc(var(--d)*.031));font-variant-numeric:tabular-nums}
+.cg-s{position:absolute;left:43%;top:70.5%;width:14%;aspect-ratio:1}
+.cg-s svg{color:var(--ink)}
+#cg-sec{transform:rotate(calc(var(--s,0)*6deg))}
+@media(prefers-reduced-motion:no-preference){#cg-sec.run{animation:cg-sweep 60s linear infinite}}
+@keyframes cg-sweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#f-full{position:absolute;left:calc(var(--d) - 34px);bottom:30px;top:auto;right:auto;width:44px;height:44px;color:var(--mute);background:none}
+#f-full:hover{color:var(--ink);background:var(--seg)}
+
+/* beside it */
+.f-side{max-width:640px}
+.f-side h1{margin:0 0 0 -4px}
+.f-side .f-intro{margin:12px 0 0;font-size:19px;color:var(--mute)}
+.f-side .seg{margin-top:26px}
+.f-side #f-mode button{min-height:38px;padding:4px 17px;font-size:17px;letter-spacing:-.004em}
+#focus-root .f-side .two{grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:0 16px;max-width:none;margin-top:14px}
+.f-side label,.f-len>span{font-size:16px;font-weight:400;color:var(--mute)}
+.f-side :is(select,input){min-height:48px;font-size:19px;letter-spacing:-.01em}
+.f-side h2{font-size:clamp(38px,3.7vw,58px);line-height:1.02;font-weight:400;letter-spacing:-.034em;max-width:none;margin-left:-2px;text-wrap:balance}
+.f-side h2.long{font-size:clamp(32px,2.9vw,46px)}
+.f-side .f-brk{margin-top:36px;font-size:44px}
+.f-sub{margin:0 0 12px;font-size:21px;font-weight:400;letter-spacing:-.012em;color:light-dark(oklch(.45 .1 var(--hu)),oklch(.86 .1 var(--hu)))}
+.f-say{margin:16px 0 0;font-size:20px;line-height:1.42;color:var(--mute);max-width:44ch}
+.f-len{margin-top:20px}.f-len .seg{margin-top:0}.f-len button{min-height:40px;padding:4px 20px;font-size:18px}
+.fsteps{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}
+.fsteps li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:0 14px;align-items:baseline;padding:9px 0;border:0;font-size:18px;line-height:1.35;color:var(--mute)}
+.fsteps b{font-weight:400;font-variant-numeric:tabular-nums}
+.fsteps.on{margin-top:30px}.fsteps.on li{padding:10px 0;color:var(--faint)}
+.fsteps .cur,.fsteps.on .cur{color:var(--ink);font-size:21px;font-weight:500;letter-spacing:-.012em}.fsteps .cur b{font-weight:500}
+.fsteps .past span{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:currentColor}
+.fsteps .lnk{min-height:0;padding:0;background:none;color:var(--link);font-size:18px;font-weight:500;letter-spacing:-.006em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+.fsteps .lnk:hover{text-decoration-color:currentColor}
+#focus-root .f-go{margin-top:26px;gap:10px}
+#focus-root .f-go button{min-height:54px;padding-inline:26px;font-size:20px;letter-spacing:-.012em}
+#focus-root .f-go .primary{padding-inline:34px}
+#focus-root .f-end{margin:10px 0 0 -16px;gap:0}
+#focus-root .f-end button{min-height:42px;padding-inline:16px;font-size:18px;color:var(--mute)}#focus-root .f-end button:hover{color:var(--ink)}
+.f-end .sub{margin:0 0 0 16px;font-size:17px;color:var(--faint)}
+
+/* the log */
+#focus-root .flog{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(48px,6.2vw,100px);padding:40px 0 24px;border-top:1px solid var(--line)}
+.lg-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
+.lg-h h2{font-size:32px;font-weight:400;letter-spacing:-.024em}.lg-h b{font-size:24px;font-weight:400;letter-spacing:-.02em}.lg-h .sub{font-size:17px}
+.sess{list-style:none;margin:0 0 20px;padding:0}
+.srow{display:grid;grid-template-columns:76px minmax(0,1fr) 34px;gap:0 12px;align-items:start;padding:13px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:1px solid var(--line)}
+.srow b{font-size:18px;font-weight:400;font-variant-numeric:tabular-nums}
+.srow .chip{font-size:18px;font-weight:400;letter-spacing:-.008em}
+.srow .grow{display:block;margin-top:1px;font-size:17px;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
+.srow .iconbtn{width:34px;height:34px;min-height:34px;margin-top:-4px;color:var(--faint)}.srow .iconbtn:hover{color:var(--ink)}
+#f-log{font-size:18px;min-height:46px;padding-inline:22px}.flog section>.sub{margin:0 0 20px}
+.fh{--l:112px;--v:112px;position:relative;padding-bottom:32px}
+.fh::before{content:"";position:absolute;inset:0 var(--v) 26px var(--l);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc((100% - 1px)/var(--n)))}
+.fh-r{position:relative;display:grid;grid-template-columns:var(--l) minmax(0,1fr) var(--v);align-items:center;height:42px;font-size:18px}
+.fh-r b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.fh-t{display:flex;height:12px}.fh-t i{display:block;height:100%;border-radius:0 2px 2px 0}
+.fh-x{position:absolute;left:var(--l);right:var(--v);bottom:0;height:22px;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.fh-x span{position:absolute;translate:-50% 0;white-space:nowrap}.fh-x span:first-child{translate:0 0}
+
+/* full screen: the same watch, as big as the screen allows */
+#focus-root:fullscreen{--d:min(92vh,56vw);display:block;max-width:none;width:100%;height:100%;margin:0;padding:0 clamp(32px,4.5vw,96px);overflow:auto;background:radial-gradient(130vmax 95vmax at 74% -12%,var(--bg-hi),var(--bg) 54%,var(--bg-lo))}
+#focus-root:fullscreen .flog{display:none}
+#focus-root:fullscreen .cg{min-height:100vh;height:auto;padding:0;gap:clamp(40px,5vw,100px)}
+#focus-root:fullscreen #f-full{bottom:4vh}
+
+@media(max-height:700px){.f-side .f-intro{display:none}.f-side h1{font-size:60px}.fsteps li{padding:6px 0}#focus-root .f-go{margin-top:18px}}
+@media(max-width:1180px){#focus-root .f-side .two{grid-template-columns:146px minmax(0,1fr);gap:0 12px}.f-side :is(select,input){font-size:17px;padding-inline:12px}.f-side #f-mode button{padding-inline:12px;font-size:16px}.f-end .sub{flex-basis:100%;margin-top:4px}}
+@media(max-width:900px){#focus-root{--d:min(100%,440px)}#focus-root .cg,#focus-root .flog{grid-template-columns:minmax(0,1fr)}#focus-root .cg{padding:16px 0 40px;--d:min(calc(100vw - 48px),440px)}.f-side #f-mode{flex-wrap:wrap}#f-full{left:auto;right:0;bottom:auto;top:calc(var(--d) - 20px)}.fsteps li{grid-template-columns:64px minmax(0,1fr)}.fsteps .lnk{grid-column:2;justify-self:start}.fh{--l:92px;--v:88px}}

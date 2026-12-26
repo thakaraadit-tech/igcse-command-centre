@@ -53,42 +53,45 @@
     const logs = Object.entries(st.speaking).map(([id, l]) => ({ id, ...l })).sort((a, b) => b.at - a.at);
     const area = SP.areas.find(a => a.id === sp.area), q = curQ(), rp = SP.roleplays[sp.rp];
     const done = new Set(logs.map(l => l.q));
-    $('#speak-root').innerHTML = `<h1>Spanish speaking</h1>
-      <p class="sub">Practise Paper 3 out loud. The site reads each question in Spanish, times your prep, records you and checks which tenses, connectives and opinions you used. ${SR ? '' : 'Live transcripts need Chrome or Edge; in this browser you can type what you said instead.'}</p>
-      <div class="seg" id="sp-mode"><button data-m="conv" class="${sp.mode === 'conv' ? 'on' : ''}">Conversation</button><button data-m="rp" class="${sp.mode === 'rp' ? 'on' : ''}">Role play</button></div>
-      <div class="fgrid"><div class="card tint" data-hue="spa">
-        ${sp.mode === 'conv' ? `<div class="two"><div><label for="sp-area">Topic area</label><select id="sp-area">${SP.areas.map(a => `<option value="${a.id}" ${a.id === sp.area ? 'selected' : ''}>${a.id}: ${esc(a.name)}</option>`).join('')}</select></div>
-          <div><label for="sp-prep">Thinking time</label><select id="sp-prep">${[0, 30, 60, 120].map(s => `<option value="${s}" ${s === sp.prep ? 'selected' : ''}>${s ? s + ' seconds' : 'None'}</option>`).join('')}</select></div></div>
-          <div class="qnum" style="margin-top:20px">Question ${sp.qi + 1} of ${area.qs.length}, aim to use the <b>${esc(q[1])}</b>${done.has(q[0]) ? ', done before' : ''}</div>
+    const conv = sp.mode === 'conv', live = sp.phase === 'prep' || sp.phase === 'speak';
+    $('#speak-root').innerHTML = `<div class="phead"><div><h1>Spanish speaking</h1>
+      <p class="sub">Practise Paper 3 out loud. The site reads each question in Spanish, times your prep, records you and checks which tenses, connectives and opinions you used. ${SR ? '' : 'Live transcripts need Chrome or Edge; in this browser you can type what you said instead.'}</p></div>
+      <div class="seg" id="sp-mode"><button data-m="conv" class="${conv ? 'on' : ''}" aria-pressed="${conv}">Conversation</button><button data-m="rp" class="${conv ? '' : 'on'}" aria-pressed="${!conv}">Role play</button></div></div>
+      <div class="sp-g"><div class="sp-m">
+        ${conv ? `<p class="sp-n">Question ${sp.qi + 1} of ${area.qs.length}, aim to use the <b>${esc(q[1])}</b>${done.has(q[0]) ? ', done before' : ''}</p>
           <div class="qtext" id="sp-q" lang="es">${esc(q[0])}</div>`
-        : `<label for="sp-rp">Situation</label><select id="sp-rp">${SP.roleplays.map((r, i) => `<option value="${i}" ${i === sp.rp ? 'selected' : ''}>${esc(r.t)}</option>`).join('')}</select>
-          <p class="sub" style="margin-top:12px">You have 15 minutes’ preparation in the real exam. Say one sentence for each task; task 4 usually needs a past tense.</p>
-          <ol class="rptasks">${rp.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`}
+        : `<p class="sp-n">Say one sentence for each task. Task 4 usually needs a past tense.</p><ol class="rptasks">${rp.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`}
         <div class="row">
-          ${sp.mode === 'conv' ? '<button id="sp-say">Read it to me</button>' : ''}
-          ${sp.phase === 'idle' || sp.phase === 'done' ? `<button class="primary" id="sp-go">${sp.mode === 'conv' && sp.prep ? 'Start thinking time' : 'Start speaking'}</button>` : ''}
+          ${sp.phase === 'idle' || sp.phase === 'done' ? `<button class="primary" id="sp-go">${conv && sp.prep ? 'Start thinking time' : 'Start speaking'}</button>` : ''}
           ${sp.phase === 'prep' ? '<button class="primary" id="sp-now">Speak now</button>' : ''}
           ${sp.phase === 'speak' ? '<button class="red" id="sp-stop">Stop</button>' : ''}
-          ${sp.mode === 'conv' ? '<button class="ghost" id="sp-next">Next question</button><button class="ghost" id="sp-rand">Random</button>' : ''}
+          ${conv ? '<button class="ghost" id="sp-say">Read it to me</button><button class="ghost" id="sp-next">Next question</button><button class="ghost" id="sp-rand">Random</button>' : ''}
         </div>
-        <div class="bigtime" id="sp-time" ${sp.phase === 'prep' || sp.phase === 'speak' ? '' : 'hidden'}></div>
-        <div class="sub" id="sp-phase">${sp.phase === 'prep' ? 'Thinking time. Plan a tense, an opinion and a reason.' : sp.phase === 'speak' ? (canRec ? 'Recording…' : 'Speak now.') + (SR ? ' Live transcript below.' : '') : ''}</div>
-        <label for="sp-text">${SR ? 'What you said (fix the transcript if it misheard you)' : 'Type what you said'}</label>
-        <textarea id="sp-text" lang="es" spellcheck="false" style="min-height:100px">${esc(sp.text)}</textarea>
-        ${sp.audioUrl ? `<audio controls src="${sp.audioUrl}" style="width:100%;margin-top:10px"></audio><p class="note">Recordings stay on this page only and are not saved.</p>` : ''}
+        <p class="sp-p" id="sp-phase">${sp.phase === 'prep' ? 'Plan a tense, an opinion and a reason.' : sp.phase === 'speak' ? (canRec ? 'Recording…' : 'Speak now.') + (SR ? ' Live transcript below.' : '') : ''}</p>
+      </div><div class="sp-s">
+        <div class="wsub sp-d ${live ? 'live' : ''}"><svg viewBox="-100 -100 200 200" id="sp-ring" aria-hidden="true"></svg><p><span class="bigtime" id="sp-time"></span><small>${sp.phase === 'speak' ? 'speaking' : conv && sp.prep ? 'to think' : 'to speak'}</small></p></div>
+        <div class="sp-o">${conv ? `<label for="sp-area">Topic area</label><select id="sp-area">${SP.areas.map(a => `<option value="${a.id}" ${a.id === sp.area ? 'selected' : ''}>${a.id}: ${esc(a.name)}</option>`).join('')}</select>
+          <label for="sp-prep">Thinking time</label><select id="sp-prep">${[0, 30, 60, 120].map(s => `<option value="${s}" ${s === sp.prep ? 'selected' : ''}>${s ? s + ' seconds' : 'None'}</option>`).join('')}</select>`
+        : `<label for="sp-rp">Situation</label><select id="sp-rp">${SP.roleplays.map((r, i) => `<option value="${i}" ${i === sp.rp ? 'selected' : ''}>${esc(r.t)}</option>`).join('')}</select><p class="note">You have 15 minutes’ preparation in the real exam.</p>`}</div>
+      </div></div>
+      <div class="sp-w"><label for="sp-text">${SR ? 'What you said (fix the transcript if it misheard you)' : 'Type what you said'}</label>
+        <textarea id="sp-text" lang="es" spellcheck="false">${esc(sp.text)}</textarea>
+        ${sp.audioUrl ? `<audio controls src="${sp.audioUrl}"></audio><p class="note">Recordings stay on this page only and are not saved.</p>` : ''}
         <div class="row"><button id="sp-check">Check my answer</button></div>
-        <div id="sp-result"></div>
-      </div>
-      <div><div class="card"><h2>What examiners reward</h2>
-        <ul class="tips"><li>Answer the question, then develop it: a reason, an example, a time phrase.</li><li>Use at least three tenses across a conversation: past, present and future. A conditional or subjunctive lifts you further.</li><li>Give opinions with reasons: <i>creo que… porque…</i></li><li>Link ideas: <i>además, sin embargo, por eso, aunque</i>.</li><li>Ask a question back in the role play when the task says so.</li></ul></div>
-        <div class="card"><h2>Your practice</h2>${logs.length ? `<p class="sub">${logs.length} ${logs.length === 1 ? 'answer' : 'answers'}, ${(n => n + (n === 1 ? ' tense' : ' tenses'))(new Set(logs.flatMap(l => l.tenses || [])).size)} used overall, average self-rating ${(logs.reduce((a, l) => a + (l.self || 0), 0) / logs.length).toFixed(1)}/5</p>` + logs.slice(0, 12).map(l => `<details class="essayrow"><summary><b>${esc(A.fmtDate(A.ymd(new Date(l.at))))}</b>, ${esc(l.q.slice(0, 60))}${l.q.length > 60 ? '…' : ''}, ${l.self || '–'}/5</summary><div class="ans" lang="es">${esc(l.text || '(nothing typed)')}</div><p class="sub">Tenses: ${esc((l.tenses || []).join(', ') || 'none')}</p><div class="row"><button class="small" data-delsp="${esc(l.id)}">Delete</button></div></details>`).join('') : '<p class="sub">No answers logged yet.</p>'}</div></div></div>`;
+        <div id="sp-result" aria-live="polite"></div></div>
+      <div class="sp-low"><section><h2>What examiners reward</h2>
+        <ul class="tips"><li>Answer the question, then develop it: a reason, an example, a time phrase.</li><li>Use at least three tenses across a conversation: past, present and future. A conditional or subjunctive lifts you further.</li><li>Give opinions with reasons: <i lang="es">creo que… porque…</i></li><li>Link ideas: <i lang="es">además, sin embargo, por eso, aunque</i>.</li><li>Ask a question back in the role play when the task says so.</li></ul></section>
+        <section><h2>Your practice</h2>${logs.length ? `<p class="sub">${logs.length} ${logs.length === 1 ? 'answer' : 'answers'}, ${(n => n + (n === 1 ? ' tense' : ' tenses'))(new Set(logs.flatMap(l => l.tenses || [])).size)} used overall, average self-rating ${(logs.reduce((a, l) => a + (l.self || 0), 0) / logs.length).toFixed(1)}/5</p>` + logs.slice(0, 12).map(l => `<details class="essayrow"><summary><span>${esc(A.fmtDate(A.ymd(new Date(l.at))))}</span><b lang="es">${esc(l.q)}</b><span>${l.self || '–'}/5</span></summary><div class="ans" lang="es">${esc(l.text || '(nothing typed)')}</div><p class="sub">Tenses: ${esc((l.tenses || []).join(', ') || 'none')}</p><div class="row"><button class="small" data-delsp="${esc(l.id)}">Delete</button></div></details>`).join('') : '<p class="sub">No answers logged yet.</p>'}</section></div>`;
     tickSpeak();
   };
+  /* the small dial counts the thinking time down, then the two minutes you have to speak */
+  const turn = (all, gone) => { const r = $('#sp-ring'); if (r) r.innerHTML = A.dial.ticks(60, 5) + A.dial.ring([{ m: all }], gone); };
   const tickSpeak = () => {
-    const el = $('#sp-time'); if (!el || !sp.timer) return;
+    const el = $('#sp-time'); if (!el) return;
+    if (!sp.timer || (sp.phase !== 'prep' && sp.phase !== 'speak')) { const p = sp.mode === 'conv' && sp.prep || 120; el.textContent = A.mmss(p); turn(p, 0); return; }
     const s = (Date.now() - sp.t0) / 1000;
-    if (sp.phase === 'prep') { const r = sp.prep - s; el.textContent = A.mmss(Math.max(0, r)); if (r <= 0) startSpeaking(); }
-    else if (sp.phase === 'speak') { el.textContent = A.mmss(s); el.classList.toggle('over', s > 120); }
+    if (sp.phase === 'prep') { const r = sp.prep - s; el.textContent = A.mmss(Math.max(0, r)); turn(sp.prep, s); if (r <= 0) startSpeaking(); }
+    else { el.textContent = A.mmss(s); el.classList.toggle('over', s > 120); turn(120, s); }
   };
   const startPrep = () => { sp.phase = 'prep'; sp.t0 = Date.now(); clearInterval(sp.timer); sp.timer = setInterval(tickSpeak, 250); A.render.speak(); };
   const startSpeaking = async () => {
@@ -161,7 +164,7 @@ Opinions: ${r.ops.join(', ') || 'none'}</div>
   });
   root.addEventListener('change', e => {
     if (e.target.id === 'sp-area') { resetQ(); sp.area = e.target.value; sp.qi = 0; A.render.speak(); }
-    if (e.target.id === 'sp-prep') sp.prep = +e.target.value;
+    if (e.target.id === 'sp-prep') { sp.prep = +e.target.value; if (sp.phase === 'idle' || sp.phase === 'done') { sp.text = $('#sp-text').value; A.render.speak(); $('#sp-prep').focus(); } }
     if (e.target.id === 'sp-rp') { resetQ(); sp.rp = +e.target.value; A.render.speak(); }
   });
   root.addEventListener('input', e => { if (e.target.id === 'sp-text') sp.text = e.target.value; });

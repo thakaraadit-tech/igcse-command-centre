@@ -246,6 +246,8 @@ const A = window.A = { render: {} };
   A.PRACTISE = ['chapters', 'questions', 'papers', 'cards', 'mistakes', 'gains', 'speak'];
   A.VIEWS = ['home', 'plan', 'syllabus', 'subject', 'topic', 'gains', 'mistakes', 'papers', 'questions', 'chapters', 'cards', 'focus', 'speak', 'insights', 'settings'];
   A.view = 'home';
+  /* a page about one subject takes that subject's dial colour; every other page is green */
+  A.hue = id => { const c = document.documentElement.classList; [...c].filter(x => x.startsWith('su-')).forEach(x => c.remove(x)); if (A.SUB[id]) c.add('su-' + id); };
   A.route = () => {
     const [v0, arg] = decodeURIComponent(location.hash.slice(1)).split('/');
     const v = A.VIEWS.includes(v0) ? v0 : 'home';
@@ -256,6 +258,7 @@ const A = window.A = { render: {} };
     A.$('#prac')?.classList.toggle('on', A.PRACTISE.includes(v));
     const nv = v === 'subject' || v === 'topic' ? 'syllabus' : v;
     A.$$('a[data-v]').forEach(a => { const on = a.dataset.v === nv || (a.dataset.v === 'more' && !['home', 'plan', 'syllabus', 'cards'].includes(nv)); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+    A.hue(v === 'subject' || v === 'syllabus' || v === 'chapters' ? arg : v === 'topic' ? A.TOPIC[arg]?.sub : v === 'speak' ? 'spa' : '');
     try { A.render[v]?.(arg); } catch (e) { console.error(e); }
   };
   A.go = (v, arg) => { const h = '#' + v + (arg ? '/' + encodeURIComponent(arg) : ''); if (location.hash === h) A.route(); else location.hash = h; };
@@ -273,7 +276,7 @@ const A = window.A = { render: {} };
   A.topicOptions = (sid, cur) => '<option value="">Choose a topic</option>' + (A.SUB[sid]?.topics || []).map(t => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>${A.esc(t.group + ' › ' + t.name)}</option>`).join('');
   A.links = sid => {
     const mine = A.setting('links', {})[sid] || [];
-    return [{ t: 'Official past papers\u00a0↗', u: window.OFFICIAL[sid] }, ...(A.setting('ppFolder', '') ? [{ t: 'My past papers folder\u00a0↗', u: A.setting('ppFolder', '') }] : []), ...mine.map(x => ({ t: x.t + '\u00a0↗', u: x.u }))]
+    return [{ t: 'Official past papers', u: window.OFFICIAL[sid] }, ...(A.setting('ppFolder', '') ? [{ t: 'My past papers folder', u: A.setting('ppFolder', '') }] : []), ...mine.map(x => ({ t: x.t + '', u: x.u }))]
       .filter(x => A.safeUrl(x.u)).map(x => `<a href="${A.esc(x.u)}" target="_blank" rel="noopener">${A.esc(x.t)}</a>`).join('');
   };
   A.speak = (text, lang = 'es-ES') => { try { if (!('speechSynthesis' in window)) return false; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; const v = speechSynthesis.getVoices().find(v => v.lang?.startsWith(lang.slice(0, 2))); if (v) u.voice = v; u.rate = lang.startsWith('es') ? 0.92 : 1; speechSynthesis.speak(u); return true; } catch { return false; } };

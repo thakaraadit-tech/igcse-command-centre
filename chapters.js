@@ -298,7 +298,7 @@ CHAPTERS.more = {"ict":{"1":{"s26":"1:5-2 2:15-1 3:6-5 4:8-3 5:16-2 6:8-2 7:2-1 
   A.chapterRows = t => { const x = A.TOPIC[t]; return x ? rows(x.sub, x.sub === 'amath' ? x.group : t, x.sub === 'amath' ? x.group.replace(/^\d+ /, '') : x.name) : ''; };
 
   /* ---------- make a paper: pick chapters, get one PDF and its mark scheme ---------- */
-  const mk = { paper: '', from: '', to: '', sp: true, n: {} }, plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const mk = { paper: '', from: '', to: '', sp: true, n: {}, last: '', just: false }, plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const pool = sub => {
     const code = A.SUB[sub].code, tops = A.SUB[sub].topics, grp = sub === 'amath', out = {};
     const chap = t => { const x = A.TOPIC[t] ? t : tops.find(y => t.startsWith(y.id + '-'))?.id; return x && (grp ? A.TOPIC[x].group : x); };
@@ -316,49 +316,84 @@ CHAPTERS.more = {"ict":{"1":{"s26":"1:5-2 2:15-1 3:6-5 4:8-3 5:16-2 6:8-2 7:2-1 
   A.askFind = id => { const [a, ...r] = String(id).split('/'), sub = a === 'lib' ? null : A.S.find(s => s.code === a)?.id, k = sub ? [sub, ...r].join('/') : r.join('/');
     for (const s of sub ? [sub] : A.S.map(x => x.id)) { const q = all1(s).find(q => q.id === k); if (!q) continue; const c = q.ch[0], g = s === 'amath' ? A.SUB[s].topics.filter(t => t.group === c) : null; return { sub: s, topic: g ? (g.length === 1 ? g[0].id : '') : c }; }
     return sub ? { sub, topic: '' } : null; };
+  /* the exact question behind a mistake: saved with it, or read from "Nov 2024 Paper 42 Q7". Your papers are all variant 2 */
+  const HELP = PDFS.replace('pdf/', ''), helpId = (sub, id) => /^lib|^\w+\/\d\/[msw]\d\d\//.test(id) ? id.replace(/^\w+/, A.SUB[sub].code) : 'lib/' + id;
+  A.srcFind = (sub, src) => { if (!A.SUB[sub]) return ''; const t = String(src || ''), mo = /\b(feb|mar|may|jun|oct|nov)/i.exec(t)?.[1].toLowerCase(), y = /\b20(\d\d)\b/.exec(t)?.[1], pp = /\b(?:paper|p)\s*(?:\d{4}\/)?(\d)(\d?)\b/i.exec(t), n = /\bq(?:uestions?)?\.?\s*(\d+)/i.exec(t)?.[1];
+    if (!mo || !y || !pp || !n || (pp[2] && pp[2] !== '2')) return ''; const s = { feb: 'm', mar: 'm', may: 's', jun: 's', oct: 'w', nov: 'w' }[mo] + y;
+    const q = all1(sub).find(q => { const [a, b] = q.id.split(/\/(?=[^/]*$)/), [lo, hi] = b.split('–').map(x => parseInt(x)); return (a === `${sub}/${pp[1]}/${s}` || a === `${sub}-${pp[1]}-${s}` || (s === 's24' && a === `${sub}-${pp[1]}2-j24`)) && +n >= lo && +n <= (hi || lo); });
+    return q ? helpId(sub, q.id) : ''; };
+  A.mistakeLinks = m => { const id = m.pid || (m.qid && A.SUB[m.sub] && all1(m.sub).some(q => q.id === m.qid) ? helpId(m.sub, m.qid) : '') || A.srcFind(m.sub, m.src);
+    if (id) return { q: `${HELP}ask?id=${encodeURIComponent(id)}`, ms: `${HELP}ms?id=${encodeURIComponent(id)}` };
+    const b = m.qid && A.question(m.qid); return b?.qp ? { q: b.qp, ms: b.ms || '' } : null; };
   const fits = q => (!mk.paper || q.p === mk.paper) && (q.y === 'sp' ? mk.sp : (!mk.from || q.y >= mk.from) && (!mk.to || q.y <= mk.to));
   const chapters = sub => sub === 'amath' ? [...new Set(A.SUB.amath.topics.map(t => t.group))].map(g => [g, g.replace(/^\d+ /, '')]) : A.SUB[sub].topics.map(t => [t.id, t.name]);
   const made = () => { const s = A.setting('chset', null); return s?.sub === cur && Array.isArray(s.ids) ? s : null; };
+  const both = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`, named = p => `Paper ${p}${NAME[cur]?.[p] ? ' ' + NAME[cur][p] : ''}`;
+  const span = (ys, sp) => ys.length ? (ys[0] === ys.at(-1) ? ys[0] : `${ys[0]} to ${ys.at(-1)}`) + (sp ? ', and specimen papers' : '') : 'Specimen papers';
+  /* the sheet of exam paper beside the list. It fills in as you pick. L is [chapter, name, questions] */
+  const sheet = (ps, years, L, made) => {
+    const lines = r => r[1].length > 30 ? 2 : 1, all = L.reduce((a, r) => a + lines(r), 0), show = []; let used = 0;
+    for (const r of L) { if (all > 10 && used + lines(r) > 9) break; used += lines(r); show.push(r); }
+    const rest = L.slice(show.length), n = l => l.reduce((a, r) => a + r[2], 0), li = (t, c, cls = '') => `<li${cls}><span>${t}</span><b>[${c}]</b></li>`;
+    return `<div class="sheets"><div class="sheet"><div class="sh-h"><h3>${esc(A.SUB[cur].name)}</h3><span>${esc(A.SUB[cur].code)}</span></div>
+      <p>${ps.length === 1 ? esc(named(ps[0])) : 'Papers ' + both(ps)}</p><p>${years}</p>
+      ${L.length ? `<ol>${show.map(r => li(esc(r[1]), r[2], r[0] === mk.last ? ' class="new"' : '')).join('')}${rest.length ? li(`and ${plural(rest.length, 'more chapter')}`, n(rest)) : ''}</ol>` : '<p class="sh-i">Tick chapters and choose how many questions you want from each.</p>'}
+      <div class="sh-l" aria-hidden="true"></div>${L.length ? `<p class="sh-t">[Total: ${plural(n(L), 'question')}]</p>` : ''}${made ? '<p class="sh-o" aria-hidden="true">[Turn over</p>' : ''}</div></div>`; };
+  const OFF = 'If a tab says it can’t reach the page, the PDF helper is off: double-click Start PDF helper on your laptop, then refresh the tab.';
   const maker = () => {
     const all = pool(cur), s = made(), nm = Object.fromEntries(chapters(cur));
+    const head = `<div class="phead"><h1>Chapter papers</h1><p class="sub">Real exam questions for each chapter, as PDFs.</p></div>
+      <div class="pills" id="ch-subs">${[...IDS, ...ALL.filter(x => !IDS.includes(x))].map(id => `<button data-s="${id}" class="${id === cur ? 'on' : ''}" aria-pressed="${id === cur}" style="--c:${A.SUB[id].color}"><i></i>${esc(A.SUB[id].name)}</button>`).join('')}</div>`;
     if (s) { const by = Object.fromEntries(all.map(q => [q.id, q])), got = s.ids.filter(x => by[x[0]]), L = got.map(x => by[x[0]]), names = [...new Set(got.map(x => nm[x[1]]))], t = names.length > 6 ? `${names.slice(0, 5).join(', ')} and ${names.length - 5} more chapters` : names.join(', ');
-      if (L.length) return `<article class="tile mkp mk-h"><div><h2 id="mk-h" tabindex="-1">Your ${esc(A.SUB[cur].name)} paper</h2><p class="sub">${plural(L.length, 'question')} from ${plural(names.length, 'chapter')}</p></div><div class="mk-p">${btn(pdf(cur, L, 0, t), 'Open PDF', 0, 'Your paper as one PDF', ' primary')}${btn(pdf(cur, L, 1, t), 'Mark scheme', 0, 'Mark scheme PDF for your paper')}<button class="ghost" data-mk="new">New paper</button></div></article>`; }
+      if (L.length) { const each = {}; got.forEach(x => each[x[1]] = (each[x[1]] || 0) + 1); const ys = [...new Set(L.map(q => q.y))].filter(y => y !== 'sp').sort();
+        return `<div class="mkp made${mk.just ? ' just' : ''}"><div class="mk-l">${head}<div class="mk-d"><h2 id="mk-h" tabindex="-1">Your ${esc(A.SUB[cur].name)} paper</h2>
+          <div class="mk-n"><b>${L.length}</b><p>${L.length === 1 ? 'question' : 'questions'} from ${plural(names.length, 'chapter')}</p></div>
+          <div class="mk-p">${btn(pdf(cur, L, 0, t), 'Open PDF', 0, 'Your paper as one PDF', ' primary')}${btn(pdf(cur, L, 1, t), 'Mark scheme', 0, 'Mark scheme PDF for your paper')}<button class="ghost" data-mk="new">New paper</button></div>
+          <p class="note">${OFF}</p></div></div>
+          <aside class="mk-r" aria-label="Your paper">${sheet([...new Set(L.map(q => q.p))].sort(), span(ys, L.some(q => q.y === 'sp')), chapters(cur).filter(c => each[c[0]]).map(([k, n]) => [k, n, each[k]]), true)}</aside></div>`; } }
     const ps = [...new Set(all.map(q => q.p))].sort(), ys = [...new Set(all.map(q => q.y))].filter(y => y !== 'sp').sort(), sp = all.some(q => q.y === 'sp');
     if (!ps.includes(mk.paper)) mk.paper = ''; if (!ys.includes(mk.from)) mk.from = ys[0] || ''; if (!ys.includes(mk.to)) mk.to = ys.at(-1) || '';
     const ok = all.filter(fits), rowsM = chapters(cur).map(([k, n]) => [k, n, ok.filter(q => q.ch.includes(k)).length]).filter(x => x[2]);
     for (const k in mk.n) { const r = rowsM.find(x => x[0] === k); if (!r) delete mk.n[k]; else mk.n[k] = Math.min(mk.n[k], r[2]); }
     const total = Object.values(mk.n).reduce((a, b) => a + b, 0);
     const opt = (v, t, on) => `<option value="${v}"${v === on ? ' selected' : ''}>${t}</option>`;
-    return `<article class="tile mkp"><h2 id="mk-h" tabindex="-1">Make a paper</h2><p class="sub">Tick chapters and choose how many questions you want from each.</p>
-      <div class="mk-f"><label>Paper<select data-mks="paper">${opt('', 'All papers', mk.paper)}${ps.map(p => opt(p, `Paper ${p}`, mk.paper)).join('')}</select></label>${ys.length > 1 ? `<label>From<select data-mks="from">${ys.map(y => opt(y, y, mk.from)).join('')}</select></label><label>To<select data-mks="to">${ys.map(y => opt(y, y, mk.to)).join('')}</select></label>` : ''}${sp && ys.length ? `<label class="mk-s"><input type="checkbox" data-mksp${mk.sp ? ' checked' : ''}><span>Specimen papers too</span></label>` : ''}<p class="mk-c">${plural(ok.length, 'question')} to pick from</p></div>
-      <div class="mkc">${rowsM.map(([k, n, c]) => `<div class="${mk.n[k] ? 'on' : ''}"><label><input type="checkbox" data-mkc="${esc(k)}"${mk.n[k] ? ' checked' : ''}><span>${esc(n)}</span></label>${mk.n[k] ? `<input type="number" inputmode="numeric" min="1" max="${c}" value="${mk.n[k]}" data-mkn="${esc(k)}" aria-label="Questions from ${esc(n)}"><button class="mk-a" data-mka="${esc(k)}" data-max="${c}" aria-label="Use all ${c} questions from ${esc(n)}">of ${c}</button>` : `<small>${c}</small>`}</div>`).join('')}</div>
-      <div class="row"><button class="primary" data-mk="go"${total ? '' : ' disabled'}>${total ? `Make a ${total}-question paper` : 'Make paper'}</button></div></article>`; };
-  const draw = (sel) => { A.render.chapters(); if (sel) root.querySelector(sel)?.focus({ preventScroll: true }); };
+    /* chapters sit under their part of the syllabus */
+    const parts = []; for (const r of rowsM) { const g = cur === 'amath' ? '' : A.TOPIC[r[0]].group.replace(/^\d+(-\d+)? /, ''); if (!parts.length || parts.at(-1).g !== g) parts.push({ g, L: [] }); parts.at(-1).L.push(r); }
+    const pick = ([k, n, c]) => `<div class="${mk.n[k] ? 'on' : ''}"><label><input type="checkbox" data-mkc="${esc(k)}"${mk.n[k] ? ' checked' : ''}><span>${esc(n)}</span></label>${mk.n[k] ? `<input type="number" inputmode="numeric" min="1" max="${c}" value="${mk.n[k]}" data-mkn="${esc(k)}" aria-label="Questions from ${esc(n)}"><button class="mk-a" data-mka="${esc(k)}" data-max="${c}" aria-label="Use all ${c} questions from ${esc(n)}">of ${c}</button>` : `<small>${c}</small>`}</div>`;
+    return `<div class="mkp"><div class="mk-l">${head}<h2 id="mk-h" class="mk-v" tabindex="-1">Make a paper</h2>
+      <div class="mk-f"><label>Paper<select class="qs" data-mks="paper">${opt('', 'All papers', mk.paper)}${ps.map(p => opt(p, esc(named(p)), mk.paper)).join('')}</select></label>${ys.length > 1 ? `<label>From<select class="qs" data-mks="from">${ys.map(y => opt(y, y, mk.from)).join('')}</select></label><label>To<select class="qs" data-mks="to">${ys.map(y => opt(y, y, mk.to)).join('')}</select></label>` : ''}${sp && ys.length ? `<label class="mk-s"><input type="checkbox" data-mksp${mk.sp ? ' checked' : ''}><span>Specimen papers too</span></label>` : ''}<p class="mk-c">${plural(ok.length, 'question')} to pick from</p></div>
+      <div class="mkc">${parts.map(({ g, L }) => `<section>${g && parts.length > 1 ? `<h3>${esc(g)}</h3>` : ''}<div>${L.map(pick).join('')}</div></section>`).join('')}</div></div>
+      <aside class="mk-r" aria-label="Your paper">${sheet(mk.paper ? [mk.paper] : ps, span(ys.filter(y => y >= mk.from && y <= mk.to), sp && mk.sp), rowsM.filter(r => mk.n[r[0]]).map(([k, n]) => [k, n, mk.n[k]]))}
+        <button class="primary mk-go" data-mk="go"${total ? '' : ' disabled'}>${total ? `Make a ${total}-question paper` : 'Make paper'}</button></aside></div>`; };
+  /* a pick redraws the top of the page and leaves the long table below alone */
+  const draw = (sel) => { const m = root.querySelector('.mkp'); if (m) m.outerHTML = maker(); else A.render.chapters(); mk.last = ''; mk.just = false; if (sel) root.querySelector(sel)?.focus({ preventScroll: true }); };
   const go = () => { const all = pool(cur).filter(fits), used = new Set(), ids = [];
     /* chapters with the fewest questions pick first, so a shared question goes where it is needed */
     const order = Object.keys(mk.n).sort((a, b) => all.filter(q => q.ch.includes(a)).length - all.filter(q => q.ch.includes(b)).length), got = {};
     for (const k of order) { const L = all.filter(q => q.ch.includes(k) && !used.has(q.id)).map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).slice(0, mk.n[k]); got[k] = L.map(x => x[1]); L.forEach(x => used.add(x[1].id)); }
     for (const [k] of chapters(cur)) for (const q of (got[k] || []).sort((a, b) => a.p - b.p)) ids.push([q.id, k]);
     const asked = Object.values(mk.n).reduce((a, b) => a + b, 0);
-    A.setSetting('chset', { sub: cur, ids, at: Date.now() }); if (ids.length < asked) A.toast(`Made ${plural(ids.length, 'question')}, not ${asked}, because some of these chapters share questions.`); draw('#mk-h'); };
+    A.setSetting('chset', { sub: cur, ids, at: Date.now() }); if (ids.length < asked) A.toast(`Made ${plural(ids.length, 'question')}, not ${asked}, because some of these chapters share questions.`); mk.just = true; draw('#mk-h'); scrollTo(0, 0); };
   root.addEventListener('change', e => { const t = e.target, d = t.dataset;
     if ('mksp' in d) { mk.sp = t.checked; draw('[data-mksp]'); }
     else if (d.mks) { mk[d.mks] = t.value; if (mk.from > mk.to) mk[d.mks === 'from' ? 'to' : 'from'] = t.value; draw(`[data-mks="${d.mks}"]`); }
-    else if (d.mkc) { if (t.checked) mk.n[d.mkc] = 5; else delete mk.n[d.mkc]; draw(`[data-mkc="${CSS.escape(d.mkc)}"]`); }
+    else if (d.mkc) { if (t.checked) { mk.n[d.mkc] = 5; mk.last = d.mkc; } else delete mk.n[d.mkc]; draw(`[data-mkc="${CSS.escape(d.mkc)}"]`); }
     else if (d.mkn) { mk.n[d.mkn] = Math.max(1, Math.round(+t.value) || 1); draw(`[data-mkn="${CSS.escape(d.mkn)}"]`); } });
   root.addEventListener('click', e => { const b = e.target.closest('[data-mk],[data-mka]'); if (!b) return;
     if (b.dataset.mka) { mk.n[b.dataset.mka] = +b.dataset.max; draw(`[data-mkn="${CSS.escape(b.dataset.mka)}"]`); }
     else if (b.dataset.mk === 'go') go(); else { A.del('settings', 'chset'); draw('#mk-h'); } });
 
+  /* every question for a chapter in one PDF: a row for each chapter, a column for each paper */
+  const table = () => {
+    const all = all1(cur), ps = [...new Set(all.map(q => q.p))].sort(), L = chapters(cur).map(([k, n]) => [k, n, ps.map(p => all.filter(q => q.p === p && q.ch.includes(k)))]), have = L.filter(x => x[2].some(l => l.length)), none = L.length - have.length;
+    return `<section class="mk-all"><h2>A PDF for each chapter</h2><p class="note">Every question for the chapter in one file. ${OFF}</p>
+      <table class="cht" style="--ps:${ps.length}"><thead><tr><th scope="col">Chapter</th>${ps.map(p => `<th scope="col">Paper ${p}${NAME[cur]?.[p] ? `<small>${NAME[cur][p]}</small>` : ''}</th>`).join('')}</tr></thead>
+      <tbody>${have.map(([k, n, cols]) => `<tr><th scope="row">${cur === 'amath' ? esc(n) : `<a href="#topic/${k}">${esc(n)}</a>`}</th>${cols.map((q, i) => { const t = `${n}, Paper ${ps[i]}`; return `<td>${q.length ? `<div class="cpr"><span>Paper ${ps[i]}</span>${btn(pdf(cur, q, 0, t), plural(q.length, 'question'), 0, `${t}, ${plural(q.length, 'question')} in one PDF`)}${btn(pdf(cur, q, 1, t), 'Mark scheme', 0, `${t}, mark scheme PDF`)}</div>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>
+      ${none ? `<p class="note">${plural(none, 'chapter')} ${none === 1 ? 'has' : 'have'} no questions yet.</p>` : ''}</section>`; };
   A.render.chapters = arg => {
-    if (ALL.includes(arg) && arg !== cur) { cur = arg; mk.n = {}; mk.paper = mk.from = mk.to = ''; mk.sp = true; } const s = A.SUB[cur];
-    const have = chapters(cur).map(([k, n]) => [cur === 'amath' ? esc(n) : `<a href="#topic/${k}">${esc(n)}</a>`, rows(cur, k, n)]).filter(x => x[1]), none = chapters(cur).length - have.length;
-    root.innerHTML = `<div class="phead"><h1>Chapter papers</h1><p class="sub">Real exam questions for each chapter, as PDFs.</p></div>
-      <div class="pills" id="ch-subs">${[...IDS, ...ALL.filter(x => !IDS.includes(x))].map(id => `<button data-s="${id}" class="${id === cur ? 'on' : ''}" aria-pressed="${id === cur}" style="--c:${A.SUB[id].color}"><i></i>${esc(A.SUB[id].name)}</button>`).join('')}</div>
-      ${maker()}<h2 class="mk-t">A PDF for each chapter</h2>
-      <p class="note chn">Every question for the chapter in one file. If a tab says it can’t reach the page, the PDF helper is off: double-click Start PDF helper on your laptop, then refresh the tab.</p>
-      <article class="tile chl">${have.map(([h, r]) => `<div class="chr"><h2>${h}</h2><div>${r}</div></div>`).join('')}</article>
-      ${none ? `<p class="note">${plural(none, 'chapter')} ${none === 1 ? 'has' : 'have'} no questions yet.</p>` : ''}`;
+    if (ALL.includes(arg) && arg !== cur) { cur = arg; mk.n = {}; mk.paper = mk.from = mk.to = ''; mk.sp = true; }
+    if (A.view === 'chapters') A.hue(cur);
+    root.innerHTML = maker() + table();
   };
   root.addEventListener('click', e => { const b = e.target.closest('#ch-subs button'); if (b) A.go('chapters', b.dataset.s); });
 })();

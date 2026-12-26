@@ -66,54 +66,77 @@
     return { gap, marks: pr.parts.map(x => Math.min(x.max, Math.ceil(x.use + k * (x.max - x.use) - 1e-6))) };
   };
 
-  /* ---------- grade planner (a tab in Stats) ---------- */
+  /* ---------- grade planner (a tab in Stats) ----------
+     A slide rule. The total is on the long scale, each paper is on its own under it, all from 0 to full marks.
+     Press a grade to aim for it; slide or type a mark and every scale answers. */
   const gp = { sub: '' };
   const setMark = (key, v) => { const m = { ...A.setting('expect', {}) }; v === null ? delete m[key] : m[key] = v; A.setSetting('expect', m); };
-  const scale = pr => {
-    const lo = Math.max(0, Math.min(pr.row[5], pr.total) - pr.max * .05), x = v => ((v - lo) / (pr.max - lo) * 100).toFixed(2);
-    return `<div class="gscale" role="img" aria-label="${pr.g}, ${Math.round(pr.total)} of ${pr.max} marks"><span class="gs-t"><i style="width:${x(pr.total)}%"></i></span>${ALL.slice(0, 6).map((g, i) => `<span class="gs-m" style="left:${x(pr.row[i])}%"><b>${g}</b><small>${pr.row[i]}</small></span>`).join('')}</div>`;
-  };
   const list = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
   const cap = s => s[0].toUpperCase() + s.slice(1);
+  const pct = (v, max) => +(v / max * 100).toFixed(3);
+  /* the engraving: a line for each mark (every second one on a long scale), longer at five and ten */
+  const etch = (max, h) => { const by = max > 120 ? 2 : 1, d = { a: '', b: '', c: '' }; for (let i = 0; i <= max; i += by) d[i % 10 === 0 ? 'c' : i % 5 === 0 ? 'b' : 'a'] += `M${i} ${h}V${h - (i % 10 === 0 ? h * .62 : i % 5 === 0 ? h * .46 : h * .3)}`; return `<svg class="sr-e" viewBox="0 0 ${max} ${h}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="${d.a}" opacity=".42"/><path d="${d.b}" opacity=".6"/><path d="${d.c}" opacity=".95" class="t"/></g></svg>`; };
+  const figs = max => { const by = max > 120 ? 50 : max > 60 ? 20 : 10, xs = []; for (let i = 0; i < max - by * .45; i += by) xs.push(i); return `<div class="sr-f" aria-hidden="true">${[...xs, max].map(i => `<span style="left:${pct(i, max)}%">${i}</span>`).join('')}</div>`; };
+  /* letters keep clear of each other; the line under each stays at its true mark */
+  const spread = (xs, gap) => { const p = [...xs]; for (let i = p.length - 2; i >= 0; i--) p[i] = Math.max(p[i], p[i + 1] + gap); if (p[0] > 100 - gap / 2) { p[0] = 100 - gap / 2; for (let i = 1; i < p.length; i++) p[i] = Math.min(p[i], p[i - 1] - gap); } return p.map(x => +x.toFixed(2)); };
+  const total = (pr, g) => {
+    const c = C[gp.sub], max = pr.max || c.max, bounds = pr.row || c.tot[LATEST], L = ALL.slice(0, 6), row = L.map((_, i) => bounds[i]), at = spread(row.map(v => pct(v, max)), 5);
+    return `<div class="sr sr-big"><div class="sr-l">${L.map((l, i) => `<button data-target="${l}" class="${l === g ? 'on' : ''}" aria-pressed="${l === g}" aria-label="Aim for ${an(l)}, ${row[i]} marks" style="left:${at[i]}%">${l}<small>${row[i]}</small></button>`).join('')}</div>
+      <div class="sr-b">${pr.g ? `<i class="sr-w" style="width:${pct(Math.min(pr.total, max), max)}%"></i>` : ''}${etch(max, 30)}${row.map((v, i) => `<i class="sr-m${L[i] === g ? ' on' : ''}" style="left:${pct(v, max)}%"></i>`).join('')}${pr.g ? `<i class="sr-c" style="left:${pct(Math.min(pr.total, max), max)}%"></i>` : ''}</div>${figs(max)}</div>`;
+  };
+  const paper = (x, aimAt, live) => {
+    const b = (C[gp.sub].gt[x.p]?.[LATEST] || []).slice(1, 6).map((v, i) => [ALL[i + 1], v]).filter(y => y[1]), at = spread(b.map(y => pct(y[1], x.max)), 3.2), has = x.v !== null && x.v !== undefined, v = has ? Math.round(x.v) : live ? Math.round(x.use || 0) : 0;
+    return `<div class="sr"><div class="sr-l" aria-hidden="true">${b.map((y, i) => `<span style="left:${at[i]}%">${y[0]}</span>`).join('')}</div>
+      <div class="sr-b"><i class="sr-w" style="width:${pct(v, x.max)}%"></i>${etch(x.max, 24)}${b.map(y => `<i class="sr-m" style="left:${pct(y[1], x.max)}%"></i>`).join('')}<i class="sr-n" style="left:${pct(aimAt ?? 0, x.max)}%"${aimAt == null ? ' hidden' : ''}></i></div>
+      <input type="range" data-slide="${x.key}" min="0" max="${x.max}" value="${v}" tabindex="-1" class="${has ? '' : 'est'}" aria-label="Slide a mark for Paper ${x.p}"></div>`;
+  };
   const planner = () => {
     const pr = A.predict(gp.sub), s = A.SUB[gp.sub], c = C[gp.sub], g = target(gp.sub), a = pr.g ? aim(pr, g) : null;
     const diff = pr.g ? pr.by.filter(y => y.g !== pr.g) : [], i = ALL.indexOf(g), rows = Object.values(c.tot).map(r => r[i]), lo = Math.min(...rows), hi = Math.max(...rows);
     const since = 'March 20' + (c.from || 23);
     const status = x => x.from === 'set' ? (x.n ? `<button class="lnk" data-clear="${x.key}">Use my ${x.n === 1 ? 'paper' : 'papers'}</button>` : 'Your guess') : x.from === 'sat' ? (x.n === 1 ? 'From your paper' : `From your last ${x.n}`) : pr.g ? 'Assumed' : 'Not sat yet';
-    return `<div class="gp-top"><div><p class="sub">${esc(s.full)} ${s.code}</p>${pr.g
-        ? `<div class="gp-g"><b>${pr.g}</b><span>${Math.round(pr.total)} of ${pr.max} marks${pr.known < pr.parts.length ? `<br>from ${pr.known} of ${pr.parts.length} papers` : ''}</span></div>`
-        : '<h2>No marks yet</h2>'}</div>
-      <div><label for="gp-target">Aiming for</label><select id="gp-target">${ALL.slice(0, 6).map(x => `<option ${x === g ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
-      ${pr.g ? scale(pr) + `<p class="gp-say">${a.gap > 0 ? `You need <b>${a.gap} more</b> for ${an(g)}. The “Aim for” marks would get you there.` : `That’s enough for ${an(g)}${a.gap ? `, with ${-a.gap} to spare` : ', but only just'}.`} ${diff.length ? `The same total was ${list([...new Set(diff.map(y => y.g))].map(g2 => `${an(g2)} in ${list(diff.filter(y => y.g === g2).map(y => A.SITTING[y.s]))}`))}.` : `It would have been ${an(pr.g)} in every March sitting since 20${c.from || 23}.`}</p>`
-        : '<p class="gp-say">Type a mark for any paper, real or a guess, to see your grade on Cambridge’s boundaries. Papers you log fill in by themselves.</p>'}
-      <table class="gp-t"><thead><tr><th>Paper</th><th>Your mark</th><th>A boundary</th><th>Aim for</th></tr></thead><tbody>${pr.parts.map((x, n) => `<tr><td><b>${esc(x.name)}</b><small>${s.code}/${x.p}, worth ${Math.round(x.max * x.w / c.max * 100)}%</small></td>
-        <td><span class="gp-in"><input type="number" inputmode="numeric" min="0" max="${x.max}" data-mark="${x.key}" aria-label="Your mark on ${esc(x.name)}, out of ${x.max}" value="${x.v === null ? '' : Math.round(x.v)}" placeholder="${pr.g ? Math.round(x.use) : ''}"><span>/ ${x.max}</span></span><small>${status(x)}</small></td>
-        <td>${x.a}</td><td>${a?.marks ? `<b>${a.marks[n]}</b>` : '–'}</td></tr>`).join('')}</tbody></table>
+    const say = pr.g ? (a.gap > 0 ? `You need <b>${a.gap} more</b> for ${an(g)}. The “Aim for” marks would get you there.` : `That’s enough for ${an(g)}${a.gap ? `, with ${-a.gap} to spare` : ', but only just'}.`) + ' ' + (diff.length ? `The same total was ${list([...new Set(diff.map(y => y.g))].map(g2 => `${an(g2)} in ${list(diff.filter(y => y.g === g2).map(y => A.SITTING[y.s]))}`))}.` : `It would have been ${an(pr.g)} in every March sitting since 20${c.from || 23}.`)
+      : 'Type a mark for any paper, real or a guess, to see your grade on Cambridge’s boundaries. Papers you log fill in by themselves.';
+    return `<div class="gp-top"><div class="gp-a"><p class="sub">${esc(s.full)} ${esc(s.code)}</p>${pr.g ? `<div class="gp-g"><b>${pr.g}</b><span>${Math.round(pr.total)} of ${pr.max} marks${pr.known < pr.parts.length ? `, from ${pr.known} of ${pr.parts.length} papers` : ''}</span></div>` : '<h2>No marks yet</h2>'}</div>
+        <div class="gp-b"><p class="gp-say">${say}</p>${total(pr, g)}</div>
+        <div class="gp-c"><label for="gp-target">Aiming for</label><select id="gp-target">${ALL.slice(0, 6).map(x => `<option ${x === g ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
+      <table class="gp-t"><thead><tr><th>Paper</th><th></th><th>Your mark</th><th>A boundary</th><th>Aim for</th></tr></thead><tbody>${pr.parts.map((x, k) => { const m = a?.marks ? a.marks[k] : null, has = x.v !== null && x.v !== undefined; return `<tr><td><b>${esc(x.name)}</b><small>${esc(s.code)}/${esc(x.p)}, worth ${Math.round(x.max * x.w / c.max * 100)}%</small></td><td>${paper(x, m, pr.g)}</td><td><span class="gp-m"><input type="number" inputmode="numeric" data-mark="${x.key}" min="0" max="${x.max}" value="${has ? Math.round(x.v) : ''}" placeholder="${pr.g ? Math.round(x.use) : ''}" aria-label="Your mark for ${esc(x.name)}, out of ${x.max}"> of ${x.max}</span><small>${status(x)}</small></td><td>${x.a}</td><td>${m ?? '–'}</td></tr>`; }).join('')}</tbody></table>
       <p class="note">${hi === lo ? '' : `${cap(an(g))} in ${s.code} has taken between ${lo} and ${hi} of ${c.max} marks since ${since}. `}These are Cambridge’s <a href="${IMG + c.lib.gt[LATEST]}" target="_blank" rel="noopener">March 2026 boundaries</a>. Yours are set after you sit the exams, so leave yourself some room.</p>`;
   };
   A.gradesTab = arg => {
-    if (arg && A.SUB[arg]) gp.sub = arg;
-    const all = A.S.map(s => A.predict(s.id)); if (!gp.sub) gp.sub = (all.find(p => p.known) || all[0]).sid;
-    return `<div class="gplan"><nav class="tile gp-list" aria-label="Subjects">${all.map(p => { const s = A.SUB[p.sid], on = s.id === gp.sub; return `<button data-gp="${s.id}" class="${on ? 'on' : ''}" aria-pressed="${on}" style="--c:${s.color}"><i class="dot"></i><span>${esc(s.name)}<small>${s.code}</small></span><b>${p.g || '–'}</b></button>`; }).join('')}</nav>
-      <div class="tile" id="gp-main">${planner()}</div></div>`;
+    if (arg && A.SUB[arg]) gp.sub = arg; const all = A.S.map(s => A.predict(s.id)); if (!gp.sub) gp.sub = (all.find(p => p.known) || all[0]).sid; A.hue(gp.sub);
+    return `<div class="gplan"><nav class="gp-list" aria-label="Subjects">${A.S.map((s, i) => `<button data-gp="${s.id}" class="${s.id === gp.sub ? 'on' : ''}" aria-pressed="${s.id === gp.sub}"><span>${esc(s.name)}</span><b>${all[i].g || '–'}</b></button>`).join('')}</nav><div id="gp-main">${planner()}</div></div>`;
   };
   const root = $('#insights-root');
-  const repaint = () => { $('#gp-main').innerHTML = planner(); root.querySelector(`[data-gp="${gp.sub}"] b`).textContent = A.predict(gp.sub).g || '–'; };
+  const letter = () => { root.querySelector(`[data-gp="${gp.sub}"] b`).textContent = A.predict(gp.sub).g || '–'; };
+  const repaint = () => { $('#gp-main').innerHTML = planner(); letter(); };
+  /* while a mark is being slid, everything but the slider itself is brought up to date */
+  const follow = el => {
+    const t = document.createElement('template'); t.innerHTML = planner(); letter();
+    root.querySelector('.gp-top').replaceWith(t.content.querySelector('.gp-top'));
+    const now = root.querySelectorAll('.gp-t tbody tr'); t.content.querySelectorAll('.gp-t tbody tr').forEach((n, k) => {
+      const o = now[k]; [2, 4].forEach(c => { o.cells[c].innerHTML = n.cells[c].innerHTML; });
+      ['.sr-w', '.sr-n'].forEach(q => { const x = o.querySelector(q), y = n.querySelector(q); x.style.cssText = y.style.cssText; x.hidden = y.hidden; });
+      const r = o.querySelector('[data-slide]'), q = n.querySelector('[data-slide]'); r.className = q.className; if (r !== el) r.value = q.value;
+    });
+  };
+  root.addEventListener('input', e => { const k = e.target.dataset?.slide; if (!k) return; A.state.settings.expect = { v: { ...A.setting('expect', {}), [k]: +e.target.value } }; follow(e.target); });
   root.addEventListener('click', e => {
-    const b = e.target.closest('[data-gp]');
-    if (b) { gp.sub = b.dataset.gp; $$('[data-gp]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); repaint(); return; }
-    const c = e.target.closest('[data-clear]'); if (c) { const k = c.dataset.clear; setMark(k, null); repaint(); root.querySelector(`[data-mark="${k}"]`).focus(); }
+    const b = e.target.closest('[data-gp]'); if (b) { gp.sub = b.dataset.gp; root.querySelectorAll('[data-gp]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); A.hue(gp.sub); repaint(); return; }
+    const c = e.target.closest('[data-clear]'); if (c) { const k = c.dataset.clear; setMark(k, null); repaint(); root.querySelector(`[data-mark="${k}"]`)?.focus(); return; }
+    const t = e.target.closest('[data-target]'); if (t) { A.setSetting('targets', { ...A.setting('targets', {}), [gp.sub]: t.dataset.target }); repaint(); root.querySelector(`[data-target="${t.dataset.target}"]`)?.focus(); }
   });
   root.addEventListener('change', e => {
     if (e.target.id === 'gp-target') { A.setSetting('targets', { ...A.setting('targets', {}), [gp.sub]: e.target.value }); repaint(); $('#gp-target').focus(); return; }
-    const k = e.target.dataset.mark; if (!k) return;
-    const t = e.target.value.trim(); setMark(k, t === '' ? null : Math.max(0, Math.min(+e.target.max, Math.round(+t) || 0)));
-    /* repaint once focus has moved on, then put it back where it went */
-    setTimeout(() => { if (!$('#gp-main')) return; const f = document.activeElement?.dataset?.mark; repaint(); if (f) { const x = root.querySelector(`[data-mark="${f}"]`); x.focus(); x.select(); } });
+    const sl = e.target.dataset?.slide; if (sl) { setMark(sl, +e.target.value); repaint(); root.querySelector(`[data-slide="${sl}"]`)?.focus(); return; }
+    const k = e.target.dataset?.mark; if (!k) return;
+    const max = +e.target.max; setMark(k, e.target.value === '' ? null : Math.max(0, Math.min(max, Math.round(+e.target.value) || 0)));
+    /* Tab has not moved yet, so wait for it, then keep it where it lands */
+    setTimeout(() => { if (!$('#gp-main')) return; const f = document.activeElement?.dataset, m = f?.mark, c = f?.clear; repaint(); const el = m ? root.querySelector(`[data-mark="${m}"]`) : c ? root.querySelector(`[data-clear="${c}"]`) : null; if (el) { el.focus(); el.select?.(); } });
   });
 
   /* ---------- every sitting of one paper ---------- */
-  const doc = (t, f) => f ? `<a href="${IMG + f}" target="_blank" rel="noopener">${t}\u00a0↗</a>` : '';
+  const doc = (t, f) => f ? `<a href="${IMG + f}" target="_blank" rel="noopener">${t}</a>` : '';
   A.paperSheet = key => {
     const p = A.PAPER[key], c = C[p.sub], mine = Object.values(st.attempts).filter(a => a.paper === key && a.max > 0);
     A.openModal(A.paperName(p), `<p class="sub">${esc(p.name)}, ${p.dur} minutes, ${p.marks} marks</p>

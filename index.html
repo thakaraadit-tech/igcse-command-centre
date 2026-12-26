@@ -4,18 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IGCSE command centre</title>
-<meta name="claude:search" content="A quiet, Apple-style study app for IGCSE board exams: a countdown to the next paper, a daily checklist, a syllabus tracker with a heatmap, a mistake board, timed past papers, flashcards, a focus timer, stats and a command bar. Light and dark themes.">
+<meta name="claude:search" content="A study app, designed like a watch, for IGCSE board exams: a countdown to the next paper, a daily checklist, a syllabus tracker with a heatmap, a mistake board, timed past papers, flashcards, a focus timer, stats and a command bar. Light and dark themes.">
 <meta name="description" content="A study command centre for Cambridge IGCSE board exams: countdowns, a daily plan that replans itself, syllabus tracker, mistake bank, timed past papers, flashcards, focus timer, Spanish speaking practice, heatmap and stats.">
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f0f3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a2a20" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&family=Jost:ital,wght@0,300..600;1,400&display=swap">
 <link rel="preload" href="chapter-lock-plan.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<script>try{const t=JSON.parse(localStorage.getItem('igcse-cc:settings')||'{}').theme?.v;if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="look-home.css">
+<link rel="stylesheet" href="look-plan.css">
+<link rel="stylesheet" href="look-syllabus.css">
+<link rel="stylesheet" href="look-practise.css">
+<link rel="stylesheet" href="look-focus.css">
+<link rel="stylesheet" href="look-stats.css">
+<link rel="stylesheet" href="look-moods.css">
+<script>try{const s=JSON.parse(localStorage.getItem('igcse-cc:settings')||'{}'),t=s.theme?.v,m=s.mood?.v;if(m&&m!=='dial')document.documentElement.dataset.mood=m;if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -24,6 +32,7 @@
   <button class="pill" id="pill" hidden></button>
   <button class="cmdbtn" id="cmdbtn" aria-label="Open the command bar"><span class="cmd-ico"></span><span class="cmd-t">Search</span><kbd>Ctrl K</kbd></button>
   <a class="iconbtn gear" href="#settings" data-v="settings" aria-label="Settings" data-tip="Settings"></a>
+  <button id="moodbtn" type="button" data-moodbtn aria-haspopup="dialog">Mood?</button>
   <div class="pmenu" id="pmenu" hidden></div>
 </div></header>
 
@@ -73,9 +82,14 @@
 <script src="core.js"></script>
 <script src="icons.js"></script>
 <script src="lock.js"></script>
+<script src="dial.js"></script>
 <script src="home.js"></script>
-<script src="study.js"></script>
-<script src="practice.js"></script>
+<script src="plan.js"></script>
+<script src="syllabus.js"></script>
+<script src="mistakes.js"></script>
+<script src="papers.js"></script>
+<script src="cards.js"></script>
+<script src="focus.js"></script>
 <script src="speak.js"></script>
 <script src="grades.js"></script>
 <script src="bank.js"></script>
@@ -84,6 +98,7 @@
 <script src="topic.js"></script>
 <script src="insights.js"></script>
 <script src="motion.js"></script>
+<script src="moods.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

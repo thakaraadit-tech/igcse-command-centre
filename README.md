@@ -6,13 +6,13 @@ A study command centre for the Cambridge IGCSE March 2027 series: ICT 0417, Inte
 
 ## What it does
 
-- **Home:** countdown to the next paper, today's study plan, readiness per subject, streak and every paper date. On a laptop, today sits beside the countdown.
+- **Home:** today on a watch face, with every block at its real time. Drag the hand to look through the day. Below it are the full list to tick off, the next exams, readiness per subject and the run-up to the last paper. The date window opens a full-screen countdown to the next paper.
 - **Plan:** a day-by-day plan to the last paper that replans itself from your ratings, ticks and days off. Each topic is due by the next paper that tests it. Every paper gets two timed sittings (8 to 14 days before, then 2 to 6), open mistakes come back every few days, and there is an exam-eve block the day before.
-- **Syllabus tracker:** all 367 topics, rated red, amber or green, with your own notes links.
+- **Syllabus:** the 89 chapters as a periodic table, coloured by subject or by how well you know them. All 367 topics sit below it, rated red, amber or green.
 - **Mistake bank:** log every lost mark with the fix and the cause, then redo them until they stick.
 - **Paper room:** timed past papers with real durations, score log and rough grade estimates.
 - **Flashcards:** 249 built-in cards (formulas, definitions, chemical tests, Midsummer quotes, Spanish vocab) plus your own, with spaced repetition.
-- **Focus:** Pomodoro timer that logs hours per subject.
+- **Focus:** a timer for the chapter block you're on, with its four steps, full screen and the hours you've logged. Plain sessions and breaks too.
 - **Spanish speaking:** conversation questions and role plays, read aloud, timed, recorded and checked for tenses, connectives and opinions.
 - **Insights:** a heatmap of every topic, marks lost by topic and cause, study hours, score trends and estimated grades.
 - **Grade planner:** your marks added up with Cambridge’s own grade boundaries (March 2023 to 2026), and what each paper needs for the grade you want.
@@ -33,6 +33,12 @@ Everything is saved in your browser's local storage on that device. Nothing is s
 It's plain HTML, CSS and JavaScript with no build step. Open `index.html`, or serve the folder with any static server. GitHub Pages publishes it from the `main` branch.
 
 Predicted grades use Cambridge's published boundaries from past sittings. Boundaries for your own sitting are set after the exam.
+
+## The look
+
+The site is drawn like a watch: green lacquer in the dark theme, brushed silver in the light one, engraved scales, and one orange hand that only ever means now or press this. Each subject has its own colour. `look.css` holds the colours, type and shared parts, the `look-*.css` files hold one group of pages each, and `dial.js` draws the dials. `styles.css` is the base layer underneath.
+
+The watch is one of ten moods, picked from the button in the top corner. The other nine each have their own Home, in `mood-*.js`, and `look-moods.css` gives every other page matching colours and lettering. `moods.js` holds the list, the picker and the live data they share. All ten show the same plan, so switching never changes any saved work.
 
 ## The lock plan
 

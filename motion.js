@@ -60,8 +60,10 @@
     else { const up = el.closest('.days'); go(el, [{ transform: up ? 'scaleY(0)' : 'scaleX(0)', transformOrigin: up ? 'bottom' : 'left' }, { transform: 'none', transformOrigin: up ? 'bottom' : 'left' }], 800); }
   };
   const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); draw(e.target); }));
+  /* needles sweep up from zero to your score, once, when you arrive */
+  const sweep = () => $$('.view.on [data-sw]').forEach((el, i) => { const [a, b] = el.dataset.sw.split(' '); go(el, [{ transform: `rotate(${a}deg)` }, { transform: `rotate(${b}deg)` }], 1100, { delay: i * 45, fill: 'backwards' }); });
   const watch = () => {
-    io.disconnect(); if (calm.matches) return;
+    io.disconnect(); if (calm.matches) return; sweep();
     $$('.view.on :is(' + CHARTS + ')').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width && !r.height) return; if (r.top > innerHeight) io.observe(el); else if (el.matches('polyline')) draw(el); });
   };
   const route = A.route;

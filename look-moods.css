@@ -1,0 +1,43 @@
+/* Moods. Each one is a ground, an ink and one hot colour, in light and dark; everything else on the other pages is mixed from those three.
+   Focused has no block here: it is the watch, in look.css. The Homes carry their own styles inside mood-*.js. */
+html[data-mood]{
+ --bg:var(--b);--bg-hi:light-dark(color-mix(in oklab,var(--b),#fff 42%),color-mix(in oklab,var(--b),var(--i) 6%));--bg-lo:light-dark(color-mix(in oklab,var(--b),var(--i) 5%),color-mix(in oklab,var(--b),#000 20%));
+ --card:light-dark(color-mix(in oklab,var(--b),#fff 74%),color-mix(in oklab,var(--b),var(--i) 7%));--card2:light-dark(color-mix(in oklab,var(--b),var(--i) 6%),color-mix(in oklab,var(--b),var(--i) 12%));--well:light-dark(color-mix(in oklab,var(--b),var(--i) 5%),color-mix(in oklab,var(--b),#000 24%));
+ --ink:var(--i);--mute:color-mix(in oklab,var(--i),var(--b) 24%);--faint:color-mix(in oklab,var(--i),var(--b) 32%);
+ --line:color-mix(in srgb,var(--i) 15%,transparent);--edge:color-mix(in srgb,var(--i) 30%,transparent);--track:color-mix(in srgb,var(--i) 13%,transparent);--seg:color-mix(in srgb,var(--i) 8%,transparent);
+ --hot:var(--h);--link:var(--hot-t);--shadow-lg:0 24px 70px color-mix(in srgb,#000 26%,transparent),0 0 0 1px var(--line)}
+html[data-mood] body{font-size-adjust:.49}
+html[data-mood] :is(h1,h2){font-family:var(--fh,var(--f));font-weight:var(--wh,500);letter-spacing:var(--th,-.03em)}
+html[data-mood=horizon]{--hu:245;--b:light-dark(#e6eff8,#0f2c4b);--i:light-dark(#12304f,#f3f8ff);--h:light-dark(#ffb84d,#ffc46b);--hot-ink:#2a1700;--hot-t:light-dark(#1b568f,#ffd79a);--f:'Albert Sans','Segoe UI',sans-serif;--wh:400}
+html[data-mood=elements]{--hu:160;--b:light-dark(#f2f6f3,#141a18);--i:light-dark(#15201c,#eef3f0);--h:light-dark(#ffd53d,#ffdc55);--hot-ink:#201a00;--hot-t:light-dark(#0b6447,#a7e6c9);--f:Archivo,'Segoe UI',sans-serif;--wh:600;--th:-.035em}
+html[data-mood=poster]{--hu:30;--b:light-dark(#ffe6de,#1b0b06);--i:light-dark(#1b0b06,#ffefe9);--h:#ff5033;--hot-ink:#1b0b06;--hot-t:light-dark(#ab230b,#ff9c88);--f:'Schibsted Grotesk','Segoe UI',sans-serif;--wh:800;--th:-.055em}
+html[data-mood=player]{--hu:10;--b:light-dark(#f8edef,#1a0b10);--i:light-dark(#2b1018,#fff3f5);--h:light-dark(#ff8f6b,#ff9d7d);--hot-ink:#2b1018;--hot-t:light-dark(#9c3315,#ffbba4);--f:'Wix Madefor Display','Segoe UI',sans-serif;--wh:600;--th:-.03em}
+html[data-mood=scoreboard]{--hu:262;--b:light-dark(#edf0f8,#060b19);--i:light-dark(#0b1430,#f2f5ff);--h:#ffc21a;--hot-ink:#1c1400;--hot-t:light-dark(#6d4c00,#ffd65e);--f:Barlow,'Segoe UI',sans-serif;--fh:'Barlow Condensed',Barlow,sans-serif;--wh:700;--th:-.01em}
+html[data-mood=exam]{--hu:270;--b:light-dark(#fffefa,#1a1b1f);--i:light-dark(#17171a,#f4f2ea);--h:#ffe45c;--hot-ink:#17171a;--hot-t:light-dark(#1b3fc4,#b3c3ff);--f:'STIX Two Text',Georgia,serif;--wh:600;--th:-.02em}
+html[data-mood=ascent]{--hu:230;--b:light-dark(#e9e6d6,#17232d);--i:light-dark(#1d2b36,#f0ecdd);--h:light-dark(#d8281f,#ec5145);--hot-ink:#fff;--hot-t:light-dark(#a51a12,#ffa198);--f:'Hanken Grotesk','Segoe UI',sans-serif;--fh:Newsreader,Georgia,serif;--wh:500;--th:-.03em}
+html[data-mood=ascent]{--hot-ink:light-dark(#fff,#1a0503)}
+html[data-mood=tickets]{--hu:285;--b:light-dark(#d9d6fb,#1c1545);--i:light-dark(#1c1545,#f0eeff);--h:#ffd84a;--hot-ink:#1c1545;--hot-t:light-dark(#4a27b4,#ffe487);--f:'Bricolage Grotesque','Segoe UI',sans-serif;--wh:700;--th:-.045em}
+html[data-mood=desk]{--hu:265;--b:light-dark(#fff,#0f1116);--i:light-dark(#0d0f14,#f2f4f8);--h:light-dark(#1a3cf0,#7f98ff);--hot-ink:light-dark(#fff,#080d24);--hot-t:light-dark(#1a3cf0,#a9b9ff);--f:'Inter Tight','Segoe UI',sans-serif;--wh:600;--th:-.035em}
+
+/* the button in the corner */
+#moodbtn{flex:none;margin-left:8px;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 15px;border:1px solid var(--edge);border-radius:99px;background:none;color:var(--ink);font-size:17px;font-weight:500;white-space:nowrap;transition:background-color .15s}
+#moodbtn:hover{background:var(--seg)}
+#moodpick{position:fixed;z-index:2000;top:70px;right:max(24px,calc((100vw - 1460px)/2 + 64px));width:min(940px,calc(100vw - 48px));max-height:calc(100vh - 94px);overflow:auto;padding:22px 24px 24px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:var(--shadow-lg)}
+#moodpick[hidden]{display:none}
+.mp-h{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:18px}.mp-h h2{font-size:27px;margin:0}
+.mp-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px}
+.mp-g button{display:block;min-height:0;padding:0;border:0;background:none;color:inherit;text-align:left;font-size:17px;line-height:1.25;border-radius:12px;white-space:normal}
+.mp-g img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px var(--line);margin-bottom:8px;transition:box-shadow .15s}
+.mp-g button:hover img{box-shadow:0 0 0 2px var(--edge)}.mp-g .on img{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--hot)}
+.mp-g b{display:block;font-weight:600}.mp-g span{color:var(--mute);font-size:15.5px}
+@media (prefers-reduced-motion:no-preference){#moodpick:not([hidden]){animation:mp .18s ease-out}}@keyframes mp{from{opacity:0;transform:translateY(-6px)}}
+
+/* a mood's Home fills the first window and brings its own bar; the site's bar comes in once you scroll past it */
+html[data-moodhome] #hw{display:none}html[data-moodhome] #home-root{padding-top:0;margin-top:0}
+html[data-moodhome] header.top{position:fixed;inset:0 0 auto;transition:opacity .15s}html[data-moodhome]:not([data-past]) header.top{opacity:0;visibility:hidden}
+#mood{display:block;position:relative;isolation:isolate;z-index:0;min-height:100svh;margin-bottom:72px}
+.hclk{display:none}html[data-moodhome] .hclk{display:flex;align-items:center;gap:18px;margin:32px 0 0}.hclk .win{position:static}.hclk p{margin:0}.hclk p b{display:block;font-weight:500}.hclk p span{color:var(--mute)}
+html[data-moodhome] #v-home{margin-top:0!important}
+/* the watch's Home shares its bar with the dial, so the bar closes up to make room for the mood */
+@media (min-width:1200px) and (max-width:1699px){html:not([data-moodhome]) body:has(#v-home.on) .gnav :is(a,button){padding-inline:7px;font-size:17px}html:not([data-moodhome]) body:has(#v-home.on) :is(.cmdbtn,.gear){padding-inline:6px;margin:0;width:auto}html:not([data-moodhome]) body:has(#v-home.on) #moodbtn{padding-inline:13px;font-size:16px}}
+@media (min-width:1200px) and (max-width:1499px){html:not([data-moodhome]) body:has(#v-home.on) .bt{display:none}}

@@ -144,7 +144,7 @@
   $('#modal').addEventListener('close', () => { try { speechSynthesis.cancel(); } catch {} });
 
   /* ---------- theme ---------- */
-  const setTheme = v => { A.setSetting('theme', v); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; if (A.view === 'settings') A.render.settings(); };
+  const setTheme = A.setTheme = v => { A.setSetting('theme', v); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; if (A.view === 'settings') A.render.settings(); };
 
   /* ---------- backup ---------- */
   const exportData = () => {
@@ -176,42 +176,37 @@
     const links = A.setting('links', {}), last = A.setting('lastBackup', 0);
     const used = A.COLS.reduce((a, c) => a + (localStorage.getItem('igcse-cc:' + c) || '').length, 0);
     const sel = (id, cur, opts) => `<select id="${id}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    const th = A.setting('theme', 'auto'), D = A.dial, row = (id, name, ctl) => `<div class="se-r"><label for="${id}">${name}</label>${ctl}</div>`;
+    const face = s => `<span class="se-f" style="color-scheme:${s}"><i class="wface"></i><i class="wrim"></i><svg viewBox="-100 -100 200 200" aria-hidden="true">${D.ticks(60, 5, { r: 88, len: [5, 13], w: [1, 3.4] })}${D.hand(0, 0, 50, 215, { w: 5.4, tail: 15, tip: 1 })}${D.hand(0, 0, 80, -30, { w: 4.4, tail: 18 })}${D.cap(0, 0, 7)}</svg></span>`;
     $('#settings-root').innerHTML = `<h1>Settings</h1>
       <p class="sub">Everything you enter is saved in this browser on this device only. Nothing is sent anywhere. Download a backup now and then, and use it to move your progress to another device.</p>
-      <div class="grid2">
-        <div class="card"><h2>Backup</h2>
-          <p class="sub">${last ? 'Last backup ' + esc(new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '.' : 'No backup yet.'} ${Math.round(used / 1024)} KB saved in this browser.</p>
-          <div class="row"><button class="primary" id="se-export">Download backup</button><button id="se-restore">Restore from a backup</button><input type="file" id="se-import" accept="application/json,.json" hidden></div>
-          <h2 style="margin-top:40px">Look and sound</h2>
-          <div class="two"><div><label for="se-theme">Theme</label>${sel('se-theme', A.setting('theme', 'auto'), [['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']])}</div>
-          <div><label for="se-voice">Spoken alerts when a timer ends</label>${sel('se-voice', A.setting('voice', 1), [[1, 'On'], [0, 'Off']])}</div></div>
-          <div class="two"><div><label for="se-read">Read Spanish questions aloud when I start</label>${sel('se-read', A.setting('autoRead', 1), [[1, 'On'], [0, 'Off']])}</div><div></div></div>
-        </div>
-        <div class="card"><h2>Study rhythm</h2>
-          <div class="two"><div><label for="se-wd">Study blocks on school days</label>${sel('se-wd', A.setting('slotsWeekday', 3), [1, 2, 3, 4, 5, 6].map(n => [n, n + ' blocks']))}</div>
-          <div><label for="se-we">Study blocks on weekends and holidays</label>${sel('se-we', A.setting('slotsWeekend', 5), [2, 3, 4, 5, 6, 7, 8].map(n => [n, n + ' blocks']))}</div></div>
-          <div class="two"><div><label for="se-f">Focus length</label>${sel('se-f', A.setting('fLen', 25), [20, 25, 30, 40, 45, 50, 60].map(n => [n, n + ' min']))}</div>
-          <div><label for="se-s">Short break</label>${sel('se-s', A.setting('sLen', 5), [3, 5, 10].map(n => [n, n + ' min']))}</div></div>
-          <div class="two"><div><label for="se-l">Long break</label>${sel('se-l', A.setting('lLen', 15), [10, 15, 20, 30].map(n => [n, n + ' min']))}</div>
-          <div><label for="se-new">New flashcards per day</label>${sel('se-new', A.setting('newPerDay', 20), [5, 10, 15, 20, 30, 50].map(n => [n, n + ' cards']))}</div></div>
-          <p class="note">Changing study blocks replans every day from tomorrow. Use “Rebuild today’s plan” on the plan page to redo today too.</p>
-        </div>
-      </div>
-      <div class="card" style="margin-top:16px"><h2>Your links</h2>
+      <section class="se"><h2>Dial</h2><div class="se-ds" id="se-theme" role="radiogroup" aria-label="Theme">${[['dark', 'Green lacquer', 'Dark'], ['light', 'Silver', 'Light'], ['auto', 'Match my device', 'Light or dark, as your laptop is']].map(([v, n, x]) => `<label class="se-d"><input type="radio" name="se-theme" value="${v}" ${th === v ? 'checked' : ''}><span class="se-w ${v}">${v === 'auto' ? face('dark') + face('light') : face(v)}</span><b>${n}</b><span>${x}</span></label>`).join('')}</div></section>
+      <section class="se"><h2>Study rhythm</h2><div>
+        ${row('se-wd', 'Study blocks on school days', sel('se-wd', A.setting('slotsWeekday', 3), [1, 2, 3, 4, 5, 6].map(n => [n, n + ' blocks'])))}
+        ${row('se-we', 'Study blocks on weekends and holidays', sel('se-we', A.setting('slotsWeekend', 5), [2, 3, 4, 5, 6, 7, 8].map(n => [n, n + ' blocks'])))}
+        <p class="note">Changing study blocks replans every day from tomorrow. Use “Rebuild today’s plan” on the plan page to redo today too.</p>
+        ${row('se-f', 'Focus length', sel('se-f', A.setting('fLen', 25), [20, 25, 30, 40, 45, 50, 60].map(n => [n, n + ' min'])))}
+        ${row('se-s', 'Short break', sel('se-s', A.setting('sLen', 5), [3, 5, 10].map(n => [n, n + ' min'])))}
+        ${row('se-l', 'Long break', sel('se-l', A.setting('lLen', 15), [10, 15, 20, 30].map(n => [n, n + ' min'])))}
+        ${row('se-new', 'New flashcards per day', sel('se-new', A.setting('newPerDay', 20), [5, 10, 15, 20, 30, 50].map(n => [n, n + ' cards'])))}</div></section>
+      <section class="se"><h2>Sound</h2><div>
+        ${row('se-voice', 'Spoken alerts when a timer ends', sel('se-voice', A.setting('voice', 1), [[1, 'On'], [0, 'Off']]))}
+        ${row('se-read', 'Read Spanish questions aloud when I start', sel('se-read', A.setting('autoRead', 1), [[1, 'On'], [0, 'Off']]))}</div></section>
+      <section class="se"><h2>Your links</h2><div>
         <p class="sub">Add your own notes, past paper folders or revision sites. They appear on each subject’s syllabus page and in the paper room. They stay in this browser and are never part of the public site.</p>
-        <label for="se-pp">Past papers folder (any subject)</label><div class="row" style="margin-top:0"><input id="se-pp" type="url" placeholder="https://…" value="${esc(A.setting('ppFolder', ''))}"><button id="se-pp-save">Save</button></div>
-        <div class="two" style="margin-top:10px"><div><label for="se-ls">Subject</label><select id="se-ls">${A.subjOptions('imath')}</select></div><div><label for="se-lt">Name</label><input id="se-lt" placeholder="e.g. My vectors notes"></div></div>
-        <label for="se-lu">Address</label><div class="row" style="margin-top:0"><input id="se-lu" type="url" placeholder="https://…"><button id="se-ladd">Add link</button></div>
-        <div id="se-links" style="margin-top:12px">${A.S.filter(s => (links[s.id] || []).length).map(s => (links[s.id]).map((l, i) => `<div class="stat" style="display:flex;gap:10px;align-items:center">${A.chip(s.id)}<a class="lnk" href="${esc(A.safeUrl(l.u))}" target="_blank" rel="noopener" style="flex:1">${esc(l.t)}</a><button class="small ghost" data-dl="${s.id}:${i}">Remove</button></div>`).join('')).join('') || '<p class="sub">No links yet.</p>'}</div>
-      </div>
-      <div class="card danger" style="margin-top:16px"><h2>Start over</h2><p class="sub">Deletes every rating, mistake, paper score, card review and session on this device. Download a backup first if you might want it back.</p><button class="red" id="se-reset">Delete all my progress</button></div>
-      <p class="note" style="margin-top:20px">Topics follow the current Cambridge IGCSE syllabuses for the March 2027 series. Check details against your syllabus and your school.</p>`;
+        <label for="se-pp">Past papers folder (any subject)</label><div class="se-in"><input id="se-pp" type="url" placeholder="https://…" value="${esc(A.setting('ppFolder', ''))}"><button id="se-pp-save">Save</button></div>
+        <div class="se-add"><div><label for="se-ls">Subject</label><select id="se-ls">${A.subjOptions('imath')}</select></div><div><label for="se-lt">Name</label><input id="se-lt" placeholder="e.g. My vectors notes"></div><div><label for="se-lu">Address</label><input id="se-lu" type="url" placeholder="https://…"></div><button id="se-ladd">Add link</button></div>
+        <div id="se-links">${A.S.filter(s => (links[s.id] || []).length).map(s => (links[s.id]).map((l, i) => `<div class="se-r">${A.chip(s.id)}<a class="lnk" href="${esc(A.safeUrl(l.u))}" target="_blank" rel="noopener">${esc(l.t)}</a><button class="small ghost" data-dl="${s.id}:${i}">Remove</button></div>`).join('')).join('') || '<p class="sub">No links yet.</p>'}</div></div></section>
+      <section class="se"><h2>Backup</h2><div class="se-b"><p>${last ? 'Last backup ' + esc(new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '.' : 'No backup yet.'} ${Math.round(used / 1024)} KB saved in this browser.</p>
+        <div class="row"><button class="primary" id="se-export">Download backup</button><button id="se-restore">Restore from a backup</button><input type="file" id="se-import" accept="application/json,.json" hidden></div></div></section>
+      <section class="se"><h2>Start over</h2><div class="se-b"><p>Deletes every rating, mistake, paper score, card review and session on this device. Download a backup first if you might want it back.</p><div class="row"><button class="red" id="se-reset">Delete all my progress</button></div></div></section>
+      <p class="note se-end">Topics follow the current Cambridge IGCSE syllabuses for the March 2027 series. Check details against your syllabus and your school.</p>`;
   };
   const sr = $('#settings-root');
   sr.addEventListener('change', e => {
     const id = e.target.id, v = e.target.value;
     const map = { 'se-voice': 'voice', 'se-read': 'autoRead', 'se-wd': 'slotsWeekday', 'se-we': 'slotsWeekend', 'se-f': 'fLen', 'se-s': 'sLen', 'se-l': 'lLen', 'se-new': 'newPerDay' };
-    if (id === 'se-theme') setTheme(v);
+    if (e.target.name === 'se-theme') { setTheme(v); $(`[name=se-theme][value=${v}]`)?.focus(); }
     else if (map[id]) { A.setSetting(map[id], /^\d+$/.test(v) ? +v : v); A.toast('Saved'); }
     if (id === 'se-import' && e.target.files[0]) { importData(e.target.files[0]); e.target.value = ''; }
   });
@@ -240,15 +235,17 @@
   const tick = () => {
     const t = A.timer.get();
     if (t) {
-      const r = A.timer.remaining(t), txt = (r < 0 ? '+' : '') + A.mmss(Math.abs(r));
+      const r = A.timer.remaining(t), sh = A.timer.shown(t), txt = (sh < 0 ? '+' : '') + A.mmss(Math.abs(sh));
       pill.hidden = false; pill.textContent = `${t.pausedAt ? 'Paused: ' : ''}${t.mode && t.mode !== 'focus' ? 'Break' : A.SUB[t.sub]?.name || 'Writing'} ${txt}`; pill.classList.toggle('over', r < 0);
       document.title = `${txt} left, ${t.label}`;
-      if (r <= 0 && !t.alerted && !t.pausedAt) { t.alerted = true; A.timer.set(t); A.timerDone(t); }
+      if (r > 0) A.timerStep(t);
+      if (r <= 0 && !t.alerted && !t.pausedAt) { t.alerted = true; A.timer.set(t); A.timerDone(t); if (!A.timer.get()) return tick(); }
     } else { pill.hidden = true; document.title = baseTitle; }
     A.tickFocus?.(); A.tickPapers?.(); 
     if (A.view === 'home') A.tickHome?.();
     const d = A.today(); if (d !== lastDay) { lastDay = d; A.dirty(); A.route(); }
   };
+  A.tickNow = tick;
   if (A.timer.get()?.type === 'write') A.timer.stop(); /* the writing room is gone, so its clock is too */
   pill.onclick = () => { const t = A.timer.get(); if (t) A.go(t.type === 'paper' ? 'papers' : 'focus'); };
   setInterval(tick, 1000);

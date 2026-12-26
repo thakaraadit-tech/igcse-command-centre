@@ -1,0 +1,158 @@
+/* The look: a watch. One lacquered plane, engraved scales, light figures, and one warm hand that only ever means "now".
+   Dark is the lacquer dial, light is the silver one. --hu is the dial colour: green for the site, the subject's own on its pages.
+   styles.css sits in a layer underneath, so any rule here or in look-*.css wins. :where() keeps these easy to override. */
+@property --hu{syntax:'<number>';inherits:true;initial-value:165}
+:root{
+ --hu:165;
+ /* the plane, from its lit corner to its far one */
+ --bg-hi:light-dark(oklch(.988 .003 var(--hu)),oklch(.33 .057 var(--hu)));
+ --bg:light-dark(oklch(.957 .007 var(--hu)),oklch(.262 .042 var(--hu)));
+ --bg-lo:light-dark(oklch(.918 .012 var(--hu)),oklch(.216 .033 var(--hu)));
+ /* raised, and raised again */
+ --card:light-dark(oklch(.994 .002 var(--hu)),oklch(.308 .049 var(--hu)));
+ --card2:light-dark(oklch(.932 .01 var(--hu)),oklch(.352 .053 var(--hu)));
+ --well:light-dark(oklch(.93 .009 var(--hu)),oklch(.224 .035 var(--hu)));
+ --ink:light-dark(oklch(.262 .046 var(--hu)),#f4f3ea);
+ --mute:light-dark(oklch(.462 .032 var(--hu)),oklch(.812 .022 var(--hu)));
+ --faint:light-dark(oklch(.525 .03 var(--hu)),oklch(.715 .028 var(--hu)));
+ --line:light-dark(oklch(.262 .046 var(--hu)/.13),rgb(244 243 234/.14));
+ --edge:light-dark(oklch(.262 .046 var(--hu)/.26),rgb(244 243 234/.28));
+ --track:light-dark(oklch(.262 .046 var(--hu)/.12),rgb(244 243 234/.15));
+ --hair:var(--line);
+ --seg:light-dark(oklch(.262 .046 var(--hu)/.07),rgb(244 243 234/.08));
+ /* the hand: now, and the one thing to press */
+ --hot:light-dark(#ff9640,#ff9d4d);--hot-ink:#231304;--hot-t:light-dark(#a24100,#ffb070);
+ --blue:var(--hot);--accent:var(--hot);--accent-ink:var(--hot-ink);
+ --link:light-dark(oklch(.43 .085 var(--hu)),oklch(.88 .075 var(--hu)));
+ /* ratings */
+ --r:light-dark(#cf3a2a,#ff7a6b);--a:light-dark(#c98a00,#f3c94f);--g:light-dark(#1f8f5c,#6fd9a1);
+ /* lacquer: the one deep panel, the same in both themes */
+ --steel:linear-gradient(100deg,#8fa098,#eef3ef 30%,#8c9c94 55%,#dfe6e1 78%,#7d8d85);
+ --shadow-lg:0 24px 70px light-dark(oklch(.262 .046 var(--hu)/.2),rgb(0 8 5/.6)),0 0 0 1px light-dark(oklch(.262 .046 var(--hu)/.08),rgb(244 243 234/.1));
+ --f:'Jost','Century Gothic','Segoe UI',system-ui,sans-serif;
+ --fs-s:17px;--fs-xs:15px;--rad:16px;
+ --t-xl:-.036em;--t-l:-.032em;--t-m:-.018em;--t-s:-.008em;--t-xs:0em;
+ /* one colour a subject: its dial */
+ --s-ict:light-dark(oklch(.53 .105 215),oklch(.83 .115 215));--s-imath:light-dark(oklch(.53 .15 262),oklch(.81 .105 262));--s-phys:light-dark(oklch(.62 .125 78),oklch(.85 .13 82));--s-chem:light-dark(oklch(.53 .115 158),oklch(.83 .13 158));--s-fle:light-dark(oklch(.6 .14 50),oklch(.82 .12 52));--s-lit:light-dark(oklch(.53 .155 352),oklch(.81 .115 352));--s-spa:light-dark(oklch(.55 .17 24),oklch(.79 .125 24));--s-amath:light-dark(oklch(.53 .155 305),oklch(.81 .115 305))}
+.su-ict{--hu:215}.su-imath{--hu:262}.su-phys{--hu:80}.su-chem{--hu:158}.su-fle{--hu:50}.su-lit{--hu:352}.su-spa{--hu:24}.su-amath{--hu:305}.su-ball{--hu:62}
+
+:root,[class*="su-"]{--lac:radial-gradient(130% 170% at 80% -30%,oklch(.52 .094 var(--hu)),oklch(.392 .072 var(--hu)) 44%,oklch(.302 .054 var(--hu)))}
+
+/* ---------- the plane and the type ---------- */
+body{background:var(--bg);color:var(--ink);font:400 18px/1.45 var(--f);letter-spacing:var(--t-s);font-feature-settings:normal;font-kerning:normal;padding-bottom:88px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(130vmax 95vmax at 74% -12%,var(--bg-hi),var(--bg) 54%,var(--bg-lo))}
+::selection{background:color-mix(in srgb,var(--hot) 38%,transparent)}
+:where(.wrap),header.top .wrap{max-width:1460px;padding:0 64px}
+:where(h1){font-size:72px;line-height:1;font-weight:400;letter-spacing:-.036em}
+:where(h2){font-size:32px;line-height:1.12;font-weight:400;letter-spacing:-.024em}
+:where(h3){font-size:21px;line-height:1.25;font-weight:500;letter-spacing:-.012em}
+:where(.phead,.view>.wrap) h1{font-size:72px;line-height:1;font-weight:400;letter-spacing:-.036em;margin-top:0}
+:where(.phead){margin:44px 0 36px}.view>.wrap>h1:first-child{margin-top:44px}
+:is(.phead,.view>.wrap) h1+.sub,.phead .sub,.sub.intro{font-size:20px;line-height:1.4;letter-spacing:-.008em;color:var(--mute);margin-top:14px;max-width:60ch}
+:where(b,strong){font-weight:500}
+:where(.sub,.note){color:var(--mute);font-size:17px;letter-spacing:0}
+
+/* ---------- top bar ---------- */
+header.top{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+header.top::before{content:"";position:absolute;inset:0;background:color-mix(in oklab,var(--bg) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);pointer-events:none}
+@supports (animation-timeline:scroll()){header.top::before{opacity:0;animation:hdr linear both;animation-timeline:scroll();animation-range:0 90px}}
+@keyframes hdr{to{opacity:1}}
+header.top .wrap{position:relative;height:76px;gap:6px}
+.brand{font-size:19px;font-weight:500;letter-spacing:-.012em;gap:0}.brand .mark{display:none}.brand:has(~.pill:not([hidden])) .bt{display:inline}
+.gnav{overflow:visible}.gnav #tabs{justify-content:flex-end;gap:0}
+.gnav :is(a,button){min-height:40px;padding:4px 14px;border-radius:99px;font-size:18px;font-weight:400;letter-spacing:-.004em;color:var(--mute);background:none}
+.gnav :is(a,button):is(:hover,[aria-expanded=true]){color:var(--ink);background:none}
+.gnav :is(a,button).on{color:var(--ink);font-weight:500}
+.cmdbtn{background:none;border-radius:99px;min-height:40px;padding:4px 12px;color:var(--mute);font-size:18px;font-weight:400;letter-spacing:-.004em}.cmdbtn:hover{background:none;color:var(--ink)}
+.cmdbtn .cmd-t{margin-right:0}.cmdbtn kbd{display:none}
+.gear{width:40px;height:40px;margin:0 -10px 0 -4px;color:var(--mute)}.gear:hover{background:none;color:var(--ink)}.gear.on{color:var(--ink);background:none}
+.pill{background:var(--hot);color:var(--hot-ink);font-size:17px;font-weight:500;min-height:34px;padding:3px 16px;margin-left:22px}.pill:hover{background:color-mix(in oklab,var(--hot) 88%,#fff)}.pill.over{background:var(--r);color:light-dark(#fff,#2a0b07)}
+.pmenu{width:470px;grid-template-columns:1fr;padding:10px;border-radius:18px;background:var(--card);box-shadow:var(--shadow-lg);gap:0}
+.pmenu a{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:11px 14px;border-radius:10px}.pmenu a:is(:hover,:focus-visible,.on){background:var(--card2)}
+.pmenu b{font-size:19px;font-weight:500;letter-spacing:-.012em}.pmenu span{font-size:17px;line-height:1.35;color:var(--mute);text-align:right}
+
+.seg button.on,.seg button.on:hover{background:light-dark(#fff,oklch(.46 .062 var(--hu)));color:var(--ink);opacity:1}
+
+/* ---------- panels ---------- */
+:where(.tile,.card):where(:not(.tint)){background:var(--card);border-radius:var(--rad);box-shadow:none}
+.pale:not(.tint){background:var(--card)}
+.view .tint,.tint{background:var(--lac);color:#f4f3ea;border-radius:var(--rad);box-shadow:none}
+.tint ::selection{color:#231304;background:var(--hot)}
+.chip::before{border-radius:2px}
+
+/* ---------- dialogs, command bar, small floating things ---------- */
+dialog{background:var(--card);color:var(--ink);border-radius:20px;box-shadow:var(--shadow-lg);border:0}
+dialog::backdrop{background:light-dark(oklch(.3 .04 var(--hu)/.32),rgb(0 10 6/.62));backdrop-filter:none}
+#modal .mh h3{font-size:28px;font-weight:400;letter-spacing:-.022em;line-height:1.15}
+.cmd-top input{font-size:24px;letter-spacing:-.016em;background:none}
+.cmd-it .t{font-size:19px}.cmd-it.on{background:var(--card2);color:var(--ink)}.cmd-it.on .ci,.cmd-it.on .d{color:var(--mute)}
+.toast{background:light-dark(oklch(.3 .05 var(--hu)),#f4f3ea);color:light-dark(#f4f3ea,oklch(.262 .042 var(--hu)));border-radius:99px;font-size:17px;font-weight:500;padding:12px 24px;border:0}
+.tip{background:light-dark(oklch(.3 .05 var(--hu)),#f4f3ea);color:light-dark(#f4f3ea,oklch(.262 .042 var(--hu)));border-radius:8px;border:0}.tip *{color:inherit}
+
+/* ---------- parts any page can use ---------- */
+/* an engraved ruler: every minute, then a longer mark every five. Set --n to the number of steps. */
+.rule{--n:60;height:14px;color:var(--edge);background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px calc((100% - 1px)/var(--n))) 0 100%/100% 6px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1.5px,transparent 1.5px calc((100% - 1.5px)/var(--n)*5)) 0 100%/100% 14px no-repeat}
+/* the date window: a figure in a steel frame */
+.win{display:inline-grid;place-items:center;padding:0 12px;min-width:64px;height:60px;border-radius:5px;background:linear-gradient(#fdfdf9,#e7e9e2);color:#10231b;font-size:38px;font-weight:400;letter-spacing:-.04em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #7d8d85,0 0 0 3px #eef3ef,0 0 0 4px #5d6e66,inset 0 5px 8px -4px rgb(0 0 0/.35)}
+/* one element of the periodic table: give it .su-<subject>, a <b> symbol, an <i> number and a <span> name */
+.el{position:relative;display:grid;grid-template:auto 1fr/1fr auto;overflow:hidden;padding:7px 7px 6px 8px;border-radius:3px;text-align:left;text-decoration:none;font-family:'Archivo',sans-serif;background:light-dark(oklch(.87 .085 var(--hu)),oklch(.352 .062 var(--hu)));color:light-dark(oklch(.27 .06 var(--hu)),oklch(.92 .06 var(--hu)))}
+.el b{font-weight:540;font-size:28px;line-height:.96;letter-spacing:-.045em;font-stretch:104%}.el i{font-style:normal;font-size:13px;font-weight:550;line-height:1;font-stretch:78%;font-variant-numeric:tabular-nums}
+.el span{grid-column:1/-1;align-self:end;font-size:13px;line-height:1.04;font-stretch:72%;font-weight:500;text-wrap:balance}
+.el.lk{background:light-dark(oklch(.42 .095 var(--hu)),oklch(.83 .13 var(--hu)));color:light-dark(oklch(.96 .03 var(--hu)),oklch(.24 .06 var(--hu)))}
+.el.on{background:var(--ink);color:light-dark(#fff,oklch(.22 .035 165))}
+/* a watch face, brushed so light turns on it, and its steel rim. Give both a square size and position; dial.js has the hands and rings. */
+:root{--hand-1:light-dark(oklch(.47 .062 var(--hu)),#fbfdfb);--hand-2:light-dark(oklch(.3 .05 var(--hu)),#6f7f77);--hand-3:light-dark(#eef2ef,#22372e)}
+.wface{--a:-32deg;position:relative;border-radius:50%;background:radial-gradient(closest-side,transparent 40%,light-dark(oklch(.45 .04 var(--hu)/.15),rgb(2 20 14/.5)) 100%),conic-gradient(from var(--a),transparent 0,light-dark(rgb(255 255 255/.9),rgb(255 255 255/.2)) 42deg,transparent 88deg,light-dark(oklch(.4 .04 var(--hu)/.13),rgb(0 14 9/.24)) 130deg,transparent 176deg,light-dark(rgb(255 255 255/.8),rgb(255 255 255/.16)) 222deg,transparent 268deg,light-dark(oklch(.4 .04 var(--hu)/.11),rgb(0 14 9/.2)) 312deg,transparent 360deg),radial-gradient(closest-side,light-dark(oklch(.972 .006 var(--hu)),oklch(.575 .1 var(--hu))) 0,light-dark(oklch(.944 .009 var(--hu)),oklch(.47 .085 var(--hu))) 34%,light-dark(oklch(.908 .013 var(--hu)),oklch(.365 .065 var(--hu))) 72%,light-dark(oklch(.866 .018 var(--hu)),oklch(.3 .052 var(--hu))) 100%)}
+.wface::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(light-dark(oklch(.3 .04 var(--hu)/.05),rgb(255 255 255/.034)) 0 .16deg,transparent .16deg .41deg),repeating-conic-gradient(light-dark(rgb(255 255 255/.3),rgb(0 20 12/.07)) 0 .23deg,transparent .23deg .67deg);-webkit-mask:radial-gradient(closest-side,transparent 34%,#000 82%);mask:radial-gradient(closest-side,transparent 34%,#000 82%);pointer-events:none}
+.wrim{--a:-32deg;border-radius:50%;background:conic-gradient(from var(--a),#dfe5e0,#6e7f77 40deg,#f7faf7 74deg,#8fa098 104deg,light-dark(#52635b,#33443c) 150deg,#cfd8d2 200deg,#5d6e66 250deg,#eef3ef 300deg,#dfe5e0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6.4px));mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6.4px));pointer-events:none}
+.whand,.wface svg{font-family:var(--f)}.wsh{fill:light-dark(oklch(.3 .04 var(--hu)),#021009);opacity:.42;filter:blur(4px)}
+/* a small sunk dial, as on a chronograph */
+.wsub{position:relative;border-radius:50%;background:radial-gradient(closest-side,light-dark(oklch(.95 .008 var(--hu)),oklch(.285 .046 var(--hu))) 0,light-dark(oklch(.925 .011 var(--hu)),oklch(.262 .042 var(--hu))) 78%,light-dark(oklch(.968 .006 var(--hu)),oklch(.318 .053 var(--hu))) 80%,light-dark(oklch(.94 .009 var(--hu)),oklch(.29 .047 var(--hu))) 100%);box-shadow:inset 0 2px 5px light-dark(oklch(.3 .04 var(--hu)/.28),rgb(0 0 0/.55)),0 1px 0 light-dark(#fff,rgb(255 255 255/.13))}
+.wsub svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@media (prefers-reduced-motion:no-preference){:root{transition:--hu .5s cubic-bezier(.3,.7,.2,1)}}
+@media print{body::before{display:none}}
+
+/* ---------- Settings: a spec sheet, with the theme picked as a dial ---------- */
+select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a9a92' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
+#settings-root .se{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 56px;padding:44px 0;border-top:1px solid var(--line)}
+#settings-root h1+.sub{margin-bottom:52px;max-width:64ch}
+#settings-root .se>h2{margin:0}
+#settings-root .se-r{display:flex;align-items:center;gap:24px;padding:10px 0;border-top:1px solid var(--line)}
+#settings-root .se>div>.se-r:first-child,#settings-root #se-links .se-r:first-child{border-top:0;padding-top:0}
+#settings-root .se-r label{flex:1;margin:0;font-size:19px;font-weight:400;letter-spacing:-.008em;color:var(--ink)}
+#settings-root .se-r select{flex:none;width:auto;min-width:132px;border-color:transparent;background-color:transparent;padding-left:16px}
+#settings-root .se-r select:hover{background-color:var(--seg)}
+#settings-root .se-r .lnk{flex:1}
+#settings-root .se .note{margin:4px 0 22px;max-width:58ch}#settings-root .se-r+.se-r+.note{margin-top:8px}
+.se-ds{display:flex;gap:52px}
+#settings-root .se-d{position:relative;margin:0;display:grid;align-content:start;justify-items:center;text-align:center;font-size:17px;font-weight:400;letter-spacing:0;color:var(--mute);width:176px;cursor:pointer}
+.se-d b{margin-top:20px;font-size:19px;color:var(--ink);letter-spacing:-.01em}
+.se-d input{position:absolute;opacity:0;width:152px;height:152px;margin:0;cursor:pointer}
+.se-w{position:relative;width:152px;height:152px;border-radius:50%;box-shadow:0 12px 26px -10px light-dark(oklch(.3 .04 var(--hu)/.45),rgb(0 0 0/.7));outline:2px solid transparent;outline-offset:6px;transition:outline-color .2s}
+.se-d:hover .se-w{outline-color:var(--edge)}.se-d:has(:checked) .se-w{outline-color:var(--ink)}.se-d:has(:focus-visible) .se-w{outline-color:var(--hot)}
+.se-f{position:absolute;inset:0;color:var(--ink);border-radius:50%}.se-f>*{position:absolute;inset:0;width:100%;height:100%}.se-f .wrim{-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4.6px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,transparent calc(100% - 4.6px),#000 calc(100% - 4px))}
+.se-w.auto .se-f:first-child{clip-path:polygon(0 0,100% 0,0 100%)}.se-w.auto .se-f:last-child{clip-path:polygon(100% 0,100% 100%,0 100%)}
+#settings-root .se-in{display:flex;gap:10px}
+#settings-root .se-add{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.3fr) auto;gap:0 12px;align-items:end;margin:8px 0 26px}
+#settings-root .se-b p{margin:0;font-size:19px;letter-spacing:-.008em;max-width:52ch}
+#settings-root .se-end{border-top:1px solid var(--line);margin:0;padding-top:28px;max-width:none}
+
+/* ---------- Spanish speaking: the examiner's question leads ---------- */
+#speak-root .phead{margin-bottom:0}#speak-root h1{font-size:40px;line-height:1.1;letter-spacing:-.028em}
+#speak-root .sp-g{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:80px;align-items:start;margin-top:56px}
+#speak-root .sp-n{margin:0;font-size:20px;color:var(--mute)}#speak-root .sp-n b{color:var(--ink)}
+#speak-root .qtext{margin:10px 0 0 -.03em;font-size:clamp(52px,5.5vw,92px);line-height:1.02;font-weight:300;letter-spacing:-.036em;text-wrap:balance;max-width:13em}
+#speak-root .rptasks{margin:18px 0 0;padding:0;list-style:none;counter-reset:t;font-size:26px;line-height:1.3;letter-spacing:-.018em}
+#speak-root .rptasks li{counter-increment:t;display:grid;grid-template-columns:44px 1fr;padding:13px 0;border-top:1px solid var(--line)}#speak-root .rptasks li:first-child{border:0}#speak-root .rptasks li::before{content:counter(t);color:var(--mute);font-variant-numeric:tabular-nums}
+#speak-root .sp-m .row{margin-top:36px;gap:6px}#speak-root .sp-m .primary,#speak-root .sp-m .red{min-height:50px;padding-inline:26px;margin-right:6px;font-size:18px}
+#speak-root .sp-p{min-height:1.5em;margin:16px 0 0;color:var(--mute)}
+#speak-root .sp-d{width:232px;height:232px;margin:0 auto}#speak-root .sp-d p{position:absolute;inset:0;margin:0;display:grid;place-content:center;text-align:center;max-width:none}
+#speak-root .bigtime{margin:0;font-size:62px;line-height:1;font-weight:300;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink)}#speak-root .bigtime.over{color:var(--r)}#speak-root .sp-d small{margin-top:6px;font-size:17px;color:var(--mute)}
+#speak-root .sp-o{margin-top:24px}
+#speak-root .sp-w{margin-top:36px;padding-top:8px;border-top:1px solid var(--line)}
+#speak-root .sp-w textarea{min-height:132px;font-size:21px;line-height:1.5;letter-spacing:-.008em;padding:16px 20px}
+#speak-root .sp-w audio{width:100%;margin-top:14px}
+#speak-root #sp-result .ans{font-size:19px;line-height:1.6;background:none;border:0;padding:0;white-space:pre-line}#speak-root #sp-result{max-width:760px}
+#speak-root .sp-low{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:72px}
+#speak-root .sp-low h2{margin:0 0 18px}#speak-root .tips{margin:0;padding:0;list-style:none}#speak-root .tips li{padding:12px 0;border-top:1px solid var(--line);font-size:18px}#speak-root .sp-low .tips li:first-child{border:0;padding-top:0}
+#speak-root .essayrow{padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:0}#speak-root .essayrow summary{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:16px;padding:14px 0;color:var(--mute);cursor:pointer;list-style:none}#speak-root .essayrow summary::-webkit-details-marker{display:none}#speak-root .essayrow summary b{color:var(--ink);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#speak-root .essayrow[open] summary b{white-space:normal}

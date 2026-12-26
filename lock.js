@@ -85,11 +85,21 @@
   }
 
   /* ---------- the timeline ---------- */
+  const cap = s => s[0].toUpperCase() + s.slice(1);
   const tickBtn = b => { const on = A.lockDone(b); return `<button class="tick ${on ? 'on' : ''}" data-lock="${b.id}" aria-pressed="${on}" aria-label="${esc((on ? 'Undo ' : b.type === 'chapter' ? 'Lock ' : 'Tick off ') + name(b))}">${A.icon('check', '', 14)}</button>`; };
   const sess = b => A.lock.plan.basketball.sessions[b.session];
   const plain = s => String(s || '').replace(/ · /g, ', ');
   const name = b => b.type === 'basketball' ? sess(b).name.replace(' · ', ': ') : b.title;
   const pct = h => Math.round(h.made / h.taken * 100);
+  /* the same name in two parts, as Home sets it: where the block belongs, then what it is */
+  const parts = b => {
+    const S = b.sub ? A.SUB[b.sub].name : ''; let m;
+    if (b.type === 'basketball') { const [s, t] = sess(b).name.split(' · '); return { lead: 'Basketball' + (t ? ', ' + s : ''), t: cap(t || s) }; }
+    if (b.type === 'chapter' && (m = /^(?:Ch )?(\d+[A-C]?) (.+)$/.exec(b.title))) return { lead: `${S}, Chapter ${m[1]}`, t: m[2] };
+    if ((m = /^Practical ch (.+)$/.exec(b.title))) return { lead: S + ', Practical', t: 'Chapters ' + m[1] };
+    if (b.sub === 'fle' && (m = /^P(\d) (.+)$/.exec(b.title))) return { lead: `${S}, Paper ${m[1]}`, t: cap(m[2]) };
+    return { lead: S, t: b.title };
+  };
   const logForm = (b, n) => {
     if (!sess(b).log) return '';
     const h = st.hoops[b.id], over = b.day < n.d || (b.day === n.d && !b.allDay && n.m >= b.to);
@@ -98,63 +108,80 @@
     const f = (k, l) => `<label>${l}<input name="${k}" type="number" inputmode="numeric" min="0" max="999" required value="${h ? h[k] : ''}"></label>`;
     return `<form class="hoop" data-hoop="${b.id}">${f('made', 'Free throws made')}${f('taken', 'Free throws taken')}${f('streak', 'Best streak')}<button class="primary small">Save</button><p class="note" role="alert"></p></form>`;
   };
+  /* full is Home, with the drills, the score and the links; the short form is for lists of many days */
   const row = (b, n, cur, full, top) => {
     const t = b.allDay ? '<b>All day</b>' : `<b>${clock(b.from)}</b><span>to ${clock(b.to)}</span>`, isNow = cur === b, cls = `${isNow ? 'now' : ''} ${A.lockDone(b) ? 'done' : ''} ${top ? 'top' : ''}`;
     let meta = '', more = '';
     if (b.type === 'chapter') { meta = `${A.chip(b.sub)}${b.rating ? `<span class="rt ${b.rating.toLowerCase()}">${RN[b.rating]}</span>` : ''}${b.detail ? `<span class="dt">${esc(b.detail)}</span>` : ''}`; }
-    else if (b.type === 'basketball') { const s = sess(b); meta = `<span>Basketball${s.minutes ? ', ' + s.minutes + ' min' : ''}</span>`; if (full) more = `<ol class="drills">${s.drills.map(x => `<li><span>${esc(x.drill)}</span>${x.target && x.target !== '—' ? `<small>${esc(plain(x.target))}</small>` : ''}</li>`).join('')}</ol>${s.log ? `<p class="hoop-n">${esc(s.log)}</p>` : ''}${logForm(b, n)}`; }
+    else if (b.type === 'basketball') { const s = sess(b); meta = `<span>Basketball${s.minutes ? ', ' + s.minutes + ' min' : ''}</span>`; if (full) more = `<table class="dtab"><thead><tr><th><span class="sr">Number</span></th><th>Drill</th><th>Target</th></tr></thead><tbody class="drills">${s.drills.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.drill)}</td><td>${x.target && x.target !== '—' ? esc(plain(x.target)) : ''}</td></tr>`).join('')}</tbody></table>${s.log ? `<p class="hoop-n">${esc(s.log)}</p>` : ''}${logForm(b, n)}`; }
     else meta = `${b.sub ? A.chip(b.sub) : ''}<span>${esc(b.detail || '')}</span>`;
     return `<li class="${cls}"><div class="lt">${t}</div>${tickBtn(b)}<div class="lb"><div class="txt">${esc(name(b))}${isNow ? '<em>Now</em>' : ''}</div><div class="pl-meta">${meta}</div>${more}</div>
       ${full && b.type === 'chapter' ? `<div class="pl-act"><a class="lnk" href="#chapters/${b.sub}">Chapter papers</a><a class="lnk strong" href="#focus" data-focus="${b.sub}" data-what="${esc(b.title)}">Focus</a></div>` : ''}</li>`;
   };
-  A.lockRows = (d, full) => { const n = A.lockNow(), cur = nowBlock(), D = A.lock.day[d]; return D.blocks.length ? `<ol class="lock ${full ? 'full' : 'lite'}" style="--h:${Math.ceil(D.blocks.length / 2)}">${D.blocks.map((b, i) => row(b, n, cur, full, i === Math.ceil(D.blocks.length / 2))).join('')}</ol>` : `<p class="lock-off">${esc(D.note || 'Rest day.')}</p>`; };
+  A.lockRows = (d, full) => { const n = A.lockNow(), cur = nowBlock(), D = A.lock.day[d]; return D.blocks.length ? `<ol class="lock ${full ? 'full' : 'lite'}" style="--h:${Math.ceil(D.blocks.length / 2)}">${D.blocks.map((b, i) => row(b, n, cur, full, i === Math.ceil(D.blocks.length / 2))).join('')}</ol>` : `<p class="lock-off">${esc(full ? (D.note || 'Nothing planned.').replace(/^[^:.]+: /, '') : D.note || 'Rest day.')}</p>`; };
 
-  /* ---------- the panel at the top of Home: what to do now, or what comes next ---------- */
+  /* ---------- what Home says beside the face ----------
+     The hand is on minute m of the day, inside block b (live) or before it. look: the student moved it there, so nothing here is "now". */
   const left = m => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
-  A.nowPanel = () => {
-    const L = A.lock, n = A.lockNow(), bs = L.day[n.d].blocks.filter(b => !b.allDay), cur = nowBlock(), on = cur && !cur.allDay && !A.lockDone(cur) ? cur : null, b = on || bs.find(x => x.from > n.m && !A.lockDone(x));
-    if (!b) {
-      const open = bs.filter(x => !A.lockDone(x)).length, nd = L.dates.find(x => x > n.d && L.day[x].blocks.length), f = nd && L.day[nd].blocks[0], tom = nd === A.addDays(n.d, 1);
-      return `<article class="tile ink tint nowp" id="nowp" data-hue="${A.sky()}"><div class="np-t"><p>${bs.length ? 'Done for today' : 'Rest day'}</p></div>
-        <h2>${!bs.length ? 'Nothing planned today' : open ? `${open} ${open === 1 ? 'block' : 'blocks'} not ticked off` : 'That’s today finished'}</h2>
-        <p class="np-d">${f ? `${tom ? 'Tomorrow' : esc(A.fmtDate(nd, { weekday: 'long' }))} starts at ${clock(f.from)} with ${esc(name(f))}.` : 'Past papers come next.'}</p></article>`;
-    }
-    const bb = b.type === 'basketball', soon = b.from - n.m, gone = on ? n.m - b.from : -1;
-    /* the block in its timed parts: the four chapter steps, or a session's drills when each one has minutes */
-    const dr = bb ? sess(b).drills.map(x => [+(/(\d+) min/.exec(x.target || '') || [])[1] || 0, x.drill.split(/[,:]| \+ | off /)[0]]).filter((x, i, a) => x[0] || a.length === 5 && i < 4) : [], drOk = dr.length && dr.every(x => x[0]);
-    let at = 0; const steps = b.type === 'chapter' || drOk ? (bb ? dr.map(x => `${x[0]} min ${x[1]}`) : L.plan.rules.chapterBlock).map(x => { const [, m, t] = /^(\d+) min (.*)$/.exec(x) || [0, 0, x], from = at; at += +m; return { m: +m, t: t[0].toUpperCase() + t.slice(1), p: gone < 0 ? 0 : Math.max(0, Math.min(1, (gone - from) / m)), cur: gone >= from && gone < at }; }) : [];
-    return `<article class="tile ink tint nowp" id="nowp" data-hue="${bb ? 'court' : A.SUB[b.sub] ? b.sub : A.sky()}">
-      <div class="np-t"><p>${bb ? 'Basketball' : b.sub ? esc(A.SUB[b.sub].name) : 'Catch-up'}<span>${clock(b.from)} to ${clock(b.to)}</span></p><p class="np-l">${on ? 'Now, ' + left(b.to - n.m) + ' left' : 'Next, in ' + left(soon)}</p></div>
-      <h2>${esc(name(b))}</h2>
-      <p class="np-d">${bb ? `${sess(b).drills.length} drills. The full list and targets are in the timeline below.` : esc(b.detail || '')}</p>
-      ${steps.length ? `<ol class="np-b">${steps.map(s => `<li class="${s.cur ? 'cur' : ''}" style="--m:${s.m}"><i><u style="width:${Math.round(s.p * 100)}%"></u></i><b>${s.m} min</b><span>${esc(s.t)}</span></li>`).join('')}</ol>` : ''}
-      <div class="row">${b.sub && !bb ? '<button class="primary" data-quickfocus>Start focus timer</button>' : ''}${b.type === 'chapter' ? `<a class="btn ghost" href="#chapters/${b.sub}">Chapter papers</a>` : ''}${on ? `<button class="${bb ? 'primary' : 'ghost'}" data-lock="${b.id}">${b.type === 'chapter' ? 'Mark as locked' : 'Mark as done'}</button>` : ''}</div></article>`;
+  /* a block in its timed parts: the four chapter steps, or a session's drills */
+  const stepsOf = b => {
+    if (b.type === 'chapter') return A.lock.plan.rules.chapterBlock.map(x => { const [, m, t] = /^(\d+) min (.*)$/.exec(x) || [0, 0, x]; return { m: +m, t: cap(t.split(/,| \(/)[0].replace(/^topical | only$/g, '')), tip: cap(t) }; });
+    if (b.type === 'basketball') return sess(b).drills.map(x => ({ m: +(/(\d+) min/.exec(x.target || '') || [])[1] || 0, t: x.drill.split(/[,:]| \+ | off | at | vs | with | both | in front| through /)[0], tip: x.drill })).filter((x, i, a) => x.m || a.length !== 5 || i < 4);
+    return [];
+  };
+  /* one line on what is in it: the plan's own words, or else the syllabus topics it covers */
+  const about = b => {
+    if (b.type === 'basketball') return `${sess(b).drills.length} drills. The targets are in the list below.`;
+    if (b.detail && !/^\d+ min$/.test(b.detail)) return b.detail;
+    const T = (b.topics || []).map(t => A.TOPIC[t].name.replace(/\s*\(.*\)$/, '')); let s = '', i = 0;
+    while (i < T.length && (s + T[i]).length < 84) s += (i ? ', ' : '') + T[i++];
+    return s ? s + (i < T.length ? ` and ${T.length - i} more` : '') : `${clock(b.from)} to ${clock(b.to)}`;
+  };
+  A.nowPanel = (b, m, live, look) => {
+    const on = A.lockDone(b), ch = b.type === 'chapter', bb = b.type === 'basketball', len = b.to - b.from, gone = live ? m - b.from : -1, start = b.sub && !bb && !on;
+    const S = stepsOf(b), timed = S.length && S.every(s => s.m); let at = 0;
+    const steps = S.map(s => { const from = at; at += s.m; return { ...s, cur: timed && !look && gone >= from && gone < at, was: timed && gone >= at }; });
+    const acts = [start ? `<button class="primary" data-quickfocus="${b.id}">${ch ? 'Start chapter timer' : 'Start focus timer'}</button>` : '',
+      ch ? `<a class="btn ghost" href="#chapters/${b.sub}">Chapter papers</a>` : '',
+      on ? `<button class="ghost" data-lock="${b.id}">${ch ? 'Locked. Undo' : 'Done. Undo'}</button>` : live || look ? `<button class="${start ? 'ghost' : 'primary'}" data-lock="${b.id}">${ch ? 'Mark as locked' : 'Mark as done'}</button>` : ''];
+    return { ...parts(b), d: about(b), acts: acts.join(''), steps, ring: timed && at === len ? S : [{ m: len }],
+      say: `${clock(b.from)} to ${clock(b.to)}. ${look ? '' : live ? `Now, ${left(b.to - m)} left: ` : `Next, in ${left(b.from - m)}: `}${name(b)}` };
+  };
+  /* and when there is nothing to do: a rest day, or the day is over */
+  A.nowRest = (d, look) => {
+    const L = A.lock, D = L.day[d], bs = (D?.blocks || []).filter(b => !b.allDay), open = bs.filter(x => !A.lockDone(x)), nd = L.dates.find(x => x > d && L.day[x].blocks.length), f = nd && L.day[nd].blocks[0];
+    return { lead: bs.length ? '' : D?.label || 'Rest day', t: !bs.length ? 'Nothing planned today' : look ? `Nothing after ${clock(bs[bs.length - 1].to)}` : open.length ? `${open.length} ${open.length === 1 ? 'block' : 'blocks'} not ticked off` : 'That’s today finished',
+      d: f ? `${nd === A.addDays(d, 1) ? 'Tomorrow' : A.fmtDate(nd, { weekday: 'long' })} starts at ${clock(f.from)} with ${name(f)}.` : 'Past papers come next.', open: look ? [] : open };
   };
 
   const ui = { day: null, edit: '' };
+  let seen = '';
   A.lockHome = () => A.lock && A.lockNow().d < A.lock.papersFrom && A.lockNow().d >= A.lock.first;
   const bufs = () => { const d = [...new Set(Object.values(A.lock.block).filter(b => b.type === 'buffer').map(b => b.day))]; return d.length ? `Missed blocks go to the catch-up slots on ${d.map(x => esc(A.fmtDate(x, { day: 'numeric', month: 'long' }))).join(' and ')}.` : ''; };
+  const nowKey = () => A.lockNow().d + (nowBlock()?.id || '');
   A.lockTile = () => {
     const L = A.lock, n = A.lockNow(), d = ui.day || n.d, i = L.dates.indexOf(d), D = L.day[d], main = D.blocks.filter(b => b.type === 'chapter'), done = main.filter(A.lockDone).length, isT = d === n.d;
-    const late = L.chapters.filter(b => b.day < n.d && !A.lockDone(b)).length;
-    return `<article class="tile plan-tile lock-tile" id="lock-tile"><div class="th"><div><h2>${isT ? 'Today' : esc(A.fmtDate(d, { weekday: 'long' }))}</h2><p class="sub">${[isT ? '' : esc(A.fmtDate(d, { day: 'numeric', month: 'long' })), D.label ? esc(D.label) : '', main.length ? `${done} of ${main.length} chapters locked` : ''].filter(Boolean).join('. ')}</p></div>
-      <div class="lock-nav"><button class="small" data-lockday="${L.dates[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="Previous day">${A.icon('chevron', '', 16)}</button><button class="small" data-lockday="today" ${isT ? 'disabled' : ''}>Today</button><button class="small nx" data-lockday="${L.dates[i + 1] || ''}" ${i < L.dates.length - 1 ? '' : 'disabled'} aria-label="Next day">${A.icon('chevron', '', 16)}</button></div></div>
-      ${late && isT ? `<p class="note info">${late} earlier ${late === 1 ? 'chapter isn’t' : 'chapters aren’t'} locked yet. ${bufs()}</p>` : ''}
-      ${A.lockRows(d, true)}</article>`;
+    const late = L.chapters.filter(b => b.day < n.d && !A.lockDone(b)).length; seen = nowKey();
+    return `<section class="lock-tile" id="lock-tile" aria-label="The day in full"><div class="th"><h2>${isT ? 'Today' : esc(A.fmtDate(d, { weekday: 'long' }))}</h2><p class="sub">${[esc(A.fmtDate(d, { ...(isT ? { weekday: 'long' } : {}), day: 'numeric', month: 'long' })), D.label ? esc(D.label) : '', main.length ? `${done} of ${main.length} chapters locked` : ''].filter(Boolean).join('. ')}</p>
+      <div class="lock-nav"><button class="small" data-lockday="${L.dates[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="Previous day">${A.icon('chevron', '', 18)}</button><button class="small" data-lockday="today" ${isT ? 'disabled' : ''}>Today</button><button class="small nx" data-lockday="${L.dates[i + 1] || ''}" ${i < L.dates.length - 1 ? '' : 'disabled'} aria-label="Next day">${A.icon('chevron', '', 18)}</button></div></div>
+      ${late && isT ? `<p class="note late">${late} earlier ${late === 1 ? 'chapter isn’t' : 'chapters aren’t'} locked yet. ${bufs()}</p>` : ''}
+      ${A.lockRows(d, true)}</section>`;
   };
   const paint = () => { const el = $('#lock-tile'); if (el) el.outerHTML = A.lockTile(); };
-  /* move the highlight along as the day goes on, but never while you are typing a score */
-  let seen = '';
-  setInterval(() => { const el = $('#nowp'); if (A.view === 'home' && el && A.lockHome() && !el.contains(document.activeElement)) el.outerHTML = A.nowPanel(); }, 15000);
-  setInterval(() => { if (!A.lock || A.view !== 'home' || !$('#lock-tile') || $('#lock-tile form')?.contains(document.activeElement)) return; const n = A.lockNow(), k = n.d + (nowBlock()?.id || ''); if (seen && k !== seen) { if (seen.slice(0, 10) !== n.d) { seen = k; return A.route(); } paint(); } seen = k; }, 15000);
+  /* Home calls this every second. The list changes only when the block does, and never while a score is being typed. */
+  A.lockMove = () => {
+    if (!$('#lock-tile')) return; const k = nowKey(); if (k === seen) return;
+    if ([...document.querySelectorAll('#lock-tile form')].some(f => f.contains(document.activeElement) || [...f.querySelectorAll('input')].some(i => i.value !== i.defaultValue))) return;
+    seen.slice(0, 10) === k.slice(0, 10) ? paint() : A.route();
+  };
 
   document.addEventListener('click', e => {
-    const dn = e.target.closest('[data-lockday]'); if (dn) { ui.day = dn.dataset.lockday === 'today' ? null : dn.dataset.lockday; ui.edit = ''; if (ui.day === A.lockNow().d) ui.day = null; const nx = dn.classList.contains('nx'), was = dn.getAttribute('aria-label'); paint(); (was && $(`#lock-tile .lock-nav [aria-label="${nx ? 'Next' : 'Previous'} day"]`))?.focus(); return; }
+    const dn = e.target.closest('[data-lockday]'); if (dn) { ui.day = dn.dataset.lockday === 'today' ? null : dn.dataset.lockday; ui.edit = ''; if (ui.day === A.lockNow().d) ui.day = null; const nx = dn.classList.contains('nx'), was = dn.getAttribute('aria-label'); paint(); (was && $(`#lock-tile .lock-nav [aria-label="${nx ? 'Next' : 'Previous'} day"]:not(:disabled)`) || $('#lock-tile .lock-nav button:not(:disabled)'))?.focus({ preventScroll: true }); return; }
     const ed = e.target.closest('[data-hoop-edit]'); if (ed) { ui.edit = ed.dataset.hoopEdit; paint(); $(`[data-hoop="${ui.edit}"] input`)?.focus(); return; }
     const t = e.target.closest('[data-lock]'); if (!t) return;
-    const id = t.dataset.lock, on = A.lockTick(id), b = A.lock.block[id];
+    const id = t.dataset.lock, on = A.lockTick(id), b = A.lock.block[id], words = t.closest('#nowp,.hlow');
     if (on && b.type === 'chapter') A.toast(`Locked: ${b.title}`);
-    A.route(); const el = document.querySelector(`.view.on [data-lock="${CSS.escape(id)}"]`); if (on) el?.classList.add('pop'); el?.focus({ preventScroll: true });
+    A.route(); const el = document.querySelector((words ? '#nowp ' : '.view.on :not(#nowp *)') + `[data-lock="${CSS.escape(id)}"]`) || (words ? $('#h-st [data-lock]') || $('#nowp h1') : null); if (on) document.querySelector(`.view.on .tick[data-lock="${CSS.escape(id)}"]`)?.classList.add('pop'); el?.focus({ preventScroll: true });
   });
   document.addEventListener('submit', e => {
     const f = e.target.closest('[data-hoop]'); if (!f) return; e.preventDefault();
@@ -164,36 +191,5 @@
     A.put('hoops', id, { day: A.lock.block[id].day, made, taken, streak, at: Date.now() }); A.lockTick(id, true); ui.edit = ''; A.toast('Free throws saved'); A.route();
   });
 
-  /* ---------- Syllabus: the plan's chapters for one subject ---------- */
-  A.lockList = sid => {
-    const cs = A.lock?.chapters.filter(b => b.sub === sid); if (!cs?.length) return '';
-    const n = cs.filter(A.lockDone).length, kept = (A.setting('lockSeed')?.kept || []).filter(([t, r]) => A.TOPIC[t]?.sub === sid && A.rating(t) !== r);
-    return `<div class="tile lock-list"><div class="th"><h2>Chapters to lock</h2><span class="sub">${n} of ${cs.length} locked</span></div>
-      ${kept.length ? `<p class="note info">You had already rated ${kept.length} ${kept.length === 1 ? 'topic' : 'topics'} differently from your plan, so your ratings were kept. <button class="lnk" data-kept="plan">Use the plan’s</button> <button class="lnk" data-kept="mine">Keep mine</button></p>` : ''}
-      <ul>${cs.map(b => { const on = A.lockDone(b); return `<li class="${on ? 'done' : ''}">${tickBtn(b)}<span class="txt">${esc(b.title)}</span>${b.rating ? `<span class="rt ${b.rating.toLowerCase()}">${RN[b.rating]}</span>` : '<span></span>'}<span class="sub">${on ? 'Locked' : esc(A.fmtDate(b.day, { day: 'numeric', month: 'short' }))}</span></li>`; }).join('')}</ul></div>`;
-  };
-  document.addEventListener('click', e => {
-    const k = e.target.closest('[data-kept]'); if (!k) return;
-    const sid = A.syl.sub, s = A.setting('lockSeed'), mine = s.kept.filter(([t]) => A.TOPIC[t]?.sub === sid);
-    if (k.dataset.kept === 'plan') mine.forEach(([t, r]) => A.setRating(t, r));
-    A.setSetting('lockSeed', { ...s, kept: s.kept.filter(x => !mine.includes(x)) }); A.route();
-  });
-
-  /* ---------- Stats: chapters locked and free throws by week ---------- */
-  A.lockStats = () => {
-    if (!A.lock) return '';
-    const L = A.lock, B = L.plan.basketball, on = !B.endsAfter || A.lockNow().d <= B.endsAfter, n = L.chapters.filter(A.lockDone).length, hd = L.hoops.filter(A.lockDone).length;
-    const logs = Object.values(st.hoops).filter(h => h.taken > 0), mon = d => A.addDays(d, -((A.parseD(d).getDay() + 6) % 7)), wk = [];
-    for (let w = mon(L.first); w <= (B.endsAfter || L.last); w = A.addDays(w, 7)) { const x = logs.filter(h => mon(h.day) === w), made = x.reduce((a, h) => a + h.made, 0), taken = x.reduce((a, h) => a + h.taken, 0); wk.push({ w, made, taken, p: taken ? Math.round(made / taken * 100) : null, s: x.length ? Math.max(...x.map(h => h.streak)) : null }); }
-    const [a, b] = B.targets.freeThrows.split('/'), goal = Math.round(a / b * 100), sGoal = B.streakLadder.find(x => /free throws/i.test(x.drill))?.goal || 7;
-    const range = w => { const e = A.addDays(w, 6), f = { day: 'numeric', month: 'short' }; return A.fmtDate(w, f) + ' to ' + A.fmtDate(e, f); };
-    const chart = (title, key, max, target, unit, tip) => `<article class="tile"><div class="th"><h3>${title}</h3><span class="sub">Target ${target}${unit}</span></div>
-      <div class="wkc${wk.some(x => x[key] != null) ? '' : ' none'}" role="img" aria-label="${esc(title + ' by week, target ' + target + unit + '. ' + wk.map(x => range(x.w) + ': ' + (x[key] == null ? 'nothing logged' : x[key] + unit)).join('. '))}"><i class="goal" style="bottom:${target / max * 100}%"></i>${wk.map(x => `<div data-tip="${esc(range(x.w))}|${x[key] == null ? 'Nothing logged' : esc(tip(x))}"><span>${x[key] == null ? '' : `<b style="bottom:${x[key] / max * 100}%">${x[key]}${unit}</b><i style="height:${x[key] / max * 100}%"></i>`}</span></div>`).join('')}</div>
-      <div class="wkl" aria-hidden="true">${wk.map(x => `<span>${esc(A.fmtDate(x.w, { day: 'numeric', month: 'short' }))}</span>`).join('')}</div></article>`;
-    const all = logs.reduce((q, h) => [q[0] + h.made, q[1] + h.taken], [0, 0]), best = logs.length ? Math.max(...logs.map(h => h.streak)) : 0;
-    return `<div class="sh"><h2>Lock plan</h2><span class="sub">${esc(A.fmtDate(L.chapters[0].day, { day: 'numeric', month: 'long' }))} to ${esc(A.fmtDate(A.addDays(L.papersFrom, -1), { day: 'numeric', month: 'long' }))}</span></div>
-      <div class="tile nums lock-n${on ? '' : ' solo'}"><div><b>${Math.round(n / L.chapters.length * 100)}%</b><span>chapters locked, ${n} of ${L.chapters.length}</span></div>${!on ? '</div>' : `<div><b>${hd}</b><span>of ${L.hoops.length} basketball sessions done</span></div><div><b>${all[1] ? Math.round(all[0] / all[1] * 100) + '%' : '–'}</b><span>${all[1] ? `free throws, ${all[0]} of ${all[1]}` : 'free throws, none logged yet'}</span></div><div><b>${best || '–'}</b><span>best streak</span></div></div>
-      <div class="bento b2 lock-c">${chart('Free throws', 'p', 100, goal, '%', x => `${x.made} of ${x.taken} made, ${x.p}%`)}${chart('Best streak', 's', Math.max(10, ...wk.map(x => x.s || 0)), sGoal, '', x => `${x.s} in a row`)}</div>
-      <p class="note">Targets are for ${esc(A.fmtDate(B.targetsBy, { day: 'numeric', month: 'long' }))}. You started at ${esc(B.baseline.freeThrows)} free throws. Other targets: mid-range ${esc(B.targets.midRange)}, threes ${esc(B.targets.threes)}, left-hand finishes ${esc(B.targets.leftHandFinish)}.</p>`}`;
-  };
+  A.lockKit = { tickBtn, RN, sess, plain, name, pct, clock, left, nowBlock, parts }; /* helpers for the other pages that show the plan */
 })();
