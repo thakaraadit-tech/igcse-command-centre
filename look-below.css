@@ -1,0 +1,124 @@
+/* The rest of a mood's Home, under the first window. It keeps the ground, the lettering and the shapes of the design above it, in both themes, because those designs have one look each. */
+html[data-moodhome][data-mood]{--mute:color-mix(in oklab,var(--i),var(--b) 20%);--faint:color-mix(in oklab,var(--i),var(--b) 28%)}
+html[data-moodhome][data-mood=horizon]{color-scheme:dark;--b:#0a2442;--i:#f3f8ff;--h:#ffc46b;--hot-t:#ffe3a1}
+html[data-moodhome][data-mood=elements]{color-scheme:dark;--b:#111a17;--i:#eef3f0;--h:#ffdc55;--hot-t:#a7e6c9}
+html[data-moodhome][data-mood=poster]{color-scheme:light;--b:var(--pg,#ff5033);--i:#1b0b06;--h:#1b0b06;--hot-ink:#fff;--hot-t:#1b0b06;--mute:#1b0b06;--faint:#1b0b06;--line:#1b0b06;--edge:#1b0b06;--bg-hi:var(--b);--bg-lo:var(--b);--card:color-mix(in oklab,var(--b),#fff 82%)}
+html[data-moodhome][data-mood=player]{color-scheme:dark;--b:color-mix(in oklab,var(--pg,#1a0b10),#0b0508 12%);--i:#fff;--h:#fff;--hot-ink:#1a0b10;--hot-t:#fff}
+html[data-moodhome][data-mood=scoreboard]{color-scheme:dark;--b:#060b19;--i:#f2f5ff;--h:#ffb21f;--hot-t:#ffc21a}
+html[data-moodhome][data-mood=exam]{color-scheme:light;--b:#fffefa;--i:#17171a;--h:#17171a;--hot-ink:#fff;--hot-t:#1b3fc4;--bg-hi:#fffefa;--bg-lo:#fffefa}
+html[data-moodhome][data-mood=ascent]{color-scheme:light;--b:#fbfaf5;--i:#1d2b36;--h:#d8281f;--hot-ink:#fff;--hot-t:#c01d15;--bg-hi:#fbfaf5;--bg-lo:#f1eee1}
+html[data-moodhome][data-mood=tickets]{color-scheme:light;--b:#b4b0f6;--i:#1c1545;--h:#1c1545;--hot-ink:#fff;--hot-t:#1c1545;--mute:#2f2763;--faint:#352d6b;--bg-hi:#b4b0f6;--bg-lo:#b4b0f6}
+html[data-moodhome][data-mood=desk]{color-scheme:light;--b:#fff;--i:#0d0f14;--h:#1a3cf0;--hot-ink:#fff;--hot-t:#1a3cf0;--bg-hi:#fff;--bg-lo:#fff}
+
+@media (min-width:1200px){
+/* the site's bar, once you scroll: it spans the page instead of the watch's narrow column */
+html[data-moodhome] body:has(#v-home.on) header.top .wrap{padding:0 48px}
+html[data-moodhome] body:has(#v-home.on) .gnav :is(a,button){padding-inline:12px;font-size:17px}
+html[data-moodhome] header.top::before{opacity:1;animation:none}
+/* today on the left, wide; exams and readiness beside it */
+html[data-moodhome] .h2nd{grid-template-columns:minmax(0,1fr) minmax(380px,.52fr);gap:0 64px;padding:40px 48px 0}
+html[data-moodhome] .hright{grid-area:1/1}html[data-moodhome] .hleft{grid-area:1/2;padding-top:0}
+html[data-moodhome] .hstick{position:static}
+html[data-moodhome] .hrun{padding:104px 48px 0}
+html[data-moodhome] #mood{margin-bottom:0}}
+
+/* lettering at the size of the first window */
+html[data-moodhome] #h-day h2{font-size:clamp(60px,6.2vw,96px);line-height:.95}
+html[data-moodhome] :is(.hex,.hready,.hrun) h2{font-size:clamp(34px,3vw,46px);line-height:1}
+html[data-moodhome] #h-day .th{margin-bottom:28px;align-items:end}
+html[data-moodhome] #h-day .txt{font-family:var(--fh,var(--f));font-size:27px;line-height:1.1;font-weight:var(--wh,500);letter-spacing:calc(var(--th,-.03em)*.7)}
+html[data-moodhome] #h-day .txt em{font-family:var(--f);font-weight:600}
+html[data-moodhome] #h-day .lt b{font-size:22px;font-weight:600;letter-spacing:-.02em}
+html[data-moodhome] .hex h3{font-family:var(--fh,var(--f));font-weight:var(--wh,500);font-size:30px;line-height:1.05;letter-spacing:var(--th,-.03em)}
+html[data-moodhome] .hex .lt b{font-weight:600}
+html[data-moodhome] .hg .wsub b{font-family:var(--fh,var(--f));font-weight:var(--wh,500)}
+
+/* Calm: the sea goes on down */
+html[data-moodhome][data-mood=horizon] body::before{background:linear-gradient(#0d2f55,#0a2442 45%,#061629)}
+html[data-moodhome][data-mood=horizon] #h-day .lock>li{border-color:rgb(255 255 255/.22)}
+html[data-moodhome][data-mood=horizon] #h-day .now{border-top:3px solid #ffe3a1}
+
+/* Curious: every block is an element, in its subject's colour */
+html[data-moodhome][data-mood=elements] [data-sub]{--c:#233}
+html[data-mood=elements] [data-sub=chem]{--c:#1c4a30!important}html[data-mood=elements] [data-sub=phys]{--c:#5b3a00!important}html[data-mood=elements] [data-sub=ict]{--c:#00474b!important}html[data-mood=elements] [data-sub=imath]{--c:#25365c!important}html[data-mood=elements] [data-sub=add]{--c:#41305f!important}html[data-mood=elements] [data-sub=fle]{--c:#6b3116!important}html[data-mood=elements] :is([data-sub=lit],[data-sub=spa],[data-sub=spanish]){--c:#642c33!important}html[data-mood=elements] [data-sub=basketball]{--c:#6a3410!important}
+html[data-moodhome][data-mood=elements] #h-day .lock{display:grid;gap:4px}
+html[data-moodhome][data-mood=elements] #h-day .lock>li{padding:18px 20px;border:0;border-radius:4px;background:var(--c)}
+html[data-moodhome][data-mood=elements] #h-day .now{background:#fff;--ink:#15201c;--mute:#46524d;--edge:#8a9691;--link:#0b6447;--hot-t:#0b6447;--line:rgb(0 0 0/.14);color:#15201c}
+html[data-moodhome][data-mood=elements] .hex li{padding-inline:14px;margin-bottom:3px;border:0;border-radius:4px;background:var(--c)}
+
+/* Bold: thick rules, huge words, the block that is on now in solid black */
+html[data-moodhome][data-mood=poster] #h-day .lock>li{border-top:3px solid #1b0b06;padding:20px 0 24px}
+html[data-moodhome][data-mood=poster] #h-day h2{font-size:clamp(90px,11vw,176px);line-height:.82}
+html[data-moodhome][data-mood=poster] #h-day .txt{font-size:36px;line-height:.98}
+html[data-moodhome][data-mood=poster] #h-day .now{background:#1b0b06;margin:0 -20px;padding-inline:20px;--ink:#fff;--mute:#fff;--edge:#fff;--link:#fff;--hot-t:#fff;--line:#fff;--bg:#1b0b06;color:#fff}
+html[data-moodhome][data-mood=poster] #h-day .rt,html[data-moodhome][data-mood=poster] #h-day .rt.rt{color:inherit}
+html[data-moodhome][data-mood=poster] .hex li{border-top-width:2px}
+
+/* Relaxed: a queue of tracks */
+html[data-moodhome][data-mood=player] #h-day .lock>li{border:0;padding:16px 18px;border-radius:12px}
+html[data-moodhome][data-mood=player] #h-day .lock>li:hover{background:rgb(255 255 255/.06)}
+html[data-moodhome][data-mood=player] #h-day .now{background:rgb(255 255 255/.13)!important}
+html[data-moodhome][data-mood=player] .hex li{border-color:rgb(255 255 255/.14)}
+
+/* Competitive: blue boards with a white line inside the edge */
+html[data-moodhome][data-mood=scoreboard] #h-day .lock{border:2px solid #dfe6ff;border-radius:6px;outline:8px solid #1b3f95;background:#0b1733;margin:8px}
+html[data-moodhome][data-mood=scoreboard] #h-day .lock>li{padding:18px 22px;border-color:rgb(223 230 255/.22)}html[data-moodhome][data-mood=scoreboard] #h-day .lock>li:first-child{border:0}
+html[data-moodhome][data-mood=scoreboard] #h-day .now{background:#1b3f95}
+html[data-moodhome][data-mood=scoreboard] #h-day .lt b{font-family:var(--fh);font-size:32px;line-height:1;font-weight:700;color:#ffb21f}
+html[data-moodhome][data-mood=scoreboard] #h-day .txt{font-size:32px}
+html[data-moodhome][data-mood=scoreboard] .hex ol{border:2px solid #dfe6ff;border-radius:6px;outline:8px solid #1b3f95;background:#0b1733;margin:28px 8px 8px}
+html[data-moodhome][data-mood=scoreboard] .hex li{padding-inline:18px;border-color:rgb(223 230 255/.22)}html[data-moodhome][data-mood=scoreboard] .hex li.first{border:0}
+
+/* Serious: a ruled table, and the highlighter on the block that is on now */
+html[data-moodhome][data-mood=exam] #h-day .lock{border:1px solid #17171a}
+html[data-moodhome][data-mood=exam] #h-day .lock>li{border-color:#17171a;padding:0;grid-template-columns:132px 54px minmax(0,1fr) auto}html[data-moodhome][data-mood=exam] #h-day .lock>li:first-child{border:0}
+html[data-moodhome][data-mood=exam] #h-day .lt{align-self:stretch;padding:15px 16px;border-right:1px solid #17171a}html[data-moodhome][data-mood=exam] #h-day .lb{padding:15px 0 17px}html[data-moodhome][data-mood=exam] #h-day .lock .tick{margin:17px 0 0 16px;border-radius:0;border-color:#17171a}html[data-moodhome][data-mood=exam] #h-day .pl-act{padding:18px 18px 0}
+html[data-moodhome][data-mood=exam] #h-day .now .txt{width:fit-content;background:linear-gradient(#ffe45c,#ffe45c) 0 60%/100% 86% no-repeat;padding-inline:4px;margin-left:-4px}
+html[data-moodhome][data-mood=exam] .hex li{border-color:#17171a}html[data-moodhome][data-mood=exam] .hex ol{border-bottom:1px solid #17171a}
+
+/* Determined: the day as a route, one camp for each block */
+html[data-moodhome][data-mood=ascent] #h-day .lock>li{border:0;padding:0 0 34px}
+html[data-moodhome][data-mood=ascent] #h-day .lock>li:not(:last-child)::after{content:"";position:absolute;left:124px;top:30px;bottom:-2px;border-left:3px dotted #d8281f}
+html[data-moodhome][data-mood=ascent] #h-day .lock .tick{border:3px solid #d8281f;background:#fbfaf5}html[data-moodhome][data-mood=ascent] #h-day .lock .tick.on,html[data-moodhome][data-mood=ascent] #h-day .now .tick{background:#d8281f}
+html[data-moodhome][data-mood=ascent] #h-day .txt{font-size:32px;line-height:1.02}
+
+/* Adventurous: tickets, torn at the edge */
+html[data-mood=tickets] [data-sub=chem]{--c:#ff6a3c!important}html[data-mood=tickets] :is([data-sub=basketball],[data-sub=imath]){--c:#ffcf3a!important}html[data-mood=tickets] :is([data-sub=spanish],[data-sub=spa],[data-sub=fle]){--c:#7be3b6!important}html[data-mood=tickets] :is([data-sub=ict],[data-sub=buffer]){--c:#fff7e6!important}html[data-mood=tickets] [data-sub=add]{--c:#ffb0cf!important}html[data-mood=tickets] [data-sub=phys]{--c:#8fd4ff!important}html[data-mood=tickets] [data-sub=lit]{--c:#e9dcff!important}
+html[data-moodhome][data-mood=tickets] #h-day .lock{display:grid;gap:12px}
+html[data-moodhome][data-mood=tickets] #h-day .lock>li{grid-template-columns:128px 42px minmax(0,1fr) auto;border:0;padding:22px 26px 24px;border-radius:12px;background:radial-gradient(circle 11px at 136px 0,transparent 97%,var(--c)) top/100% 51% no-repeat,radial-gradient(circle 11px at 136px 100%,transparent 97%,var(--c)) bottom/100% 51% no-repeat;--mute:#1c1545;--edge:#1c1545;--line:rgb(28 21 69/.3)}
+html[data-moodhome][data-mood=tickets] #h-day .rt.rt{color:inherit}
+html[data-moodhome][data-mood=tickets] #h-day .lt b{font-size:30px;line-height:1;font-weight:700;letter-spacing:-.05em}
+html[data-moodhome][data-mood=tickets] #h-day .txt{font-size:30px}
+html[data-moodhome][data-mood=tickets] .hex li{padding:14px 22px 24px;margin-bottom:-12px;border:0;border-radius:12px;background:var(--c);box-shadow:0 3px 8px rgb(28 21 69/.18);--mute:#1c1545}html[data-moodhome][data-mood=tickets] .hex li.first{padding-block:22px 34px}html[data-moodhome][data-mood=tickets] .hex li:last-child{margin:0;padding-bottom:14px}
+
+/* Organised: the colour-coded rows of the desk, the block that is on now in blue */
+html[data-mood=desk] [data-sub=chem]{--c:#93e6bb!important}html[data-mood=desk] [data-sub=phys]{--c:#ffd850!important}html[data-mood=desk] [data-sub=ict]{--c:#8bd6f7!important}html[data-mood=desk] [data-sub=imath]{--c:#b3c1ff!important}html[data-mood=desk] [data-sub=add]{--c:#d5b8ff!important}html[data-mood=desk] [data-sub=lit]{--c:#ffabc7!important}html[data-mood=desk] [data-sub=fle]{--c:#ffbd8c!important}html[data-mood=desk] :is([data-sub=spa],[data-sub=spanish]){--c:#ff9d8d!important}html[data-mood=desk] :is([data-sub=basketball],[data-sub=buffer]){--c:#e4e6ec!important}
+html[data-moodhome][data-mood=desk] #h-day .lock{display:grid;gap:3px}
+html[data-moodhome][data-mood=desk] #h-day .lock>li{border:0;padding:16px 18px 20px;background:var(--c);--mute:#1d222c;--edge:#0d0f14;--line:rgb(13 15 20/.22);--link:#0d0f14}
+html[data-moodhome][data-mood=desk] #h-day .now{background:#1a3cf0!important;--ink:#fff;--mute:#fff!important;--edge:#fff!important;--link:#fff!important;--hot-t:#fff;--bg:#1a3cf0;color:#fff}
+html[data-moodhome][data-mood=desk] #h-day .rt.rt{color:inherit}
+html[data-moodhome][data-mood=desk] .hex li{border:0;margin-bottom:3px;padding-inline:14px;background:var(--c);--mute:#1d222c}
+html[data-moodhome][data-mood=desk] .hex li.first{padding-top:14px}
+
+/* details that have to win over the rows above */
+html[data-moodhome][data-mood=elements] #h-day .lock>li.now{background:#fff}
+html[data-moodhome][data-mood=elements] #h-day .now .rt.rt{color:inherit}
+html[data-moodhome][data-mood=poster] #h-day .lock>li.now{margin:0 -20px;padding-inline:20px;border-color:#1b0b06}
+html[data-moodhome][data-mood=poster] #h-day .lock>li.now+li{border-top-color:transparent}
+html[data-moodhome][data-mood=poster] :is(#h-day,.hex,.hrun),html[data-moodhome][data-mood=poster] :is(#h-day,.hex,.hrun) *{font-variant-numeric:normal}
+html[data-moodhome]:is([data-mood=poster],[data-mood=tickets],[data-mood=desk]) #h-day .rt::before{background:currentColor}
+html[data-moodhome][data-mood=tickets] #h-day .lock>li{grid-template-columns:142px 42px minmax(0,1fr) auto;background:radial-gradient(circle 11px at 160px 0,transparent 97%,var(--c)) top/100% 51% no-repeat,radial-gradient(circle 11px at 160px 100%,transparent 97%,var(--c)) bottom/100% 51% no-repeat}
+html[data-moodhome][data-mood=scoreboard] #h-day .lock>li{grid-template-columns:128px 42px minmax(0,1fr) auto}
+html[data-moodhome] .hex button{background:var(--hot);color:var(--hot-ink);border:0}
+html[data-moodhome]:is([data-mood=poster],[data-mood=exam],[data-mood=desk]) :is(.hex,#h-day,.hrun) button:not(.tick,.lnk){border-radius:0}
+html[data-moodhome]:is([data-mood=elements],[data-mood=scoreboard],[data-mood=ascent]) :is(.hex,#h-day,.hrun) button:not(.tick,.lnk){border-radius:5px}
+
+/* the watch's shiny parts, flattened into each design */
+html[data-moodhome] .hg .wsub{background:color-mix(in srgb,var(--i) 7%,transparent);box-shadow:none;border:0;color:var(--ink)}html[data-moodhome] .hg .wsub:is(::before,::after),html[data-moodhome] .hg .wsub :is(::before,::after){display:none}
+html[data-moodhome]:is([data-mood=poster],[data-mood=tickets]) .hg .wsub{background:rgb(255 255 255/.86)}
+html[data-moodhome] .hclk .win{height:auto;min-width:0;padding:6px 16px 8px;border:0;border-radius:8px;background:var(--hot);color:var(--hot-ink);box-shadow:none;text-shadow:none;font-family:var(--fh,var(--f));font-weight:var(--wh,500);font-size:52px;letter-spacing:var(--th,-.03em)}
+html[data-moodhome] .hclk .win:is(::before,::after){display:none}html[data-moodhome] .hclk .win *{color:inherit}html[data-moodhome] .hclk .win:hover{background:var(--hot);filter:brightness(1.08)}
+html[data-moodhome]:is([data-mood=poster],[data-mood=exam],[data-mood=desk]) .hclk .win{border-radius:0}
+html[data-moodhome][data-mood=poster] :is(.rs b i,.chip::before){background:#1b0b06}
+html[data-moodhome][data-mood=poster] .hex li:first-child~li .chip::before{background:#1b0b06}
+html[data-moodhome][data-mood=ascent] .hclk .win{padding:12px 16px 4px}

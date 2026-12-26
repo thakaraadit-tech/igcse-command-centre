@@ -99,13 +99,15 @@
     P.lock = i => { const b = BL[i]; if (!b || b.rest) return; if (b.it) A.toggleItem(day, b.it); else if (A.lockTick(b.id) && b.ch) A.toast(`${b.t} is locked`); b.done = !P.done.has(i); b.done ? P.done.add(i) : P.done.delete(i); key = sign(); P.draw(i); A.render.home(); };
     P.start = b => { if (P.going) { location.hash = '#focus'; return; } A.startFocus(undefined, b.sid, (b.n ? `Ch ${b.n} ` : '') + b.t); };
     page.innerHTML = def.html.replace(/%due%/g, P.due).replace(/%open%/g, P.open);
-    const out = def.run(P); page.insertAdjacentHTML('beforeend', `<button class="md" type="button" data-moodbtn aria-haspopup="dialog">${btn()}</button>`); P.draw = out.draw; P.tick = out.tick; P.k = P.cur(); return P;
+    const out = def.run(P); page.insertAdjacentHTML('beforeend', `<button class="md" type="button" data-moodbtn aria-haspopup="dialog">${btn()}</button>`); P.draw = () => { out.draw(); ground(); }; P.tick = out.tick; P.k = P.cur(); return P;
   };
   const CHEV = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const btn = () => (asked() ? 'Mood: ' + OF[id()][1] : 'Mood for today?') + CHEV;
   /* where the button sits in each design, and the room the design leaves for it */
   const SPOT = { horizon: '31px;46px', elements: '12px;36px', poster: '26px;44px', player: '21px;56px', scoreboard: '15px;48px', exam: '17px;61px', ascent: '22px;28px', tickets: '23px;48px', desk: '12px;34px' }, ROOM = 'header{padding-right:196px}.act>*{white-space:nowrap}', OWN = { elements: '@media(max-width:1500px){#cd a{display:none}#cd{white-space:nowrap}.lg button{white-space:nowrap;font-size:13px;gap:5px}header b{white-space:nowrap}}', poster: 'header>b{display:none}@media(max-width:1500px){header{padding-right:176px}nav{gap:10px;font-size:15.5px}.act>*{padding:0 13px}.act .go{padding:0 16px}}', exam: '.top nav{margin-right:176px}', ascent: 'header{padding-right:0}.page .md{background:#fffefa;border-color:transparent;box-shadow:0 2px 10px rgb(29 43 54/.22)}', tickets: 'header{padding-right:0}@media(max-width:1500px){a,button{white-space:nowrap}.act{font-size:15px}}' };
   const sign = () => { const n = nowAt(); return n.d + JSON.stringify(st.plans[n.d]?.done || []) + !!A.lock + A.openMistakes().length; };
+  /* two designs change their ground with the subject; the page under them follows */
+  const ground = () => { const v = page?.isConnected && { poster: '--g', player: '--tint' }[id()]; const c = v && getComputedStyle(page).getPropertyValue(v).trim(); c ? doc.style.setProperty('--pg', c) : doc.style.removeProperty('--pg'); };
   const size = () => { if (!host) return; host.style.marginLeft = '0'; host.style.width = doc.clientWidth + 'px'; host.style.marginLeft = -host.getBoundingClientRect().left + 'px'; };
   const mount = async force => {
     const m = id(), on = A.view === 'home' && m !== 'dial', box = document.querySelector('#home-root'); doc.toggleAttribute('data-moodhome', on);
@@ -121,7 +123,7 @@
     page = document.createElement('div'); page.className = 'page'; root.append(sheet, page); shown = m; key = sign();
     try {
       const P = live = make(m, root); wire(P);
-      P.draw(); (P.fonts.length ? Promise.all(P.fonts.map(f => document.fonts.load(f))) : Promise.resolve()).then(() => document.fonts.ready).then(() => { if (live === P) P.draw(); });
+      P.draw(); ground(); /* the faces only exist once their stylesheet is in */ Promise.resolve(font(m)).then(() => Promise.all(P.fonts.map(f => document.fonts.load(f)))).catch(() => {}).then(() => document.fonts.ready).then(() => { if (live === P) { P.draw(); ground(); } });
     } catch (e) { console.error('mood', m, e); live = null; host.remove(); host = null; doc.removeAttribute('data-moodhome'); }
   };
   const wire = P => P.root.addEventListener('click', e => {

@@ -225,9 +225,9 @@
   const exams = td => {
     const L = A.PAPERS.filter(p => p.date >= td).slice(0, 5); if (!L.length) return '';
     const p = L[0], S = A.SUB[p.sub], extra = (p.name.match(/\(([^)]*,[^)]*)\)/) || [])[1], day = q => q.date === td ? 'Today' : A.fmtDate(q.date, { day: 'numeric', month: 'long' });
-    return `<h2>Next exams</h2><ol><li class="first"><div class="lt"><b>${esc(day(p))}</b><span>${esc(A.fmtDate(p.date, { weekday: 'long' }))}</span></div><div class="lb"><h3><a href="#subject/${S.id}">${esc(S.name)} ${esc(short(p.name))}</a></h3>
+    return `<h2>Next exams</h2><ol><li class="first" data-sub="${S.id}"><div class="lt"><b>${esc(day(p))}</b><span>${esc(A.fmtDate(p.date, { weekday: 'long' }))}</span></div><div class="lb"><h3><a href="#subject/${S.id}">${esc(S.name)} ${esc(short(p.name))}</a></h3>
         <p>${SESS[p.s] || 'Time set by your school'}. ${esc(S.code + '/' + p.p)}, ${esc(hm(p.dur))}, ${p.marks} marks.${extra ? ` Covers ${esc(extra)}.` : ''}</p><button data-sheet="${p.key}">Sit a past paper</button></div></li>
-      ${L.slice(1).map(q => { const n = A.daysBetween(td, q.date); return `<li><div class="lt"><b>${esc(day(q))}</b></div><div class="lb" data-tip="${n ? n + (n === 1 ? ' day' : ' days') + ' away' : 'Today'}">${A.chip(q.sub)}<span>${esc(short(q.name))}</span></div></li>`; }).join('')}</ol>`;
+      ${L.slice(1).map(q => { const n = A.daysBetween(td, q.date); return `<li data-sub="${q.sub}"><div class="lt"><b>${esc(day(q))}</b></div><div class="lb" data-tip="${n ? n + (n === 1 ? ' day' : ' days') + ' away' : 'Today'}">${A.chip(q.sub)}<span>${esc(short(q.name))}</span></div></li>`; }).join('')}</ol>`;
   };
   /* one small dial for each subject: its topics by rating round the edge, readiness in the middle */
   const ready = () => {
