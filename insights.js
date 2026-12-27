@@ -31,7 +31,7 @@
   const panel = () => `<div class="gradegrid">${A.S.map(s => {
     const e = A.estimate(s.id), np = A.nextPaper(s.id), c = A.ragCounts(s.id), n = s.topics.length, pc = Math.round(e.rd * 100);
     return `<a class="ip su-${s.id}" href="#insights/grades-${s.id}" data-tip="${esc(s.name)}, ${n} topics|${c.g} green, ${c.a} amber, ${c.r} red, ${c.none} unrated"><span class="wsub ip-d" aria-hidden="true">${gauge(e.rd, [[c.g / n, 'var(--g)'], [c.a / n, 'var(--a)'], [c.r / n, 'var(--r)'], [c.none / n, 'var(--track)']])}</span>
-      <span class="ip-t"><b>${esc(s.name)}</b><span class="ip-n">${pc}<small>%</small></span><span class="vh">ready</span><span class="ip-g">${e.g ? `Grade ${e.g}, ${Math.round(e.total)} of ${e.max}` : 'No papers yet'}</span><span class="ip-p">${np ? 'Next: ' + esc(A.fmtDate(np.date, { day: 'numeric', month: 'short' })) + ', P' + esc(np.p) : 'All papers done'}</span></span></a>`;
+      <span class="ip-t"><b>${esc(s.name)}</b><span class="ip-n">${pc}<small>%</small></span><span class="vh">ready</span><span class="ip-g">${e.g ? `Grade ${e.g}, ${Math.round(e.total)}/${e.max}` : 'No papers yet'}</span><span class="ip-p">${np ? 'Next: ' + esc(A.fmtDate(np.date, { day: 'numeric', month: 'short' })) + ', P' + esc(np.p) : 'All papers done'}</span></span></a>`;
   }).join('')}</div><p class="note">Select a subject to see what each paper needs. Readiness comes from your topic ratings, grades from your papers on Cambridge’s March 2026 boundaries.</p>`;
 
   /* scores for one subject, oldest to newest */

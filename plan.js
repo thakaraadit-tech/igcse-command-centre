@@ -19,13 +19,13 @@
   const go = i => i.kind === 'paper' || i.kind === 'exam' ? '#papers' : i.kind === 'eve' ? '#subject/' + i.sub : i.kind === 'redo' ? '#mistakes' : i.kind === 'cards' ? '#cards' : i.topic ? '#topic/' + i.topic : '#syllabus/' + i.sub;
   const when = b => { const c = A.lockKit.clock, a = c(b.from), z = c(b.to); return (a.slice(-2) === z.slice(-2) ? a.slice(0, -3) : a) + ' to ' + z; };
   /* what a block says: n its name, d the detail under it, tip everything */
-  const words = (x, today) => { const w = said(x, today); w.n = w.n.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2'); return w; };
+  const words = (x, today) => { const w = said(x, today); w.n = w.n.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2'); if (!today) w.n = w.n.replace(/(electro|communi|simul|transfor|experi|differen|trigono|permu|combi|polyno|inequa|quadri|stoichio|coordi|expo|environ)(?=[a-z]{4})/gi, '$1\u00ad'); return w; };
   const said = (x, today) => {
     if (x.b) {
       const b = x.b, K = A.lockKit, t = b.allDay ? 'All day' : when(b), s = x.ball ? 'Basketball' : b.sub ? A.SUB[b.sub].name : '';
       if (x.ball) { const nm = K.name(b); return { n: today ? 'Basketball ' + nm[0].toLowerCase() + nm.slice(1) : 'Basketball', d: '', t, tip: `${nm}|Basketball, ${t}` }; }
       const d = /^\d+ min$/.test(b.detail || '') ? '' : b.detail || '';
-      return { n: b.title, d, r: b.rating, t, tip: `${b.title}|${[s, b.rating ? K.RN[b.rating].toLowerCase() : '', t].filter(Boolean).join(', ')}${d ? '. ' + d : ''}` };
+      return { n: today ? b.title : b.title.replace(/^Ch (?=\d)/, ''), d, r: b.rating, t, tip: `${b.title}|${[s, b.rating ? K.RN[b.rating].toLowerCase() : '', t].filter(Boolean).join(', ')}${d ? '. ' + d : ''}` };
     }
     const i = x.i, P = A.PAPER[i.paper], s = A.SUB[i.sub]?.name || '', paper = P && `${s} Paper ${P.p}`, len = i.mins ? hm(i.mins) : '';
     if (i.kind === 'exam' && P) return { n: paper, d: `${bare(P.name)}. ${SESS[P.s] || 'Time set by your school'}, ${hm(P.dur)}`, t: '', tip: `${A.paperName(P)}|${P.name}. ${SESS[P.s] || 'Time set by your school'}, ${hm(P.dur)}, ${P.marks} marks` };

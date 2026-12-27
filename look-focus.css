@@ -34,17 +34,17 @@ body:has(#v-focus.on) #pill{display:none}
 /* beside it */
 .f-side{max-width:640px}
 .f-side h1{margin:0 0 0 -4px}
-.f-side .f-intro{margin:12px 0 0;font-size:19px;color:var(--mute)}
+.f-side .f-intro{margin:12px 0 0;font-size:18px;color:var(--mute)}
 .f-side .seg{margin-top:26px}
-.f-side #f-mode button{min-height:38px;padding:4px 17px;font-size:17px;letter-spacing:-.004em}
+.f-side #f-mode button{min-height:38px;padding:4px 17px;font-size:18px;letter-spacing:-.004em}
 #focus-root .f-side .two{grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:0 16px;max-width:none;margin-top:14px}
 .f-side label,.f-len>span{font-size:16px;font-weight:400;color:var(--mute)}
-.f-side :is(select,input){min-height:48px;font-size:19px;letter-spacing:-.01em}
+.f-side :is(select,input){min-height:48px;font-size:18px;letter-spacing:-.01em}
 .f-side h2{font-size:clamp(38px,3.7vw,58px);line-height:1.02;font-weight:400;letter-spacing:-.034em;max-width:none;margin-left:-2px;text-wrap:balance}
 .f-side h2.long{font-size:clamp(32px,2.9vw,46px)}
 .f-side .f-brk{margin-top:36px;font-size:44px}
 .f-sub{margin:0 0 12px;font-size:21px;font-weight:400;letter-spacing:-.012em;color:light-dark(oklch(.45 .1 var(--hu)),oklch(.86 .1 var(--hu)))}
-.f-say{margin:16px 0 0;font-size:20px;line-height:1.42;color:var(--mute);max-width:44ch}
+.f-say{margin:16px 0 0;font-size:21px;line-height:1.42;color:var(--mute);max-width:44ch}
 .f-len{margin-top:20px}.f-len .seg{margin-top:0}.f-len button{min-height:40px;padding:4px 20px;font-size:18px}
 .fsteps{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}
 .fsteps li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:0 14px;align-items:baseline;padding:9px 0;border:0;font-size:18px;line-height:1.35;color:var(--mute)}
@@ -55,22 +55,22 @@ body:has(#v-focus.on) #pill{display:none}
 .fsteps .lnk{min-height:0;padding:0;background:none;color:var(--link);font-size:18px;font-weight:500;letter-spacing:-.006em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
 .fsteps .lnk:hover{text-decoration-color:currentColor}
 #focus-root .f-go{margin-top:26px;gap:10px}
-#focus-root .f-go button{min-height:54px;padding-inline:26px;font-size:20px;letter-spacing:-.012em}
+#focus-root .f-go button{min-height:54px;padding-inline:26px;font-size:21px;letter-spacing:-.012em}
 #focus-root .f-go .primary{padding-inline:34px}
 #focus-root .f-end{margin:10px 0 0 -16px;gap:0}
 #focus-root .f-end button{min-height:42px;padding-inline:16px;font-size:18px;color:var(--mute)}#focus-root .f-end button:hover{color:var(--ink)}
-.f-end .sub{margin:0 0 0 16px;font-size:17px;color:var(--faint)}
+.f-end .sub{margin:0 0 0 16px;font-size:18px;color:var(--faint)}
 
 /* the log */
 #focus-root .flog{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(48px,6.2vw,100px);padding:40px 0 24px;border-top:1px solid var(--line)}
 .lg-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
-.lg-h h2{font-size:32px;font-weight:400;letter-spacing:-.024em}.lg-h b{font-size:24px;font-weight:400;letter-spacing:-.02em}.lg-h .sub{font-size:17px}
+.lg-h h2{font-size:32px;font-weight:400;letter-spacing:-.024em}.lg-h b{font-size:26px;font-weight:400;letter-spacing:-.02em}.lg-h .sub{font-size:18px}
 .sess{list-style:none;margin:0 0 20px;padding:0}
 .srow{display:grid;grid-template-columns:76px minmax(0,1fr) 34px;gap:0 12px;align-items:start;padding:13px 0;border-bottom:1px solid var(--line)}
 .srow:last-child{border-bottom:1px solid var(--line)}
 .srow b{font-size:18px;font-weight:400;font-variant-numeric:tabular-nums}
 .srow .chip{font-size:18px;font-weight:400;letter-spacing:-.008em}
-.srow .grow{display:block;margin-top:1px;font-size:17px;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
+.srow .grow{display:block;margin-top:1px;font-size:18px;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
 .srow .iconbtn{width:34px;height:34px;min-height:34px;margin-top:-4px;color:var(--faint)}.srow .iconbtn:hover{color:var(--ink)}
 #f-log{font-size:18px;min-height:46px;padding-inline:22px}.flog section>.sub{margin:0 0 20px}
 .fh{--l:112px;--v:112px;position:relative;padding-bottom:32px}
@@ -78,7 +78,7 @@ body:has(#v-focus.on) #pill{display:none}
 .fh-r{position:relative;display:grid;grid-template-columns:var(--l) minmax(0,1fr) var(--v);align-items:center;height:42px;font-size:18px}
 .fh-r b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
 .fh-t{display:flex;height:12px}.fh-t i{display:block;height:100%;border-radius:0 2px 2px 0}
-.fh-x{position:absolute;left:var(--l);right:var(--v);bottom:0;height:22px;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.fh-x{position:absolute;left:var(--l);right:var(--v);bottom:0;height:22px;font-size:16px;color:var(--mute);font-variant-numeric:tabular-nums}
 .fh-x span{position:absolute;translate:-50% 0;white-space:nowrap}.fh-x span:first-child{translate:0 0}
 
 /* full screen: the same watch, as big as the screen allows */
@@ -87,6 +87,6 @@ body:has(#v-focus.on) #pill{display:none}
 #focus-root:fullscreen .cg{min-height:100vh;height:auto;padding:0;gap:clamp(40px,5vw,100px)}
 #focus-root:fullscreen #f-full{bottom:4vh}
 
-@media(max-height:700px){.f-side .f-intro{display:none}.f-side h1{font-size:60px}.fsteps li{padding:6px 0}#focus-root .f-go{margin-top:18px}}
-@media(max-width:1180px){#focus-root .f-side .two{grid-template-columns:146px minmax(0,1fr);gap:0 12px}.f-side :is(select,input){font-size:17px;padding-inline:12px}.f-side #f-mode button{padding-inline:12px;font-size:16px}.f-end .sub{flex-basis:100%;margin-top:4px}}
+@media(max-height:700px){.f-side .f-intro{display:none}.f-side h1{font-size:56px}.fsteps li{padding:6px 0}#focus-root .f-go{margin-top:18px}}
+@media(max-width:1180px){#focus-root .f-side .two{grid-template-columns:146px minmax(0,1fr);gap:0 12px}.f-side :is(select,input){font-size:18px;padding-inline:12px}.f-side #f-mode button{padding-inline:12px;font-size:16px}.f-end .sub{flex-basis:100%;margin-top:4px}}
 @media(max-width:900px){#focus-root{--d:min(100%,440px)}#focus-root .cg,#focus-root .flog{grid-template-columns:minmax(0,1fr)}#focus-root .cg{padding:16px 0 40px;--d:min(calc(100vw - 48px),440px)}.f-side #f-mode{flex-wrap:wrap}#f-full{left:auto;right:0;bottom:auto;top:calc(var(--d) - 20px)}.fsteps li{grid-template-columns:64px minmax(0,1fr)}.fsteps .lnk{grid-column:2;justify-self:start}.fh{--l:92px;--v:88px}}

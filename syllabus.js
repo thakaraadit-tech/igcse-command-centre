@@ -168,7 +168,7 @@
     cs.forEach(b => { const g = A.TOPIC[b.topics[0]]?.group; g ? (at[g] ||= []).push(b) : loose.push(b); });
     const shown = s.topics.filter(t => (syl.f === 'all' || (A.rating(t.id) || 'none') === syl.f) && (!q || (t.name + ' ' + t.group).toLowerCase().includes(q)));
     const tag = b => tiles.find(t => t.b === b) || { s: '', n: '' }, name = (b, row) => { const ds = k => new Set(row.map(x => tag(x)[k])).size === row.length; return ds('s') || !ds('n') ? `<b>${esc(tag(b).s)}</b>` : `<b class="nm">${esc(tag(b).n)}</b>`; };
-    const tick = (b, _, row = [b]) => `<span class="sl-t">${A.lockKit.tickBtn(b).replace('<button ', `<button data-tip="${esc(b.title)}|${esc(A.lockDone(b) ? 'Locked' : 'Planned for ' + A.fmtDate(b.day))}" `)}${name(b, row)}</span>`;
+    const tick = (b, _, row = [b]) => `<span class="sl-t">${A.lockKit.tickBtn(b).replace('<button ', `<button data-tip="${esc(b.title)}|${esc(A.lockDone(b) ? 'Locked' : 'Planned for ' + A.fmtDate(b.day))}" `)}<b class="nm">${esc(plainName(b.title))}</b></span>`;
     const nums = all.some(g => split(g)[0]), kept = (A.setting('lockSeed')?.kept || []).filter(([t, r]) => A.TOPIC[t]?.sub === s.id && A.rating(t) !== r);
     $('#s-expand').textContent = syl.open.size >= all.length ? 'Close all chapters' : 'Open all chapters';
     $('#s-list').innerHTML = `<div class="sl${cs.length ? ' lock-list' : ' nolock'}">

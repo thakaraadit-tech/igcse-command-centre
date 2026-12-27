@@ -51,3 +51,14 @@ html[data-mood=horizon] .cal-g .cm{font-size-adjust:none;font-weight:350}html[da
 html[data-mood]:not([data-mood=dial]) #plan-root .cal-g .cd.ex{background:color-mix(in oklab,var(--i) 9%,transparent);color:var(--ink);border:0;box-shadow:none;border-radius:6px}
 html[data-mood]:not([data-mood=dial]) #plan-root .cal-g a.cd.ex:hover{background:color-mix(in oklab,var(--i) 15%,transparent)}
 html[data-mood=poster] #plan-root .cal-g .cd.ex{border-radius:0!important}
+/* the watch's metal belongs to Focused. In the other nine the same dials and date figures are drawn flat, in the page's own colours */
+html[data-mood] .wface{background:light-dark(oklch(.955 .018 var(--hu)),oklch(.235 .026 var(--hu)));box-shadow:none}html[data-mood] .wface::before{display:none}
+html[data-mood] .wrim{background:color-mix(in oklab,var(--i) 16%,transparent);box-shadow:none;filter:none}html[data-mood] .wface::after{display:none}
+html[data-mood] .wsub{background:color-mix(in oklab,var(--i) 6%,transparent);box-shadow:none;border:0}html[data-mood] .wsub:is(::before,::after){display:none}
+html[data-mood] .win,html[data-mood] .tc-d.ex:not(.today) .tc-h h3 b{background:color-mix(in oklab,var(--i) 8%,transparent);color:var(--ink);box-shadow:none;border:0;border-radius:6px;text-shadow:none}html[data-mood] .win:is(::before,::after){display:none}html[data-mood] .win small{color:var(--mute)!important}
+html[data-mood] .tb.exam:not(.lk){--pi:var(--ink);background:color-mix(in oklab,var(--i) 9%,transparent);box-shadow:none;border-radius:5px}
+/* every page takes the corners of its mood's own Home */
+html[data-mood=elements],html[data-mood=ascent]{--rb:7px}html[data-mood=tickets]{--rb:9px}html[data-mood=desk]{--rb:6px}html[data-mood=scoreboard]{--rb:3px}html[data-mood=exam]{--rb:2px}html[data-mood=poster]{--rb:0px}
+html[data-mood]:not([data-mood=horizon],[data-mood=player]) #moodbtn{border-radius:calc(var(--rb) + 2px)}
+html[data-mood]:not([data-mood=horizon],[data-mood=player]) .view:not(#v-home) :is(select,textarea,input:not([type=checkbox],[type=radio]),.mist){border-radius:calc(var(--rb) + 1px)}
+@media (min-width:1441px){html[data-mood=horizon] .tc.cur:not(.free){--h:70px}}

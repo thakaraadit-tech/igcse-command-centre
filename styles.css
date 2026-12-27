@@ -63,7 +63,7 @@ b,strong{font-weight:600}
 
 /* ---------- controls ---------- */
 button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
-button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:var(--seg);border-radius:99px;padding:9px 20px;min-height:44px;font-size:var(--fs-s);letter-spacing:-.004em;font-weight:500;text-decoration:none;color:var(--ink);transition:background-color .15s,color .15s,opacity .15s;white-space:nowrap}
+button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:var(--seg);border-radius:var(--rb,99px);padding:9px 20px;min-height:44px;font-size:var(--fs-s);letter-spacing:-.004em;font-weight:500;text-decoration:none;color:var(--ink);transition:background-color .15s,color .15s,opacity .15s;white-space:nowrap}
 button:hover,.btn:hover{background:light-dark(oklch(.262 .046 var(--h)/.13),rgb(244 243 234/.15))}
 button:active:not(:disabled),.btn:active{opacity:.75}
 button.primary,.btn.primary{background:var(--hot);color:var(--hot-ink)}
@@ -88,8 +88,8 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;background:light-dark(#fff,oklch(.234 .036 var(--h))) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2386868b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center/11px 7px}
 input[type=checkbox],input[type=radio]{accent-color:var(--blue);width:20px;height:20px;min-height:0}
 label{display:block;font-size:var(--fs-s);letter-spacing:var(--t-xs);font-weight:500;color:var(--mute);margin:14px 0 6px}
-.seg{display:inline-flex;gap:2px;padding:2px;border-radius:980px;background:var(--seg)}
-.seg button{background:transparent;min-height:30px;padding:4px 14px;font-size:var(--fs-s);letter-spacing:var(--t-xs);border-radius:980px;color:var(--ink)}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:calc(var(--rb,99px) + 2px);background:var(--seg)}
+.seg button{background:transparent;min-height:30px;padding:4px 14px;font-size:var(--fs-s);letter-spacing:var(--t-xs);border-radius:var(--rb,99px);color:var(--ink)}
 .seg button:hover{background:transparent;opacity:.7}
 .seg button.on{font-weight:500}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}

@@ -31,7 +31,7 @@ function set(h, text, w, room) {
   h.innerHTML = best.L.map(t => `<span>${t}</span>`).join('');[...h.children].forEach((e, i) => { let s = best.z[i]; const at = k => { e.style.fontSize = s + 'px'; vary(e, k, WT); return e.getBoundingClientRect().width; }; if (at(58) > w) { s *= w / at(58); at(58); return; } let lo = 58, hi = 138; if (at(hi) <= w) return; while (hi - lo > .3) { const k = (lo + hi) / 2; at(k) <= w ? lo = k : hi = k; } at(lo); });
 }
 function draw() {
-  const W = P.w, H = P.h, s = state(), [k, b] = P.pick(s), st = P.page.style, t = String(b.n || b.z - b.a); st.setProperty('--g', GR[b.sub]);
+  const W = P.w || innerWidth, H = P.h || innerHeight, s = state(), [k, b] = P.pick(s), st = P.page.style, t = String(b.n || b.z - b.a); st.setProperty('--g', GR[b.sub]);
   /* the number is measured from its real edges, so it can bleed off three sides of the poster and fill exactly with the time */
   const ls = t.length > 1 ? -.03 : 0, room = W * (t.length > 1 ? .425 : .445), HI = 1.085; cx.font = '900 1000px "Roboto Flex"'; const q = cx.measureText(t); let gh = q.actualBoundingBoxAscent + q.actualBoundingBoxDescent, z = H * HI / gh, fs = 122, gw = 0; const pr = document.createElement('span'); pr.textContent = t; pr.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:900 1000px 'Roboto Flex';letter-spacing:${ls}em`; P.page.append(pr);
   for (; fs >= 26; fs -= 4) { vary(pr, fs, 900); gw = pr.getBoundingClientRect().width - 30 - ls * 1000; if (gw * z <= room) break; } pr.remove(); fs = Math.max(26, fs); z = Math.min(z, room / gw); const left = t.length > 1 ? W * .014 : -H * .02; tall = gh * z; top0 = (H - tall) / 2;
