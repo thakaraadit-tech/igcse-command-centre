@@ -341,7 +341,7 @@ CHAPTERS.more = {"ict":{"1":{"s26":"1:5-2 2:15-1 3:6-5 4:8-3 5:16-2 6:8-2 7:2-1 
       <p>${ps.length === 1 ? esc(named(ps[0])) : 'Papers ' + both(ps)}</p><p>${years}</p>
       ${L.length ? `<ol>${show.map(r => li(esc(r[1]), r[2], r[0] === mk.last ? ' class="new"' : '')).join('')}${rest.length ? li(`and ${plural(rest.length, 'more chapter')}`, n(rest)) : ''}</ol>` : '<p class="sh-i">Tick chapters and choose how many questions you want from each.</p>'}
       <div class="sh-l" aria-hidden="true"></div>${L.length ? `<p class="sh-t">[Total: ${plural(n(L), 'question')}]</p>` : ''}${made ? '<p class="sh-o" aria-hidden="true">[Turn over</p>' : ''}</div></div>`; };
-  const OFF = 'If a tab says it can’t reach the page, the PDF helper is off: double-click Start PDF helper on your laptop, then refresh the tab.';
+  const OFF = 'If a PDF doesn’t open, double-click Start PDF helper on your laptop once. It saves the papers in this browser, then closes itself.';
   const maker = () => {
     const all = pool(cur), s = made(), nm = Object.fromEntries(chapters(cur));
     const head = `<div class="phead"><h1>Chapter papers</h1><p class="sub">Real exam questions for each chapter, as PDFs.</p></div>
